@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+# Dữ liệu và video không đẩy lên Git
+data/
+*.mp4
+*.avi
+# Trọng số YOLO tải tự động
+yolo*.pt
