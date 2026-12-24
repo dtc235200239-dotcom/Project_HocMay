@@ -138,3 +138,14 @@ Trình duyệt mở tại `http://localhost:8501`. Trang có hai chế độ:
   python ../../../src/pipeline.py video_0044.mp4 video_0140.mp4 video_0112.mp4
   cd ../../..
   ```
+
+## Huấn luyện trên Google Colab
+
+Dùng khi máy yếu. Mở notebook từ GitHub:
+<https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/train_colab.ipynb>
+
+1. Chọn **Runtime → Change runtime type → T4 GPU**.
+2. Chạy các ô từ trên xuống. Notebook tự lấy code từ nhánh `main` và tự tải PIE.
+3. Chạy ô cuối để tải `ket_qua_colab.zip` về, vì Colab xóa file khi ngắt kết nối.
+
+Notebook đặt `TRAIN_DEVICE=cuda` để GRU chạy bằng GPU. Không có biến này thì code dùng CPU và cho đúng kết quả đã chốt; GPU cho kết quả lệch nhẹ.

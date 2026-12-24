@@ -8,6 +8,7 @@ Kết quả: results/tune_gru_<box|box_speed>.csv
 import argparse
 import csv
 import itertools
+import os
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -37,7 +38,7 @@ def run(job):
 def tune(name):
     configs = [dict(zip(GRID, v)) for v in itertools.product(*GRID.values())]
     jobs = [(c, s) for c in configs for s in SEEDS]
-    with ProcessPoolExecutor(6, initializer=init,
+    with ProcessPoolExecutor(min(6, os.cpu_count()), initializer=init,
                              initargs=(name == "box_speed",)) as pool:
         aucs = np.array(list(pool.map(run, jobs))).reshape(len(configs), len(SEEDS))
     rows = sorted(({**c, "auc_mean": round(a.mean(), 4), "auc_std": round(a.std(), 4)}
