@@ -65,3 +65,10 @@ python src/save_gru.py    # huấn luyện cấu hình tốt nhất, lưu models
 from predict import predict, get_threshold
 prob = predict(boxes, width, height)  # 16 box x1, y1, x2, y2 (pixel), video 30 fps
 ```
+
+```python
+from risk import risk
+ttc, level = risk(prob, boxes, width, fps)  # ttc (giây) hoặc None; THẤP / TRUNG BÌNH / CAO
+```
+
+Mức rủi ro là ước lượng theo luật trong `src/risk.py`, không có nhãn va chạm thật để kiểm chứng.
