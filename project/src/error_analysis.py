@@ -44,13 +44,25 @@ def main():
     wrong = (prob >= get_threshold()) != (y == 1)
 
     ctx, people = read_context(SPLITS["val"])
-    last = [ctx[p, int(f[-1])] for p, f in zip(pid, frames)]
+    def context_at(pid, frame_numbers):
+        frame = int(frame_numbers[-1])
+        exact = ctx.get((pid, frame))
+        if exact is not None:
+            return exact
+        nearby = [context_frame for context_pid, context_frame in ctx
+                  if context_pid == pid]
+        if nearby:
+            nearest = min(nearby, key=lambda value: abs(value - frame))
+            return ctx[(pid, nearest)]
+        return "unknown", "unknown", "0"
+
+    last = [context_at(p, f) for p, f in zip(pid, frames)]
     height = boxes[:, -1, 3] - boxes[:, -1, 1]
     shift = np.abs(((boxes[:, -1, 0] + boxes[:, -1, 2]) - (boxes[:, 0, 0] + boxes[:, 0, 2])) / 2)
     action = np.array([a for a, _, _ in last])
     cross = np.array([c for _, c, _ in last])
     occluded = np.array([o not in ("0", "none") for *_, o in last])
-    kind = np.array([people[p]["crossing"] for p in pid])
+    kind = np.array([people.get(p, {}).get("crossing", "unknown") for p in pid])
 
     groups = {
         "Đang đi": action == "walking", "Đang đứng": action == "standing",
@@ -90,7 +102,7 @@ def main():
                        f"{wrong[same].sum()}/{same.sum()}", action[i], cross[i], kind[i],
                        f"{height[i]:.0f}", f"{shift[i]:.0f}", "-" if ttc is None else f"{ttc:.1f}",
                        f"{speed[i][-1]:.0f}", "có" if occluded[i] else "không",
-                       people[pid[i]]["signalized"]]
+                       people.get(pid[i], {}).get("signalized", "unknown")]
                 w.writerow(row)
                 print(*row, sep=" | ")
 
