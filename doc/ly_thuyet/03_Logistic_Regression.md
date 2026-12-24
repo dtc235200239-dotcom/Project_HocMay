@@ -63,7 +63,7 @@ Tổng hệ số qua 16 frame, đầu vào box + tốc độ:
 
 Đừng diễn giải hệ số của từng frame riêng lẻ: các frame gần trùng nhau nên từng hệ số không ổn định.
 
-**Vì sao mô hình đơn giản nhất lại có AUC cao nhất khi có tốc độ xe?** Một cách giải thích: liên hệ giữa tốc độ xe và nhãn đủ mạnh và gần tuyến tính, nên mô hình phức tạp không có nhiều lợi thế mà còn dễ overfitting. Đây là giả thuyết, nhóm chưa kiểm chứng riêng.
+**Vì sao mô hình đơn giản nhất lại có AUC cao nhất khi có tốc độ xe (test: 0,931)?** Một cách giải thích: liên hệ giữa tốc độ xe và nhãn đủ mạnh và gần tuyến tính, nên mô hình phức tạp không có nhiều lợi thế mà còn dễ overfitting. Đây là giả thuyết, nhóm chưa kiểm chứng riêng.
 
 ## 7. Tự kiểm tra
 

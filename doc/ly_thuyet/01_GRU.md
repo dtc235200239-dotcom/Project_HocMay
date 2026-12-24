@@ -64,8 +64,8 @@ Nhóm thử 24 cấu hình, mỗi cấu hình 3 seed. Với đầu vào box, AUC
 | Câu hỏi | Ý chính |
 |---|---|
 | Sao không dùng LSTM? | GRU ít cổng và ít tham số hơn, chuỗi chỉ 16 bước. Nhóm chưa thử LSTM nên không nói GRU tốt hơn. |
-| GRU có hơn Random Forest không? | Không rõ rệt. Chỉ dùng box: 0,866 so với 0,872. |
-| Vì sao GRU không thắng? | Có thể do ít dữ liệu (795 người để train), chuỗi ngắn, và 4 số "thay đổi so với frame đầu" đã cho các mô hình khác biết sẵn chuyển động. |
+| GRU có hơn Random Forest không? | Không. Trên test, chỉ dùng box: AUC 0,913 so với 0,930 của Random Forest. Có tốc độ xe thì GRU cao hơn: 0,925 so với 0,902. |
+| Vì sao GRU không thắng khi chỉ dùng box? | Có thể do ít dữ liệu (795 người để train), chuỗi ngắn, và 4 số "thay đổi so với frame đầu" đã cho các mô hình khác biết sẵn chuyển động. |
 | Hạn chế lớn nhất? | Chỉ học đoạn trước lúc băng qua, nên xác suất tụt khi người đã ở giữa đường. |
 
 ## 8. Tự kiểm tra

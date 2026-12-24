@@ -60,9 +60,29 @@ Random Forest và GRU có yếu tố ngẫu nhiên, nên chạy 3 seed và ghi t
 
 Ngưỡng cũng chọn trên validation, nên F1 ở đây hơi lạc quan.
 
-## 8. Mô hình thực ra học được gì
+## 8. Kết quả cuối (test, đã chốt)
 
-Phân tích lỗi của GRU chỉ dùng box cho thấy một điểm yếu rõ:
+3.816 chuỗi của 636 người. Mô hình học trên train, ngưỡng chọn trên validation. RF và GRU ghi trung bình ± độ lệch chuẩn của 3 seed.
+
+| Mô hình | Đầu vào | Accuracy | AUC | F1 | Precision | Recall |
+|---|---|---|---|---|---|---|
+| Luôn đoán "không băng qua" | – | 0,719 | 0,500 | 0 | – | 0 |
+| Logistic Regression | box | 0,832 | 0,877 | 0,738 | 0,657 | 0,844 |
+| Random Forest | box | 0,881 ± 0,002 | **0,930 ± 0,000** | **0,798 ± 0,002** | 0,763 ± 0,009 | 0,836 ± 0,007 |
+| GRU | box | 0,868 ± 0,015 | 0,913 ± 0,007 | 0,773 ± 0,016 | 0,753 ± 0,043 | 0,798 ± 0,024 |
+| Logistic Regression | box + tốc độ | 0,885 | **0,931** | **0,806** | 0,771 | 0,845 |
+| Random Forest | box + tốc độ | 0,883 ± 0,001 | 0,902 ± 0,000 | 0,792 ± 0,001 | 0,790 ± 0,007 | 0,794 ± 0,007 |
+| GRU | box + tốc độ | 0,884 ± 0,019 | 0,925 ± 0,001 | 0,798 ± 0,018 | 0,797 ± 0,066 | 0,804 ± 0,034 |
+
+- **Học sâu không thắng:** Random Forest tốt nhất khi chỉ có box, Logistic Regression cao nhất khi có tốc độ xe.
+- **Tốc độ xe giúp** Logistic Regression và GRU, nhưng làm AUC của Random Forest giảm.
+- **Test cao hơn validation ở mọi mô hình:** có vẻ tập test dễ hơn, không phải mô hình tốt lên.
+- **Chênh lệch nhỏ** (0,931 so với 0,925) chưa đủ để kết luận.
+- Từ đây không chỉnh mô hình hay ngưỡng nữa. Báo cáo cần ghi rằng nhóm đã xem test một lần ở giai đoạn chạy thử.
+
+## 9. Mô hình thực ra học được gì
+
+Phân tích lỗi của GRU chỉ dùng box trên validation cho thấy một điểm yếu rõ:
 
 | Nhóm chuỗi | Bỏ sót | Báo nhầm |
 |---|---|---|
@@ -75,7 +95,7 @@ Trong PIE, người băng qua thường được quay khi xe đang chậm hoặc
 
 Đây là **tương quan, không phải nguyên nhân**: có thể tài xế đã thấy người và giảm tốc trước. Hệ quả là mô hình yếu nhất ở tình huống cần cảnh báo nhất: xe vẫn chạy mà người sắp bước xuống đường.
 
-## 9. Tự kiểm tra
+## 10. Tự kiểm tra
 
 1. Máy báo 10 người "sẽ băng qua", 6 người đúng. Thực tế có 12 người băng qua. Tính precision, recall và F1.
 2. Vì sao không chọn ngưỡng trên test?

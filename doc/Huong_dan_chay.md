@@ -113,7 +113,7 @@ python src/compare.py     # bảng chỉ số, ROC, ma trận nhầm lẫn trên
 
 Kết quả: `results/compare_val.csv`, `results/roc_val.png`, `results/confusion_val.png`.
 
-Khi đã chốt mọi cấu hình (ngày 3), Hải chạy **một lần** `python src/compare.py --split test` để lấy số liệu cho báo cáo. Trước đó không ai dùng `--split test`.
+Tập test **đã chạy và chốt ngày 24/12**: `results/compare_test.csv`, `results/roc_test.png`, `results/confusion_test.png`. Không chỉnh mô hình hay ngưỡng theo kết quả này nữa.
 
 ## Tinh chỉnh Logistic Regression và phân tích lỗi
 
