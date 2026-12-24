@@ -32,7 +32,7 @@ def report(name, runs):
     """In và lưu trung bình ± độ lệch chuẩn của nhiều lần chạy (nhiều seed)."""
     summary = {m: {"mean": float(np.mean([r[m] for r in runs])),
                    "std": float(np.std([r[m] for r in runs]))} for m in METRICS}
-    print(f"{name:<22}" + "  ".join(
+    print(f"{name:<26}" + "  ".join(
         f"{m}={s['mean']:.3f}±{s['std']:.3f}" for m, s in summary.items()), flush=True)
     out = ROOT / "results" / f"{name}.json"
     out.parent.mkdir(exist_ok=True)

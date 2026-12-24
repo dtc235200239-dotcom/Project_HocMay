@@ -90,3 +90,9 @@ Gọi từ web:
 from pipeline import run_pipeline
 video_path, json_path = run_pipeline("video.mp4", progress=lambda x: print(f"{x:.0%}"))
 ```
+
+## Tinh chỉnh Random Forest
+
+```bash
+python src/tune_rf.py     # thử 36 cấu hình cho mỗi loại đầu vào, mất vài phút
+```
