@@ -72,3 +72,21 @@ ttc, level = risk(prob, boxes, width, fps)  # ttc (giây) hoặc None; THẤP / 
 ```
 
 Mức rủi ro là ước lượng theo luật trong `src/risk.py`, không có nhãn va chạm thật để kiểm chứng.
+
+## Chạy toàn hệ thống
+
+```bash
+python src/pipeline.py data/JAAD/JAAD_clips/video_0044.mp4
+```
+
+Kết quả trong `results/pipeline/`:
+
+- `<tên>.mp4`: video đã vẽ khung, H.264. Màu xanh lá là THẤP, vàng cam là TRUNG BÌNH, đỏ là CAO, xám là chưa đủ 16 frame.
+- `<tên>.json`: `fps, width, height, n_frames, records`; mỗi record gồm `frame, id, box, prob, ttc, risk`. `ttc` bằng `null` khi người không tiến lại gần.
+
+Gọi từ web:
+
+```python
+from pipeline import run_pipeline
+video_path, json_path = run_pipeline("video.mp4", progress=lambda x: print(f"{x:.0%}"))
+```

@@ -7,3 +7,4 @@ joblib
 ultralytics
 lap
 opencv-python
+imageio-ffmpeg
