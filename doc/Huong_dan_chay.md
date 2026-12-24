@@ -116,6 +116,14 @@ Kết quả: `results/compare_val.csv`, `results/roc_val.png`, `results/confusio
 
 Tập test **đã chạy và chốt ngày 24/12**: `results/compare_test.csv`, `results/roc_test.png`, `results/confusion_test.png`. Không chỉnh mô hình hay ngưỡng theo kết quả này nữa.
 
+## Kiểm tra chênh lệch AUC bằng bootstrap
+
+```bash
+python src/bootstrap.py   # khoảng 1 phút, chỉ dùng validation
+```
+
+Kết quả: `results/bootstrap_val.csv`. Cách đọc: [Nhan_xet_ket_qua.md](Nhan_xet_ket_qua.md).
+
 ## Tinh chỉnh Logistic Regression và phân tích lỗi
 
 ```bash

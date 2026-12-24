@@ -1,0 +1,16 @@
+﻿Loại,Mô hình,Giá trị,"Thấp 2,5%","Cao 97,5%",Khác 0 rõ rệt
+AUC,LR box,0.835,0.779,0.886,
+AUC,LR box_speed,0.896,0.845,0.938,
+AUC,RF box,0.872,0.814,0.920,
+AUC,RF box_speed,0.877,0.816,0.927,
+AUC,GRU box,0.866,0.810,0.912,
+AUC,GRU box_speed,0.889,0.833,0.935,
+Hiệu AUC,RF box - GRU box,0.006,-0.013,0.026,không
+Hiệu AUC,RF box - LR box,0.037,-0.001,0.078,không
+Hiệu AUC,GRU box - LR box,0.031,-0.007,0.071,không
+Hiệu AUC,LR box_speed - GRU box_speed,0.008,-0.017,0.034,không
+Hiệu AUC,LR box_speed - RF box_speed,0.020,-0.007,0.047,không
+Hiệu AUC,GRU box_speed - RF box_speed,0.012,-0.002,0.026,không
+Hiệu AUC,LR box_speed - LR box,0.061,0.022,0.104,có
+Hiệu AUC,RF box_speed - RF box,0.004,-0.018,0.026,không
+Hiệu AUC,GRU box_speed - GRU box,0.023,0.001,0.043,có

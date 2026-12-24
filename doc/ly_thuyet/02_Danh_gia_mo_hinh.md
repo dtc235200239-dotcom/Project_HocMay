@@ -48,7 +48,7 @@ Cách hiểu dễ nhất: lấy ngẫu nhiên một người băng qua và một
 
 ## 6. Seed và độ lệch chuẩn
 
-Random Forest và GRU có yếu tố ngẫu nhiên, nên chạy 3 seed và ghi trung bình ± độ lệch chuẩn. Độ lệch này chỉ phản ánh sự ngẫu nhiên khi huấn luyện, **không** phản ánh việc validation chỉ có 222 người. Chênh lệch AUC khoảng 0,01 chưa đủ để kết luận mô hình nào tốt hơn.
+Random Forest và GRU có yếu tố ngẫu nhiên, nên chạy 3 seed và ghi trung bình ± độ lệch chuẩn. Độ lệch này chỉ phản ánh sự ngẫu nhiên khi huấn luyện, **không** phản ánh việc validation chỉ có 222 người. Để xem dao động do ít người, nhóm dùng bootstrap: giữa ba mô hình, chưa chênh lệch AUC nào đủ rõ để xếp hạng. Chi tiết: [Nhan_xet_ket_qua.md](../Nhan_xet_ket_qua.md).
 
 ## 7. Kết quả so sánh (validation)
 
