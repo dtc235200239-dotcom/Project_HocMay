@@ -33,10 +33,12 @@ Người **đáng chú ý** là người sắp băng qua (xác suất từ 0,573
 | Mức | Điều kiện |
 |---|---|
 | CAO | Đáng chú ý và TTC ≤ 3 giây |
-| TRUNG BÌNH | Đáng chú ý và (đủ gần hoặc TTC ≤ 6 giây) |
+| TRUNG BÌNH | Đáng chú ý và (đủ gần hoặc TTC ≤ 4,5 giây) |
 | THẤP | Còn lại |
 
-"Đủ gần" là box cao từ 7% chiều rộng ảnh, khoảng 134 px với ảnh 1920 px.
+"Đủ gần" là box cao từ 10% chiều rộng ảnh, khoảng 192 px với ảnh 1920 px. Vùng xe đi tới được quy ước là tâm box nằm trong 35–65% chiều rộng ảnh.
+
+Các ngưỡng này là luật do nhóm đặt để giảm cảnh báo TRUNG BÌNH; chúng được chọn bằng clip demo, không được huấn luyện trực tiếp từ nhãn va chạm.
 
 **Vì sao xét cả vị trí?** GRU chỉ học đoạn trước lúc băng qua, nên khi người đã ở giữa đường, xác suất thường tụt. Trên nhãn JAAD, luật cũ báo THẤP cho 32% trường hợp đang băng qua ở giữa đường; thêm điều kiện vị trí và độ gần thì còn 13%.
 
