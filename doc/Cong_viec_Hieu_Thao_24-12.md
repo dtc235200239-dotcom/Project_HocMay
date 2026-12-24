@@ -17,7 +17,7 @@ Mỗi người sửa file khác nhau nên **không ai phải chờ ai**.
 
 | Giờ | Hải | Hiếu, Kiên, Thảo |
 |---|---|---|
-| 16:35 – 17:30 | Mời Hiếu và Kiên vào repo, gửi 6 clip, merge nhánh `thao` hiện có | Cài đặt, tải PIE, chép 6 clip, tạo nhánh, chạy thử web |
+| 16:35 – 17:30 | Mời Hiếu và Kiên vào repo, merge nhánh `thao` hiện có | Cài đặt, tải PIE, tạo nhánh, chạy thử web |
 | 17:30 – 21:00 | Đối chiếu số liệu, thử web trên máy trình bày | Làm các việc **bắt buộc** ở mục 5 |
 | **21:00** | | **Push nhánh và mở pull request, kể cả khi chưa xong hết** |
 | 21:00 – 22:00 | Ghép `kien` → `hieu` → `thao` vào `main`, chạy lại các clip mẫu | Sửa góp ý trên pull request của mình |
@@ -111,7 +111,7 @@ Web dùng GRU chỉ dùng box (`models/gru_box.pt`, đã có sẵn trong repo), 
 
 ## 3. Tạo thư mục data và tải dữ liệu
 
-Thư mục `data` **không có trên GitHub** vì quá nặng, nên mỗi người tự tạo trên máy mình. Kết quả cuối cùng phải như sau:
+**6 clip JAAD đã có sẵn trên GitHub**, clone hoặc pull là có. Riêng PIE phải tự tải theo lệnh bên dưới. Kết quả cuối cùng phải như sau:
 
 ```text
 project/
@@ -121,14 +121,15 @@ project/
     │   ├── annotations_attributes/
     │   └── annotations_vehicle/
     ├── JAAD/
-    │   └── JAAD_clips/          video_0001.mp4 ... video_0346.mp4
+    │   └── JAAD_clips/          6 clip, có sẵn sau khi clone
     └── pie_sequences.npz        tự sinh ra khi chạy common.py
 ```
 
 | Dữ liệu | Dung lượng tải | Ai cần |
 |---|---|---|
 | PIE (chỉ annotation) | 41 MB | Cả nhóm |
-| JAAD (video) | 3,1 GB | Hôm nay chỉ cần 6 clip Hải gửi, khoảng 50 MB |
+| JAAD, 6 clip dùng chung | 51 MB, tự về cùng code | Cả nhóm |
+| JAAD đầy đủ (346 clip) | 3,1 GB | Không bắt buộc |
 
 Các lệnh dưới đây đều chạy từ thư mục `project`.
 
@@ -148,24 +149,26 @@ Tải đúng thì cột "Chuỗi" là **4770 / 1332 / 3816** cho train / val / t
 
 ### JAAD
 
-**Hôm nay dùng cách này:** xin Hải các clip `0044, 0071, 0112, 0140, 0206, 0331` (khoảng 50 MB) qua Zalo hoặc Drive, rồi chép vào thư mục này:
+**Không cần tải gì thêm.** Các clip `0044, 0071, 0112, 0140, 0206, 0331` đã có trong repo. Kiểm tra bằng lệnh sau, phải thấy 6 file `.mp4`:
 
 ```bash
-mkdir -p data/JAAD/JAAD_clips
+ls data/JAAD/JAAD_clips
 ```
 
-**Tải đủ (không bắt buộc hôm nay):** nếu mạng ngắt giữa chừng, chạy lại lệnh `curl` để tải tiếp.
+Ai clone từ trước thì lấy clip về bằng cách gộp `main` vào nhánh của mình (mục 4). Git báo `untracked working tree files would be overwritten` nghĩa là máy đã có sẵn clip đó: chuyển clip ra chỗ khác rồi gộp lại.
+
+**Tải đủ 346 clip (không bắt buộc):** nếu mạng ngắt giữa chừng, chạy lại lệnh `curl` để tải tiếp.
 
 ```bash
 mkdir -p data/JAAD && cd data/JAAD
 curl -L -C - -O https://data.nvision2.eecs.yorku.ca/JAAD_dataset/data/JAAD_clips.zip
-unzip -q JAAD_clips.zip
+unzip -qn JAAD_clips.zip
 cd ../..
 ```
 
 ### Tạo clip mẫu cho web
 
-Chạy một lần sau khi có clip:
+Chạy một lần sau khi cài đặt xong:
 
 ```bash
 cd data/JAAD/JAAD_clips
@@ -272,7 +275,7 @@ git push
 | Lỡ `git add` file nặng, chưa commit | `git restore --staged <tên file>` |
 | `LF will be replaced by CRLF` | Bỏ qua, không phải lỗi |
 
-GitHub từ chối mọi file trên 100 MB. Không đẩy `data/`, video hoặc `.venv/`.
+GitHub từ chối mọi file trên 100 MB. Ngoài 6 clip đã có sẵn, không đẩy thêm gì trong `data/`, video hoặc `.venv/`.
 
 ## 5. Nhiệm vụ từng người
 
@@ -283,7 +286,6 @@ GitHub từ chối mọi file trên 100 MB. Không đẩy `data/`, video hoặc 
 **Làm ngay để các bạn bắt đầu được**
 
 - [ ] Mời Hiếu và Kiên vào repo: GitHub → **Settings → Collaborators → Add people**.
-- [ ] Gửi 6 clip JAAD ở mục 3 cho Hiếu, Kiên và Thảo.
 - [ ] Merge phần Thảo đã làm xong trên nhánh `thao` (thống kê PIE, kết quả LR, phác thảo web).
 
 **Trong lúc các bạn làm**
@@ -298,7 +300,7 @@ GitHub từ chối mọi file trên 100 MB. Không đẩy `data/`, video hoặc 
 
 **Bắt buộc**
 
-- [ ] Cài đặt, chạy `python src/pipeline.py data/JAAD/JAAD_clips/video_0112.mp4` và mở video trong `results/pipeline/`. Dùng 6 clip Hải gửi để bắt đầu ngay, chưa cần tải đủ JAAD.
+- [ ] Cài đặt, chạy `python src/pipeline.py data/JAAD/JAAD_clips/video_0112.mp4` và mở video trong `results/pipeline/`. 6 clip có sẵn trong repo là đủ, không cần tải cả bộ JAAD.
 - [ ] Sửa nhãn đè nhau khi đông người: hàm `draw()` trong `src/pipeline.py`. Thử trên clip 0112 và 0331.
 
 **Nếu còn thời gian**

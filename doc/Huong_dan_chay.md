@@ -36,10 +36,12 @@ Tập test để dành cho lần báo cáo cuối.
 
 ## Tải video JAAD (khoảng 3,1 GB)
 
+Không bắt buộc: repo đã có sẵn 6 clip `0044, 0071, 0112, 0140, 0206, 0331` trong `data/JAAD/JAAD_clips/`. Chỉ tải khi cần cả 346 clip.
+
 ```bash
 mkdir -p data/JAAD && cd data/JAAD
 curl -L -C - -O https://data.nvision2.eecs.yorku.ca/JAAD_dataset/data/JAAD_clips.zip
-unzip -q JAAD_clips.zip
+unzip -qn JAAD_clips.zip
 cd ../..
 ```
 
@@ -131,7 +133,7 @@ streamlit run app.py
 Trình duyệt mở tại `http://localhost:8501`. Trang có hai chế độ:
 
 - **Tải video lên:** quay ngang, nên dài 5–15 giây, tối đa 60 giây. Trên GTX 1050 Ti, clip 7 giây mất khoảng 20 giây; máy không có GPU sẽ lâu hơn nhiều.
-- **Xem clip mẫu:** phát kết quả đã xử lý sẵn, dùng làm phương án dự phòng khi trình bày. Vì video không đẩy lên Git, mỗi máy phải tạo một lần:
+- **Xem clip mẫu:** phát kết quả đã xử lý sẵn, dùng làm phương án dự phòng khi trình bày. Vì video kết quả không đẩy lên Git, mỗi máy phải tạo một lần:
 
   ```bash
   cd data/JAAD/JAAD_clips

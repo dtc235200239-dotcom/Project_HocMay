@@ -2,8 +2,20 @@
 __pycache__/
 *.pyc
 # Dữ liệu và video không đẩy lên Git
-data/
+data/*
 *.mp4
 *.avi
 # Trọng số YOLO tải tự động
 yolo*.pt
+# Riêng 6 clip JAAD dùng chung (khoảng 50 MB) thì có trên Git
+!data/JAAD/
+data/JAAD/*
+!data/JAAD/JAAD_clips/
+data/JAAD/JAAD_clips/*
+!data/JAAD/JAAD_clips/NGUON.md
+!data/JAAD/JAAD_clips/video_0044.mp4
+!data/JAAD/JAAD_clips/video_0071.mp4
+!data/JAAD/JAAD_clips/video_0112.mp4
+!data/JAAD/JAAD_clips/video_0140.mp4
+!data/JAAD/JAAD_clips/video_0206.mp4
+!data/JAAD/JAAD_clips/video_0331.mp4
