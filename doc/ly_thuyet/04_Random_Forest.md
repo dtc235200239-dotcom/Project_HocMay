@@ -33,7 +33,7 @@ Dự đoán cuối là trung bình của mọi cây. Lỗi ngẫu nhiên của t
 
 | Tham số | Ý nghĩa | Kết quả với đầu vào box |
 |---|---|---|
-| Số cây | Nhiều hơn thì ổn định hơn | Từ 100 lên 500 cây, AUC chỉ đổi khoảng 0,001–0,003 |
+| Số cây | Nhiều hơn thì ổn định hơn | Từ 100 lên 500 cây, AUC đổi nhiều nhất khoảng 0,005; ở cấu hình tốt nhất chỉ khoảng 0,001 |
 | Độ sâu tối đa | Cây nông thì đơn giản hơn | Không giới hạn |
 | Số mẫu tối thiểu mỗi lá | Lá lớn thì cây đơn giản hơn | **100**, ảnh hưởng mạnh nhất |
 
@@ -58,7 +58,7 @@ Kết quả hoán vị:
 | box | Thay đổi tâm x (0,130), thay đổi chiều cao (0,086) |
 | box + tốc độ | Tốc độ xe (0,181), thay đổi tâm x (0,032) |
 
-**Cẩn thận khi giải thích "thay đổi tâm x".** Nó *không* có nghĩa là mô hình thấy người đi ngang. Người băng qua thường có box dịch ngang **ít** (trung vị 12 px, so với 62 px ở nhóm không băng qua), vì xe đang chậm hoặc dừng. Đặc trưng này chủ yếu phản ánh chuyển động của xe. Khi thêm tốc độ xe, nó mất phần lớn vai trò, khớp với cách giải thích đó.
+**Cẩn thận khi giải thích "thay đổi tâm x".** Nó *không* có nghĩa là mô hình thấy người đi ngang. Người băng qua thường có box dịch ngang **ít** (trung vị trên validation: 12 px, so với 62 px ở nhóm không băng qua; trên train: 19 px so với 65 px), vì xe đang chậm hoặc dừng. Đặc trưng này chủ yếu phản ánh chuyển động của xe. Khi thêm tốc độ xe, nó mất phần lớn vai trò, khớp với cách giải thích đó.
 
 **Đặc trưng gần 0 chưa chắc vô dụng:** các đặc trưng liên quan nhau, xáo trộn một cái thì mô hình vẫn dùng được cái khác.
 

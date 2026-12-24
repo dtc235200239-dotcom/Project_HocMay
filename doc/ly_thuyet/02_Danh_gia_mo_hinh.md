@@ -91,7 +91,7 @@ Phân tích lỗi của GRU chỉ dùng box trên validation cho thấy một đ
 | Box dịch ngang dưới 20 px | 10% | **84%** |
 | Box dịch ngang từ 20 px | **63%** | 6% |
 
-Trong PIE, người băng qua thường được quay khi xe đang chậm hoặc dừng (trung vị 4 km/h, so với 24 km/h ở nhóm không băng qua). Khi xe đứng yên, box gần như không trôi. Mô hình học được liên hệ này, nên khi xe dừng nó hay đoán "sẽ băng qua".
+Trong PIE, người băng qua thường được quay khi xe đang chậm hoặc dừng (trung vị trên validation: 4 km/h, so với 24 km/h ở nhóm không băng qua; trên train: 2 km/h so với 16 km/h). Khi xe đứng yên, box gần như không trôi. Mô hình học được liên hệ này, nên khi xe dừng nó hay đoán "sẽ băng qua".
 
 Đây là **tương quan, không phải nguyên nhân**: có thể tài xế đã thấy người và giảm tốc trước. Hệ quả là mô hình yếu nhất ở tình huống cần cảnh báo nhất: xe vẫn chạy mà người sắp bước xuống đường.
 
