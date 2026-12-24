@@ -136,8 +136,6 @@ video_path, json_path = run_pipeline("video.mp4", progress=lambda x: progress_ba
 
 ## 6. Phác thảo web một trang & ánh xạ sang Streamlit
 
-> Thảo có thể mở trực tiếp bản **phác thảo HTML có dữ liệu thật** tại [phac_thao_web_thao.html](file:///c:/Users/FPT%20SHOP/Project_HocMay/Project_HocMay/doc/phac_thao_web_thao.html) (click đúp mở bằng Chrome/Edge để chiếu khi họp nhóm tối nay).
-
 Ánh xạ 6 thành phần bắt buộc sang component của **Streamlit** (dùng cho Ngày 2):
 
 | # | Thành phần giao diện | Widget Streamlit dự kiến | Nguồn dữ liệu |
@@ -251,7 +249,7 @@ Công thức của `scikit-learn`: $w_c = \frac{N}{2 \cdot N_c}$.
 
 | Ngày | Việc cần làm | Kết quả đầu ra |
 |---|---|---|
-| **Ngày 1 (24/12)** | Xong `common.py`, `train_lr.py`, thống kê PIE, đọc `video_0044.json`, phác thảo web, nói 5 phút | File này + `phac_thao_web_thao.html` |
+| **Ngày 1 (24/12)** | Xong `common.py`, `train_lr.py`, thống kê PIE, đọc `video_0044.json`, phác thảo web, nói 5 phút | File này |
 | **Ngày 2 (25/12)** | Tinh chỉnh `C` trên `val`, phân tích hệ số `w` dương/âm lớn nhất; vẽ biểu đồ dữ liệu PIE (Matplotlib); làm `app.py` Streamlit với dữ liệu giả (`video_0044.json`); viết nháp lý thuyết LR ~1 trang LaTeX (trích dẫn **Rasouli et al., 2019, ICCV**) | Kết quả LR cuối + `app.py` (demo giả) + bản nháp `.tex` |
 | **Ngày 3 (26/12)** | Nối `app.py` với `pipeline.py` của Hiếu; thêm hướng dẫn tải video, bắt lỗi sai định dạng, cảnh báo ước lượng; **trưa gửi Hải 1 trang tóm tắt** (đầu vào, cách làm, kết quả, hạn chế, 3 câu hỏi giảng viên) | Web chạy mô hình thật + bản tóm tắt 1 trang |
 | **Ngày 4 (27/12)** | Viết LaTeX: dữ liệu PIE, đặc trưng, lý thuyết & kết quả LR, giao diện web + chụp màn hình web | File `.tex` phần Thảo có hình & bảng |
