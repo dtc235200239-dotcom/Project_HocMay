@@ -32,7 +32,7 @@ Gồm hai phần: lời nói 5 phút tối 24/12 và nội dung slide cho buổi
 
 ## 2. Nội dung slide
 
-Tám slide. Thảo thống nhất thiết kế cho cả nhóm, nên ở đây chỉ có nội dung.
+Tám slide đã dựng sẵn: [Slide_Hai.pptx](slide/Slide_Hai.pptx) (sửa được, có lời nói trong phần ghi chú của từng slide) và [bản PDF](slide/Slide_Hai.pdf) để xem nhanh. Thảo ghép với slide các bạn khác và thống nhất thiết kế. Máy không có PowerPoint thì mở bằng Google Slides.
 
 **Mở đầu**
 
