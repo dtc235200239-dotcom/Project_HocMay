@@ -114,3 +114,10 @@ python src/compare.py     # bảng chỉ số, ROC, ma trận nhầm lẫn trên
 Kết quả: `results/compare_val.csv`, `results/roc_val.png`, `results/confusion_val.png`.
 
 Khi đã chốt mọi cấu hình (ngày 3), Hải chạy **một lần** `python src/compare.py --split test` để lấy số liệu cho báo cáo. Trước đó không ai dùng `--split test`.
+
+## Tinh chỉnh Logistic Regression và phân tích lỗi
+
+```bash
+python src/tune_lr.py          # chọn C, lưu hệ số vào results/lr_coef_*.csv
+python src/error_analysis.py   # lỗi của GRU trên validation: error_groups.csv, error_cases.csv
+```

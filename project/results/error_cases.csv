@@ -1,0 +1,21 @@
+﻿Loại lỗi,Người,Frame cuối,Xác suất,Chuỗi sai/tổng,Hành động,Nhãn cross,crossing,Cao box (px),Dịch ngang (px),TTC (s),Tốc độ xe (km/h),Che khuất,Đèn/vạch
+Báo nhầm,6_9_1974,17966,0.97,6/6,walking,not-crossing,-1,91,7,-,0,không,n/a
+Báo nhầm,6_5_1866,3224,0.96,6/6,standing,not-crossing,-1,56,0,-,0,không,n/a
+Báo nhầm,6_9_1982,11778,0.95,2/6,standing,not-crossing,0,67,13,34.3,12,có,CS
+Báo nhầm,6_5_1865,3215,0.94,6/6,standing,not-crossing,-1,117,5,-,0,không,n/a
+Báo nhầm,6_9_1989,11774,0.94,3/6,standing,not-crossing,0,72,3,6.4,12,không,CS
+Báo nhầm,6_9_1983,11773,0.93,2/6,standing,not-crossing,0,78,6,9.6,12,không,CS
+Báo nhầm,6_3_1807,168,0.93,6/6,walking,not-crossing,-1,62,1,6.1,24,không,n/a
+Báo nhầm,6_2_1790,8728,0.93,3/6,walking,not-crossing,0,135,13,28.7,0,không,CS
+Báo nhầm,6_9_1980,11671,0.93,6/6,standing,not-crossing,0,104,18,-,2,không,CS
+Báo nhầm,6_9_1981,11668,0.93,6/6,standing,not-crossing,0,116,17,-,2,không,CS
+Bỏ sót,6_7_1910,15911,0.08,6/6,standing,not-crossing,1,113,119,2.2,30,không,CS
+Bỏ sót,6_4_1830,8008,0.09,6/6,standing,not-crossing,1,159,107,3.1,18,không,CS
+Bỏ sót,6_8_1928,12079,0.10,6/6,standing,not-crossing,1,121,133,2.8,28,không,CS
+Bỏ sót,6_7_1909,15916,0.10,6/6,standing,not-crossing,1,112,121,3.3,28,có,CS
+Bỏ sót,6_7_1911,15926,0.11,6/6,standing,not-crossing,1,118,116,3.0,26,không,CS
+Bỏ sót,6_2_1792,13442,0.14,6/6,standing,not-crossing,1,324,75,5.0,6,không,CS
+Bỏ sót,6_4_1822,312,0.15,2/6,walking,not-crossing,1,56,10,2.4,19,không,C
+Bỏ sót,6_2_1782,8342,0.15,4/6,walking,not-crossing,1,82,37,2.1,8,có,CS
+Bỏ sót,6_1_1757,14228,0.21,3/6,walking,not-crossing,1,81,111,8.6,8,không,n/a
+Bỏ sót,6_2_1802,1779,0.21,5/6,walking,not-crossing,1,111,86,4.8,22,không,CS

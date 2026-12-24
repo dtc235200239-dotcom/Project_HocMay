@@ -1,6 +1,6 @@
 ﻿model,input,accuracy,auc,f1,precision,recall
 Luôn đoán không băng qua,-,0.797,0.500,0.000,-,0.000
-Logistic Regression,box,0.772,0.827,0.568,0.461,0.741
+Logistic Regression,box,0.796,0.835,0.583,0.497,0.704
 Logistic Regression,box_speed,0.882,0.896,0.724,0.689,0.763
 Random Forest,box,0.852 ± 0.001,0.872 ± 0.000,0.664 ± 0.001,0.613 ± 0.003,0.725 ± 0.006
 Random Forest,box_speed,0.870 ± 0.003,0.877 ± 0.000,0.689 ± 0.003,0.670 ± 0.012,0.709 ± 0.008

@@ -34,8 +34,11 @@ MODELS = {"LR": "Logistic Regression", "RF": "Random Forest", "GRU": "GRU"}
 COLORS = {"LR": "#257de0", "RF": "#f47230", "GRU": "#00b894"}
 INK, MUTED, GRID = "#191919", "#666666", "#e7e7e7"
 
-# Hệ số điều chuẩn C của LR. Hiện là mặc định; cập nhật khi tinh chỉnh LR xong.
-LR_C = {"box": 1.0, "box_speed": 1.0}
+
+def lr_c(input_name):
+    """Hệ số điều chuẩn C tốt nhất: dòng đầu của bảng tinh chỉnh."""
+    with open(ROOT / "results" / f"tune_lr_{input_name}.csv", encoding="utf-8") as f:
+        return float(next(csv.DictReader(f))["C"])
 
 
 def gru_config(input_name):
@@ -60,12 +63,13 @@ def fit_predict(job):
     X, y, _ = load_split("train", use_speed)
     if model_name == "LR":
         model = make_pipeline(StandardScaler(), LogisticRegression(
-            C=LR_C[input_name], class_weight="balanced", max_iter=5000))
+            C=lr_c(input_name), class_weight="balanced", max_iter=5000))
     else:
         model = RandomForestClassifier(**best_config(input_name), class_weight="balanced",
                                        n_jobs=2, random_state=seed)
     model.fit(X.reshape(len(X), -1), y)
-    return tuple(model.predict_proba(D.reshape(len(D), -1))[:, 1]
+    # Làm tròn vì RF chạy đa luồng cộng các cây theo thứ tự khác nhau, lệch ở số lẻ cuối
+    return tuple(model.predict_proba(D.reshape(len(D), -1))[:, 1].round(6)
                  for D in (load_split("val", use_speed)[0], load_split(split, use_speed)[0]))
 
 
