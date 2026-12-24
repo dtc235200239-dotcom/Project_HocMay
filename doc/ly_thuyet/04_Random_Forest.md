@@ -37,6 +37,13 @@ Dự đoán cuối là trung bình của mọi cây. Lỗi ngẫu nhiên của t
 | Độ sâu tối đa | Cây nông thì đơn giản hơn | Không giới hạn |
 | Số mẫu tối thiểu mỗi lá | Lá lớn thì cây đơn giản hơn | **100**, ảnh hưởng mạnh nhất |
 
+Cấu hình tốt nhất sau tinh chỉnh trên validation:
+
+| Đầu vào | Cấu hình | Accuracy | AUC | F1 |
+|---|---|---:|---:|---:|
+| Box | 300 cây, không giới hạn độ sâu, tối thiểu 100 mẫu lá | 0,852 | 0,872 | 0,664 |
+| Box + tốc độ | 500 cây, độ sâu 6, tối thiểu 1 mẫu lá | 0,870 | 0,877 | 0,689 |
+
 Overfitting nhìn thấy trực tiếp (500 cây, không giới hạn độ sâu):
 
 | Mẫu mỗi lá | AUC train | AUC validation |
