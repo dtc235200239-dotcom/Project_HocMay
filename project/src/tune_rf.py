@@ -59,7 +59,7 @@ def tune(name):
         prob = probs[best["max_depth"], best["min_samples_leaf"], best["n_estimators"], seed]
         threshold = best_threshold(yv, prob)
         runs.append({"seed": seed, "threshold": threshold, **compute_metrics(yv, prob, threshold)})
-    print(name, "tốt nhất:", best)
+    print(name, "best:", best)
     report(f"val_rf_{name}_tuned", runs)
 
 
