@@ -1,0 +1,23 @@
+# Giao diện web: khóa nền sáng để lúc trình chiếu luôn dễ đọc, không phụ thuộc máy.
+
+[client]
+toolbarMode = "viewer"      # ẩn nút Deploy và menu dành cho người lập trình
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1D4ED8"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"
+borderColor = "#CBD5E1"
+baseRadius = "8px"
+headingFontSizes = ["28px", "22px", "18px", "16px", "14px", "12px"]
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.6rem"
+metricValueFontWeight = 700
+chartCategoricalColors = ["#1D4ED8", "#0F766E", "#7C3AED"]
+paddingTop = "0.75rem"
+paddingBottom = "2rem"

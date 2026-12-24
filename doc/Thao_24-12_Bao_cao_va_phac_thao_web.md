@@ -8,7 +8,7 @@
 
 ## 1. Dữ liệu PIE hoạt động như thế nào? (Giải thích 3 file XML)
 
-Khi Thảo mở `project/data/PIE/annotations/set01/video_0001_annt.xml`, đó là 1 trong **3 file XML** mà [common.py](file:///c:/Users/FPT%20SHOP/Project_HocMay/Project_HocMay/project/src/common.py) ghép lại với nhau:
+Khi Thảo mở `project/data/PIE/annotations/set01/video_0001_annt.xml`, đó là 1 trong **3 file XML** mà [common.py](../project/src/common.py) ghép lại với nhau:
 
 | Thư mục trong `project/data/PIE/` | Ví dụ file (`set01 / video_0001`) | Nội dung chính | Khóa dùng để nối |
 |---|---|---|---|
@@ -136,7 +136,7 @@ video_path, json_path = run_pipeline("video.mp4", progress=lambda x: progress_ba
 
 ## 6. Phác thảo web một trang & ánh xạ sang Streamlit
 
-> Thảo có thể mở trực tiếp bản **phác thảo HTML có dữ liệu thật** tại [phac_thao_web_thao.html](file:///c:/Users/FPT%20SHOP/Project_HocMay/Project_HocMay/doc/phac_thao_web_thao.html) (click đúp mở bằng Chrome/Edge để chiếu khi họp nhóm tối nay).
+> Thảo có thể mở trực tiếp bản **phác thảo HTML có dữ liệu thật** tại `phac_thao_web_thao.html` (file trên máy Thảo, chưa có trong repo) (click đúp mở bằng Chrome/Edge để chiếu khi họp nhóm tối nay).
 
 Ánh xạ 6 thành phần bắt buộc sang component của **Streamlit** (dùng cho Ngày 2):
 
@@ -153,7 +153,7 @@ video_path, json_path = run_pipeline("video.mp4", progress=lambda x: progress_ba
 
 ## 7. Lý thuyết đầy đủ (có ví dụ tính tay bằng số)
 
-Gắn trực tiếp với đoạn code trong [train_lr.py](file:///c:/Users/FPT%20SHOP/Project_HocMay/Project_HocMay/project/src/train_lr.py#L14-L16):
+Gắn trực tiếp với đoạn code trong [train_lr.py](../project/src/train_lr.py#L14-L16):
 
 ```python
 model = make_pipeline(

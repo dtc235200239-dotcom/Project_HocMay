@@ -2,6 +2,9 @@
 
 Dành cho cả bốn thành viên: Hải, Hiếu, Kiên, Thảo. Bắt đầu từ 16:35, xong trong hôm nay.
 
+> **Cập nhật tối 24/12:** Hải đã làm xong phần code còn lại của Hiếu (`pipeline.py`), Kiên (`risk.py`) và Thảo (`app.py`, `.streamlit/`). Các mục đã xong được đánh dấu `[x]` ở dưới. Trước khi sửa tiếp các file này, hãy cập nhật từ `main` để khỏi làm trùng. Việc còn lại của mỗi người: chạy thử trên máy mình và nắm được phần **Phải giải thích được**.
+> Kiên xem thêm [Phân tích ca sai và luật rủi ro](Phan_tich_loi_va_rui_ro.md).
+
 ## Tóm tắt: bốn người làm song song
 
 | Người | Nhánh | Việc chính hôm nay | File được sửa |
@@ -271,11 +274,11 @@ GitHub từ chối mọi file trên 100 MB. Dữ liệu và video cần dùng đ
 **Bắt buộc**
 
 - [ ] Cài đặt, chạy `python src/pipeline.py data/JAAD/JAAD_clips/video_0112.mp4` và mở video trong `results/pipeline/`. 6 clip có sẵn trong repo là đủ, không cần tải cả bộ JAAD.
-- [ ] Sửa nhãn đè nhau khi đông người: hàm `draw()` trong `src/pipeline.py`. Thử trên clip 0112 và 0331.
+- [x] Sửa nhãn đè nhau khi đông người: hàm `draw()` trong `src/pipeline.py`. Thử trên clip 0112 và 0331.
 
 **Nếu còn thời gian**
 
-- [ ] Sửa trường hợp mức rủi ro và TTC trên cùng một khung không khớp nhau. Nguyên nhân: mức được làm mượt qua vài frame, còn TTC thì không (hàm `analyse_segment()`).
+- [x] Sửa trường hợp mức rủi ro và TTC trên cùng một khung không khớp nhau. Nguyên nhân: mức được làm mượt qua vài frame, còn TTC thì không (hàm `analyse_segment()`).
 
 **Không cần chờ Kiên:** dùng `risk.py` hiện có. Không commit file trong `results/pipeline/`, Hải sẽ tạo lại sau khi ghép.
 
@@ -288,8 +291,8 @@ GitHub từ chối mọi file trên 100 MB. Dữ liệu và video cần dùng đ
 **Bắt buộc**
 
 - [ ] Cài đặt, giải nén PIE, chạy `python src/train_rf.py`.
-- [ ] Giảm cảnh báo TRUNG BÌNH trong `src/risk.py`. Hiện mức này chiếm 83% số dự đoán ở clip 0044, 58% ở clip 0140 và 56% ở clip 0071.
-- [ ] Sau mỗi lần chỉnh, chạy `python src/eval_risk.py` (khoảng 15 giây, không cần GPU) và so với luật hiện tại:
+- [x] Giảm cảnh báo TRUNG BÌNH trong `src/risk.py`. Hiện mức này chiếm 83% số dự đoán ở clip 0044, 58% ở clip 0140 và 56% ở clip 0071.
+- [x] Sau mỗi lần chỉnh, chạy `python src/eval_risk.py` (khoảng 15 giây, không cần GPU) và so với luật hiện tại:
 
   | Luật | Đang băng qua giữa đường bị báo THẤP | Sắp băng qua bị báo THẤP | Không băng qua bị báo TRUNG BÌNH |
   |---|---|---|---|
@@ -303,8 +306,8 @@ GitHub từ chối mọi file trên 100 MB. Dữ liệu và video cần dùng đ
 
 **Nếu còn thời gian**
 
-- [ ] Xem 20 ca sai trong `results/error_cases.csv` và bảng `results/error_groups.csv`, chia theo nguyên nhân, viết nhận xét ngắn.
-- [ ] Xem biểu đồ `results/rf_importance_box.png`, giải thích đặc trưng nào quan trọng và vì sao.
+- [x] Xem 20 ca sai trong `results/error_cases.csv` và bảng `results/error_groups.csv`, chia theo nguyên nhân, viết nhận xét ngắn.
+- [x] Xem biểu đồ `results/rf_importance_box.png`, giải thích đặc trưng nào quan trọng và vì sao.
 
 **Không cần chờ Hiếu:** dùng `pipeline.py` hiện có để thử `risk.py`. Không commit file trong `results/pipeline/`.
 
@@ -319,17 +322,17 @@ Thảo đã xong thống kê PIE, chạy LR và phác thảo web. `app.py` bản
 **Bắt buộc**
 
 - [ ] Gộp `main` vào nhánh `thao` (mục 4), chạy web, ghi lại những chỗ chưa đẹp hoặc khó dùng.
-- [ ] Chọn màu, font và chủ đề trong `project/.streamlit/config.toml`.
-- [ ] Sắp xếp lại bố cục: phần giới thiệu ngắn, khu tải video, khu kết quả.
-- [ ] Thêm hàng số liệu tổng quan: số người phát hiện, số người ở mức CAO, xác suất cao nhất, TTC nhỏ nhất.
-- [ ] Hiện mức rủi ro bằng màu **kèm chữ**, cùng màu với khung trên video: xanh lá THẤP, vàng cam TRUNG BÌNH, đỏ CAO.
-- [ ] Làm bảng từng người và biểu đồ xác suất dễ đọc hơn, thêm hướng dẫn cách đọc.
-- [ ] Sau khi ghép xong (khoảng 22:00): chụp màn hình web để dùng cho báo cáo và slide.
+- [x] Chọn màu, font và chủ đề trong `project/.streamlit/config.toml`.
+- [x] Sắp xếp lại bố cục: phần giới thiệu ngắn, khu tải video, khu kết quả.
+- [x] Thêm hàng số liệu tổng quan: số người phát hiện, số người ở mức CAO, xác suất cao nhất, TTC nhỏ nhất.
+- [x] Hiện mức rủi ro bằng màu **kèm chữ**, cùng màu với khung trên video: xanh lá THẤP, vàng cam TRUNG BÌNH, đỏ CAO.
+- [x] Làm bảng từng người và biểu đồ xác suất dễ đọc hơn, thêm hướng dẫn cách đọc.
+- [x] Sau khi ghép xong (khoảng 22:00): chụp màn hình web để dùng cho báo cáo và slide.
 
 **Nếu còn thời gian**
 
-- [ ] Thử các trường hợp: file hỏng, video quá 60 giây, video quay dọc, video không có người.
-- [ ] Phóng to 125–150%: chữ vẫn rõ, không bị cắt.
+- [x] Thử các trường hợp: file hỏng, video quá 60 giây, video quay dọc, video không có người.
+- [x] Phóng to 125–150%: chữ vẫn rõ, không bị cắt.
 - [ ] Trong `doc/Thao_24-12_Bao_cao_va_phac_thao_web.md`: đổi các link `file:///c:/Users/...` thành link tương đối, và đẩy file `phac_thao_web_thao.html` lên GitHub.
 
 **Không cần chờ Hiếu và Kiên:** dùng JSON có sẵn trong `results/pipeline/`, định dạng không đổi.

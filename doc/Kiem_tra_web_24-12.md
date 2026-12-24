@@ -14,27 +14,29 @@ Kiểm tra bản `app.py` trên `main` ở máy của Hải (GTX 1050 Ti), trìn
 | Video không có người | Báo "Không tìm thấy người đi bộ" |
 | Màn hình 1366 px và phóng to 150% | Không vỡ bố cục, không bị cắt ngang |
 
-## Cần sửa
+## Đã sửa (tối 24/12)
+
+Các mục dưới đây đã sửa và kiểm tra lại: xem clip mẫu, đổi người, file hỏng, video 70 giây, quay dọc, không có người, tải clip thật; màn hình 1366 px và phóng to 150%.
 
 **Thảo (`app.py`, `.streamlit/config.toml`)**
 
-- [ ] **Video nằm quá thấp.** Trên màn hình 1080p phóng to 150%, phải cuộn mới thấy hết video. Nên thu gọn tiêu đề, dòng cảnh báo và ô chọn clip.
-- [ ] **Nút "Deploy"** ở góc phải không cần khi trình bày. Thêm vào `config.toml`:
+- [x] **Video nằm quá thấp.** Trên màn hình 1080p phóng to 150%, phải cuộn mới thấy hết video. Nên thu gọn tiêu đề, dòng cảnh báo và ô chọn clip.
+- [x] **Nút "Deploy"** ở góc phải không cần khi trình bày. Thêm vào `config.toml`:
 
   ```toml
   [client]
   toolbarMode = "viewer"
   ```
 
-- [ ] **Biểu đồ:** chữ "Ngưỡng 0.57" bị đường xác suất đè lên. Nên đặt nhãn ra ngoài khung hoặc về bên trái.
-- [ ] **Biểu đồ:** trục thời gian bắt đầu ở 0,87 và kết thúc ở 6,97. Nên cho chạy từ 0 đến hết video để khớp với thanh thời gian của video.
-- [ ] **Bảng:** cột "Mức" chỉ có chữ, chưa có màu.
-- [ ] Trang theo chế độ sáng/tối của máy. Nên chọn cố định một chế độ để lúc chiếu không bất ngờ; phòng sáng thì nền sáng dễ đọc hơn.
+- [x] **Biểu đồ:** chữ "Ngưỡng 0.57" bị đường xác suất đè lên. Nên đặt nhãn ra ngoài khung hoặc về bên trái.
+- [x] **Biểu đồ:** trục thời gian bắt đầu ở 0,87 và kết thúc ở 6,97. Nên cho chạy từ 0 đến hết video để khớp với thanh thời gian của video.
+- [x] **Bảng:** cột "Mức" chỉ có chữ, chưa có màu.
+- [x] Trang theo chế độ sáng/tối của máy. Nên chọn cố định một chế độ để lúc chiếu không bất ngờ; phòng sáng thì nền sáng dễ đọc hơn.
 
 **Hiếu (`src/pipeline.py`)**
 
-- [ ] **Chữ trên video quá nhỏ** khi xem trong trang: dòng "ID 2 TRUNG BINH, p=0.99 TTC=3.4s" gần như không đọc được nếu không mở toàn màn hình. Nên phóng chữ và làm nền đặc phía sau chữ.
-- [ ] Nhãn đè nhau khi đông người (clip 0112, 0331), đã có trong phân công.
+- [x] **Chữ trên video quá nhỏ** khi xem trong trang: dòng "ID 2 TRUNG BINH, p=0.99 TTC=3.4s" gần như không đọc được nếu không mở toàn màn hình. Nên phóng chữ và làm nền đặc phía sau chữ.
+- [x] Nhãn đè nhau khi đông người (clip 0112, 0331), đã có trong phân công.
 
 ## Lưu ý khi trình bày
 

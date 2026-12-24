@@ -26,6 +26,7 @@ MIN_CONF = 0.4      # bỏ track có độ tin cậy trung bình thấp (thườ
 MAX_GAP = 1 / 3     # giây: mất dấu ngắn hơn mức này thì nội suy box, dài hơn thì tách đoạn
 MIN_IOU = 0.3       # box trước và sau chỗ mất dấu phải chồng nhau, nếu không là nhảy sang người khác
 SMOOTH = 1 / 3      # giây: lấy trung bình các dự đoán gần nhất để bớt nhấp nháy
+LABEL_REACH = 4     # nhãn được dời tối đa từng này lần chiều cao của nó để tránh đè nhau
 
 LEVELS = [LOW, MEDIUM, HIGH]
 STYLE = {  # nhãn không dấu vì OpenCV không vẽ được tiếng Việt; màu BGR
@@ -68,29 +69,89 @@ def analyse_segment(start, boxes, width, height, fps):
     # 16 thời điểm cách nhau 1/30 giây như PIE, dù video có fps khác
     offsets = np.arange(SEQ_LEN - 1, -1, -1) * fps / FPS
     window = max(1, round(SMOOTH * fps))
-    probs, levels = [], []
+    probs, history = [], []
     for k in range(int(np.ceil(offsets[0] - 1e-6)), len(boxes)):
         seq = np.stack([np.interp(k - offsets, index, boxes[:, c]) for c in range(4)], axis=1)
         probs.append(predict(seq, width, height))
         prob = float(np.mean(probs[-window:]))
         ttc, level = risk(prob, seq, width, FPS)
-        # Mức hiển thị là trung vị của các mức gần nhất
-        levels.append(LEVELS.index(level))
-        recent = sorted(levels[-window:])
-        yield start + k, boxes[k], prob, ttc, LEVELS[recent[len(recent) // 2]]
+        # Mức hiển thị là trung vị của các mức gần nhất. TTC lấy từ chính frame cho ra mức
+        # đó (frame mới nhất nếu có nhiều), để TTC và mức luôn khớp nhau theo luật.
+        history.append((LEVELS.index(level), ttc))
+        recent = history[-window:]
+        shown = sorted(v for v, _ in recent)[len(recent) // 2]
+        ttc = next(t for v, t in reversed(recent) if v == shown)
+        yield start + k, boxes[k], prob, ttc, LEVELS[shown]
 
 
-def draw(img, box, pid, prob, ttc, level):
-    text, color = STYLE[level]
-    x1, y1, x2, y2 = (int(round(v)) for v in box)
-    cv2.rectangle(img, (x1, y1), (x2, y2), color, 4 if level == HIGH else 2)
-    lines = [f"ID {pid}"]
-    if level is not None:
-        lines = [f"ID {pid} {text}", f"p={prob:.2f}" + (f" TTC={ttc:.1f}s" if ttc else "")]
-    for n, line in enumerate(reversed(lines)):
-        org = (x1, max(y1 - 8 - 26 * n, 20 + 26 * (len(lines) - 1 - n)))
-        cv2.putText(img, line, org, cv2.FONT_HERSHEY_SIMPLEX, 0.75, (0, 0, 0), 5, cv2.LINE_AA)
-        cv2.putText(img, line, org, cv2.FONT_HERSHEY_SIMPLEX, 0.75, color, 2, cv2.LINE_AA)
+def text_color(color):
+    """Chữ đen trên nền sáng, trắng trên nền tối."""
+    b, g, r = color
+    return (0, 0, 0) if 0.114 * b + 0.587 * g + 0.299 * r > 120 else (255, 255, 255)
+
+
+def place_label(x, y, w, h, taken, width, height, reach):
+    """Tìm chỗ gần (x, y) nhất mà nhãn không đè lên các hình chữ nhật trong taken.
+
+    Thử vị trí gốc rồi dịch lên, xuống từng nấc, xa nhất là reach lần chiều cao nhãn.
+    Trả về None nếu không còn chỗ.
+    """
+    x = int(min(max(x, 0), max(width - w, 0)))
+    step = max(h // 4, 1)
+    for n in range(int(4 * reach) + 1):
+        for top in (y - n * step, y + n * step):
+            if 0 <= top <= height - h and all(
+                    x >= c or x + w <= a or top >= d or top + h <= b for a, b, c, d in taken):
+                return x, int(top)
+    return None
+
+
+def draw(img, people):
+    """Vẽ mọi người trong một frame. people: danh sách (box, id, prob, ttc, mức)."""
+    height, width = img.shape[:2]
+    unit = min(width, height) / 1080      # cỡ chữ theo độ phân giải của video
+    scale, thick, pad = 1.0 * unit, max(1, round(2 * unit)), max(3, round(7 * unit))
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    # Người rủi ro cao vẽ sau để không bị che, nhưng được chọn chỗ đặt nhãn trước
+    order = sorted(people, key=lambda p: -1 if p[4] is None else LEVELS.index(p[4]))
+    for box, _, _, _, level in order:
+        x1, y1, x2, y2 = (int(round(v)) for v in box)
+        cv2.rectangle(img, (x1, y1), (x2, y2), STYLE[level][1],
+                      max(1, round((5 if level == HIGH else 3) * unit)))
+    taken, labels = [], []
+    # Không để nhãn của người ở xa che người ở gần (box cao hơn khoảng 3 dòng chữ)
+    big = 120 * unit
+    bodies = [tuple(p[0]) for p in people if p[0][3] - p[0][1] > big]
+    for box, pid, prob, ttc, level in sorted(
+            reversed(order), key=lambda p: (-1 if p[4] is None else LEVELS.index(p[4]),
+                                            p[0][3] - p[0][1]), reverse=True):
+        if level is None:                 # chưa đủ 16 frame: chỉ vẽ khung xám
+            continue
+        name, color = STYLE[level]
+        lines = [f"ID {pid} {name}"]
+        if level != LOW:                  # người rủi ro thấp chỉ cần một dòng cho đỡ rối
+            lines.append(f"p={prob:.2f}" + (f" TTC={ttc:.1f}s" if ttc is not None else ""))
+        sizes = [cv2.getTextSize(line, font, scale, thick)[0] for line in lines]
+        row = max(h for _, h in sizes) + 2 * pad
+        w, h = max(w for w, _ in sizes) + 2 * pad, row * len(lines)
+        x, y = box[0], int(box[1]) - h
+        spot = place_label(x, y, w, h, taken + bodies, width, height,
+                           1 if level == LOW and box[3] - box[1] <= big else LABEL_REACH)
+        if spot is None and level != LOW:
+            spot = place_label(x, y, w, h, taken, width, height, LABEL_REACH)
+        if spot is None:                  # quá đông: khung màu vẫn cho biết mức
+            continue
+        x, y = spot
+        if y + h < box[1] - pad:          # nhãn bị dời lên: nối về khung cho khỏi nhầm người
+            foot = int(min(max(box[0], x), x + w))
+            cv2.line(img, (foot, y + h), (foot, int(box[1])), color, max(1, round(2 * unit)))
+        taken.append((x, y, x + w, y + h))
+        labels.append((x, y, w, h, row, lines, color))
+    for x, y, w, h, row, lines, color in labels:  # vẽ sau cùng để đường nối không đè lên chữ
+        cv2.rectangle(img, (x, y), (x + w, y + h), color, -1)
+        for n, line in enumerate(lines):
+            cv2.putText(img, line, (x + pad, y + row * (n + 1) - pad), font, scale,
+                        text_color(color), thick, cv2.LINE_AA)
 
 
 def run_pipeline(path, out_dir=OUT_DIR, progress=None):
@@ -146,8 +207,7 @@ def run_pipeline(path, out_dir=OUT_DIR, progress=None):
         ok, img = cap.read()
         if not ok:
             break
-        for item in drawings[f]:
-            draw(img, *item)
+        draw(img, drawings[f])
         writer.send(img.tobytes())
         if progress:
             progress(0.8 + 0.2 * (f + 1) / n_frames)

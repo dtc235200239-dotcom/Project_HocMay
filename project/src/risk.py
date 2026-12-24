@@ -19,6 +19,8 @@ TTC_MAX = 60.0            # giây: lâu hơn mức này coi như không tiến l
 # trung vị chiều cao người băng qua trong train + validation của PIE (7,3%).
 NEAR_HEIGHT = 0.07
 PATH_LEFT, PATH_RIGHT = 0.3, 0.7  # phần giữa ảnh, xem như đường xe đi tới
+# Trong 0,5 giây, tâm box phải dịch ngang ít nhất 10% chiều cao box mới coi là đang đi ngang
+MIN_SHIFT = 0.1
 
 
 def time_to_collision(boxes, fps):
@@ -48,17 +50,22 @@ def risk(prob, boxes, width, fps, threshold=None):
     xác suất thường tụt xuống thấp.
 
     CAO:        đáng chú ý và TTC <= 3 giây
-    TRUNG BÌNH: đáng chú ý và (đủ gần hoặc TTC <= 6 giây)
+    TRUNG BÌNH: đáng chú ý và (đủ gần hoặc TTC <= 6 giây). Riêng người chỉ ở giữa đường
+                xe đi mà xác suất thấp thì "đủ gần" còn phải kèm đang dịch ngang, để bớt
+                cảnh báo thừa với người đứng yên (đo bằng eval_risk.py)
     THẤP:       các trường hợp còn lại
     """
     if threshold is None:
         threshold = get_threshold()  # ngưỡng của GRU, chọn trên validation
     boxes = np.asarray(boxes, dtype=float)
     ttc = time_to_collision(boxes, fps)
-    center = (boxes[-1, 0] + boxes[-1, 2]) / 2 / width
-    in_path = PATH_LEFT <= center <= PATH_RIGHT
-    relevant = prob >= threshold or in_path
-    near = (boxes[-1, 3] - boxes[-1, 1]) / width >= NEAR_HEIGHT
+    centers = (boxes[:, 0] + boxes[:, 2]) / 2
+    height = boxes[-1, 3] - boxes[-1, 1]
+    crossing = prob >= threshold
+    in_path = PATH_LEFT <= centers[-1] / width <= PATH_RIGHT
+    moving = abs(centers[-1] - centers[0]) >= MIN_SHIFT * height
+    relevant = crossing or in_path
+    near = height / width >= NEAR_HEIGHT and (crossing or moving)
     ttc_or_inf = float("inf") if ttc is None else ttc
 
     if relevant and ttc_or_inf <= TTC_HIGH:
