@@ -17,7 +17,7 @@ Mỗi người sửa file khác nhau nên **không ai phải chờ ai**.
 
 | Giờ | Hải | Hiếu, Kiên, Thảo |
 |---|---|---|
-| 16:35 – 17:30 | Mời Hiếu và Kiên vào repo, merge nhánh `thao` hiện có | Cài đặt, tải PIE, tạo nhánh, chạy thử web |
+| 16:35 – 17:30 | Mời Hiếu và Kiên vào repo, merge nhánh `thao` hiện có | Cài đặt, giải nén PIE, tạo nhánh, chạy thử web |
 | 17:30 – 21:00 | Đối chiếu số liệu, thử web trên máy trình bày | Làm các việc **bắt buộc** ở mục 5 |
 | **21:00** | | **Push nhánh và mở pull request, kể cả khi chưa xong hết** |
 | 21:00 – 22:00 | Ghép `kien` → `hieu` → `thao` vào `main`, chạy lại các clip mẫu | Sửa góp ý trên pull request của mình |
@@ -26,7 +26,7 @@ Mỗi người sửa file khác nhau nên **không ai phải chờ ai**.
 
 Trễ giờ thì bỏ các việc ghi "nếu còn thời gian". Đến 21:00 việc nào chưa chạy ổn thì không đưa vào pull request, `main` giữ bản cũ đang chạy được.
 
-**Làm theo thứ tự:** cài đặt (mục 2) → tải dữ liệu (mục 3) → đọc quy tắc Git (mục 4) → làm phần của mình (mục 5).
+**Làm theo thứ tự:** cài đặt (mục 2) → giải nén dữ liệu (mục 3) → đọc quy tắc Git (mục 4) → làm phần của mình (mục 5).
 
 ## 1. Dự án đang ở đâu
 
@@ -109,76 +109,40 @@ Các cấu hình này được chọn trên validation. Không cần chạy lạ
 
 Web dùng GRU chỉ dùng box (`models/gru_box.pt`, đã có sẵn trong repo), ngưỡng 0,573. Trọng số YOLO tự tải ở lần chạy đầu.
 
-## 3. Tạo thư mục data và tải dữ liệu
+## 3. Dữ liệu và video
 
-**6 clip JAAD đã có sẵn trên GitHub**, clone hoặc pull là có. Riêng PIE phải tự tải theo lệnh bên dưới. Kết quả cuối cùng phải như sau:
-
-```text
-project/
-└── data/
-    ├── PIE/
-    │   ├── annotations/
-    │   ├── annotations_attributes/
-    │   └── annotations_vehicle/
-    ├── JAAD/
-    │   └── JAAD_clips/          6 clip, có sẵn sau khi clone
-    └── pie_sequences.npz        tự sinh ra khi chạy common.py
-```
-
-| Dữ liệu | Dung lượng tải | Ai cần |
-|---|---|---|
-| PIE (chỉ annotation) | 41 MB | Cả nhóm |
-| JAAD, 6 clip dùng chung | 51 MB, tự về cùng code | Cả nhóm |
-| JAAD đầy đủ (346 clip) | 3,1 GB | Không bắt buộc |
-
-Các lệnh dưới đây đều chạy từ thư mục `project`.
-
-### PIE
+**Mọi thứ cần cho hôm nay đã có sẵn trên GitHub**, clone hoặc gộp `main` là có. Chỉ cần giải nén PIE một lần, chạy từ thư mục `project`:
 
 ```bash
-mkdir -p data/PIE && cd data/PIE
-for f in annotations annotations_attributes annotations_vehicle; do
-  curl -LO https://raw.githubusercontent.com/aras62/PIE/master/annotations/$f.zip
-  unzip -qo $f.zip
-done
+cd data/PIE
+for f in *.zip; do unzip -qo $f; done
 cd ../..
 python src/common.py
 ```
 
-Tải đúng thì cột "Chuỗi" là **4770 / 1332 / 3816** cho train / val / test.
+Đúng thì cột "Chuỗi" là **4770 / 1332 / 3816** cho train / val / test. Thư mục sẽ như sau:
 
-### JAAD
-
-**Không cần tải gì thêm.** Các clip `0044, 0071, 0112, 0140, 0206, 0331` đã có trong repo. Kiểm tra bằng lệnh sau, phải thấy 6 file `.mp4`:
-
-```bash
-ls data/JAAD/JAAD_clips
+```text
+project/
+├── data/
+│   ├── PIE/                     3 file .zip có sẵn, giải nén ra 3 thư mục annotations
+│   ├── JAAD/JAAD_clips/         6 clip gốc, có sẵn
+│   └── pie_sequences.npz        chuỗi 16 frame, có sẵn
+└── results/pipeline/            7 video kết quả đã vẽ khung và file JSON, có sẵn
 ```
 
-Ai clone từ trước thì lấy clip về bằng cách gộp `main` vào nhánh của mình (mục 4). Git báo `untracked working tree files would be overwritten` nghĩa là máy đã có sẵn clip đó: chuyển clip ra chỗ khác rồi gộp lại.
+| Dữ liệu | Dung lượng | Ở đâu |
+|---|---|---|
+| Annotation PIE | 41 MB | Trong repo |
+| 6 clip JAAD: `0044, 0071, 0112, 0140, 0206, 0331` | 51 MB | Trong repo |
+| 7 video kết quả | 40 MB | Trong repo |
+| Đủ 346 clip JAAD và video theo dõi | 3 GB | [Release `du-lieu`](https://github.com/dtc235200239-dotcom/Project_HocMay/releases/tag/du-lieu), không bắt buộc |
 
-**Tải đủ 346 clip (không bắt buộc):** nếu mạng ngắt giữa chừng, chạy lại lệnh `curl` để tải tiếp.
+**Ai clone từ trước** thì lấy về bằng cách gộp `main` vào nhánh của mình (mục 4). Git báo `untracked working tree files would be overwritten` nghĩa là máy đã có sẵn file đó: chuyển file ra chỗ khác rồi gộp lại.
 
-```bash
-mkdir -p data/JAAD && cd data/JAAD
-curl -L -C - -O https://data.nvision2.eecs.yorku.ca/JAAD_dataset/data/JAAD_clips.zip
-unzip -qn JAAD_clips.zip
-cd ../..
-```
+**Mở web:** chạy `streamlit run app.py`, trang mở tại `http://localhost:8501`. Chế độ "Xem clip mẫu" dùng được ngay, không cần GPU.
 
-### Tạo clip mẫu cho web
-
-Chạy một lần sau khi cài đặt xong:
-
-```bash
-cd data/JAAD/JAAD_clips
-python ../../../src/pipeline.py video_0044.mp4 video_0140.mp4 video_0112.mp4
-cd ../../..
-git restore results/pipeline
-streamlit run app.py
-```
-
-Lệnh `git restore` trả các file JSON về bản chung, video vừa tạo vẫn còn. Web mở tại `http://localhost:8501`.
+**Muốn đủ 346 clip:** tải các file `JAAD_clips_*.zip` trong Release, giải nén vào `project/data/JAAD/JAAD_clips/`. Các phần độc lập nhau, tải phần nào dùng được phần đó.
 
 ## 4. Đẩy code lên Git mà không ghi đè nhau
 
@@ -258,6 +222,12 @@ git commit -m "Nội dung đã làm"
 git push
 ```
 
+Chạy `pipeline.py` sẽ ghi đè video và JSON mẫu trong `results/pipeline/`. Xem xong thì trả về bản chung trước khi commit hoặc gộp `main`:
+
+```bash
+git restore project/results/pipeline
+```
+
 ### Đưa code vào main
 
 1. Mở repo trên GitHub, chọn **Pull requests → New pull request**, từ nhánh của mình vào `main`.
@@ -275,7 +245,7 @@ git push
 | Lỡ `git add` file nặng, chưa commit | `git restore --staged <tên file>` |
 | `LF will be replaced by CRLF` | Bỏ qua, không phải lỗi |
 
-GitHub từ chối mọi file trên 100 MB. Ngoài 6 clip đã có sẵn, không đẩy thêm gì trong `data/`, video hoặc `.venv/`.
+GitHub từ chối mọi file trên 100 MB. Dữ liệu và video cần dùng đã có sẵn, không đẩy thêm.
 
 ## 5. Nhiệm vụ từng người
 
@@ -317,7 +287,7 @@ GitHub từ chối mọi file trên 100 MB. Ngoài 6 clip đã có sẵn, không
 
 **Bắt buộc**
 
-- [ ] Cài đặt, tải PIE, chạy `python src/train_rf.py`.
+- [ ] Cài đặt, giải nén PIE, chạy `python src/train_rf.py`.
 - [ ] Giảm cảnh báo TRUNG BÌNH trong `src/risk.py`. Hiện mức này chiếm 83% số dự đoán ở clip 0044, 58% ở clip 0140 và 56% ở clip 0071. Nên thử `NEAR_HEIGHT`, `TTC_MEDIUM` và vùng `PATH_LEFT`–`PATH_RIGHT`.
 
 **Nếu còn thời gian**
