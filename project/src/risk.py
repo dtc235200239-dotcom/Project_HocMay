@@ -13,12 +13,12 @@ from predict import get_threshold
 LOW, MEDIUM, HIGH = "THẤP", "TRUNG BÌNH", "CAO"
 
 TTC_HIGH = 3.0            # giây: rất gần
-TTC_MEDIUM = 6.0          # giây: cần chú ý
+TTC_MEDIUM = 4.5          # giây: cần chú ý
 TTC_MAX = 60.0            # giây: lâu hơn mức này coi như không tiến lại gần
-# Box cao từ 7% chiều rộng ảnh (134 px ở 1920x1080) coi là đủ gần. Con số này xấp xỉ
-# trung vị chiều cao người băng qua trong train + validation của PIE (7,3%).
-NEAR_HEIGHT = 0.07
-PATH_LEFT, PATH_RIGHT = 0.3, 0.7  # phần giữa ảnh, xem như đường xe đi tới
+# Chỉ coi người là đủ gần khi box chiếm ít nhất 10% chiều rộng ảnh (192 px ở 1920x1080).
+# Ngưỡng trước đây 7% làm quá nhiều người xa được gắn TRUNG BÌNH.
+NEAR_HEIGHT = 0.10
+PATH_LEFT, PATH_RIGHT = 0.35, 0.65  # phần giữa ảnh, xem như đường xe đi tới
 
 
 def time_to_collision(boxes, fps):
@@ -48,7 +48,7 @@ def risk(prob, boxes, width, fps, threshold=None):
     xác suất thường tụt xuống thấp.
 
     CAO:        đáng chú ý và TTC <= 3 giây
-    TRUNG BÌNH: đáng chú ý và (đủ gần hoặc TTC <= 6 giây)
+    TRUNG BÌNH: đáng chú ý và (đủ gần hoặc TTC <= 4,5 giây)
     THẤP:       các trường hợp còn lại
     """
     if threshold is None:
