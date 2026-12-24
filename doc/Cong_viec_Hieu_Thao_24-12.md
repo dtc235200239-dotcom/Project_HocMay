@@ -288,7 +288,18 @@ GitHub từ chối mọi file trên 100 MB. Dữ liệu và video cần dùng đ
 **Bắt buộc**
 
 - [ ] Cài đặt, giải nén PIE, chạy `python src/train_rf.py`.
-- [ ] Giảm cảnh báo TRUNG BÌNH trong `src/risk.py`. Hiện mức này chiếm 83% số dự đoán ở clip 0044, 58% ở clip 0140 và 56% ở clip 0071. Nên thử `NEAR_HEIGHT`, `TTC_MEDIUM` và vùng `PATH_LEFT`–`PATH_RIGHT`.
+- [ ] Giảm cảnh báo TRUNG BÌNH trong `src/risk.py`. Hiện mức này chiếm 83% số dự đoán ở clip 0044, 58% ở clip 0140 và 56% ở clip 0071.
+- [ ] Sau mỗi lần chỉnh, chạy `python src/eval_risk.py` (khoảng 15 giây, không cần GPU) và so với luật hiện tại:
+
+  | Luật | Đang băng qua giữa đường bị báo THẤP | Sắp băng qua bị báo THẤP | Không băng qua bị báo TRUNG BÌNH |
+  |---|---|---|---|
+  | **Hiện tại** | 13% | 25% | 51% |
+  | `NEAR_HEIGHT` = 0,09 | 18% | 31% | 46% |
+  | `NEAR_HEIGHT` = 0,12 | 24% | 35% | 40% |
+  | `TTC_MEDIUM` = 4,5 | 18% | 31% | 47% |
+  | Vùng giữa 0,35–0,65 | 20% | 27% | 49% |
+
+  Hai cột đầu là **bỏ sót**, cột cuối là **báo thừa**, đều nên thấp. Hải đã thử bốn cách trên: báo thừa giảm bao nhiêu thì bỏ sót tăng gần bấy nhiêu. Vì vậy nên thử **thêm điều kiện mới**, ví dụ chỉ báo TRUNG BÌNH cho người ở giữa ảnh khi box đang to lên hoặc đang dịch ngang.
 
 **Nếu còn thời gian**
 
@@ -297,7 +308,7 @@ GitHub từ chối mọi file trên 100 MB. Dữ liệu và video cần dùng đ
 
 **Không cần chờ Hiếu:** dùng `pipeline.py` hiện có để thử `risk.py`. Không commit file trong `results/pipeline/`.
 
-**Xong khi:** tỷ lệ TRUNG BÌNH giảm trên các clip mẫu, nhưng người đang băng qua trước xe **không bị hạ xuống THẤP**. Cách gọi `risk(prob, boxes, width, fps)` giữ nguyên.
+**Xong khi:** có bảng so sánh ít nhất 2 cách sửa mới và chọn một cách, nêu lý do. **Giữ luật hiện tại cũng là kết quả hợp lệ** nếu cách nào cũng làm tăng bỏ sót, vì bỏ sót nguy hiểm hơn báo thừa. Cách gọi `risk(prob, boxes, width, fps)` giữ nguyên.
 
 **Phải giải thích được:** vì sao nhiều cây tốt hơn một cây, độ quan trọng của đặc trưng, khi nào TTC từ box bị sai. Tài liệu: [Random Forest](ly_thuyet/04_Random_Forest.md), [TTC và rủi ro](ly_thuyet/05_TTC_va_rui_ro.md).
 

@@ -37,8 +37,11 @@ def load_tensors(use_speed):
 
 
 def train(X, y, Xv, yv, seed, hidden=64, layers=1, dropout=0.3, lr=1e-3,
-          epochs=40, patience=8, batch=64):
-    """Huấn luyện, giữ lại epoch có AUC validation cao nhất (early stopping)."""
+          epochs=40, patience=8, batch=64, history=None):
+    """Huấn luyện, giữ lại epoch có AUC validation cao nhất (early stopping).
+
+    history: danh sách rỗng, nếu có thì được ghi AUC (train, validation) sau mỗi epoch.
+    """
     torch.manual_seed(seed)
     model = CrossingGRU(X.shape[-1], hidden, layers, dropout).to(DEVICE)
     X, y, Xv = X.to(DEVICE), y.to(DEVICE), Xv.to(DEVICE)
@@ -53,6 +56,8 @@ def train(X, y, Xv, yv, seed, hidden=64, layers=1, dropout=0.3, lr=1e-3,
             loss_fn(model(X[idx]), y[idx]).backward()
             opt.step()
         auc = compute_metrics(yv, predict_prob(model, Xv))["auc"]
+        if history is not None:
+            history.append((compute_metrics(y.cpu().numpy(), predict_prob(model, X))["auc"], auc))
         if auc > best_auc:
             best_auc, best_state, wait = auc, copy.deepcopy(model.state_dict()), 0
         else:

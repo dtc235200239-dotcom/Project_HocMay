@@ -7,3 +7,5 @@ Các clip trong thư mục này lấy từ bộ dữ liệu **JAAD** (Joint Atte
 - Trích dẫn: Rasouli, Kotseruba, Tsotsos (2017), "Are They Going to Cross? A Benchmark Dataset and Baseline for Pedestrian Crosswalk Behavior", ICCV Workshops.
 
 Video trong `project/results/pipeline/` do nhóm tạo ra từ các clip JAAD (vẽ thêm khung, ID, xác suất và mức rủi ro).
+
+`project/data/jaad_windows.npz` là các chuỗi 16 box do nhóm trích từ annotation JAAD (giấy phép MIT, Copyright (c) 2018 ykotseruba) bằng `src/eval_risk.py`.

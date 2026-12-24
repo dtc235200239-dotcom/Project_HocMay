@@ -124,6 +124,22 @@ python src/bootstrap.py   # khoảng 1 phút, chỉ dùng validation
 
 Kết quả: `results/bootstrap_val.csv`. Cách đọc: [Nhan_xet_ket_qua.md](Nhan_xet_ket_qua.md).
 
+## Hình cho báo cáo và slide
+
+```bash
+python src/figures.py     # đường học của GRU và biểu đồ chênh lệch AUC
+```
+
+Kết quả: `results/gru_learning_curve.png`, `results/bootstrap_val.png`.
+
+## Đo luật rủi ro
+
+```bash
+python src/eval_risk.py   # chạy sau mỗi lần sửa risk.py
+```
+
+In tỷ lệ THẤP, TRUNG BÌNH, CAO của người đang băng qua, sắp băng qua và không băng qua trong JAAD. Dữ liệu `data/jaad_windows.npz` có sẵn trong repo.
+
 ## Tinh chỉnh Logistic Regression và phân tích lỗi
 
 ```bash
