@@ -33,3 +33,23 @@ python src/train_gru.py   # GRU
 
 Các script hiện chỉ in kết quả trên validation và lưu vào `results/`.
 Tập test để dành cho lần báo cáo cuối.
+
+## Tải video JAAD (khoảng 3,1 GB)
+
+```bash
+mkdir -p data/JAAD && cd data/JAAD
+curl -L -C - -O https://data.nvision2.eecs.yorku.ca/JAAD_dataset/data/JAAD_clips.zip
+unzip -q JAAD_clips.zip
+cd ../..
+```
+
+## YOLO + ByteTrack
+
+```bash
+python src/tracking.py data/JAAD/JAAD_clips/video_0206.mp4
+```
+
+Có thể truyền nhiều video cùng lúc. Kết quả trong `results/tracking/`:
+
+- `<tên>.csv`: `frame, id, x1, y1, x2, y2, conf` (pixel, frame đếm từ 0).
+- `<tên>.mp4`: video đã vẽ khung và ID, không đẩy lên Git.
