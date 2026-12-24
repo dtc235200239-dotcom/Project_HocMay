@@ -121,3 +121,20 @@ Tập test **đã chạy và chốt ngày 24/12**: `results/compare_test.csv`, `
 python src/tune_lr.py          # chọn C, lưu hệ số vào results/lr_coef_*.csv
 python src/error_analysis.py   # lỗi của GRU trên validation: error_groups.csv, error_cases.csv
 ```
+
+## Web demo
+
+```bash
+streamlit run app.py
+```
+
+Trình duyệt mở tại `http://localhost:8501`. Trang có hai chế độ:
+
+- **Tải video lên:** quay ngang, nên dài 5–15 giây, tối đa 60 giây. Trên GTX 1050 Ti, clip 7 giây mất khoảng 20 giây; máy không có GPU sẽ lâu hơn nhiều.
+- **Xem clip mẫu:** phát kết quả đã xử lý sẵn, dùng làm phương án dự phòng khi trình bày. Vì video không đẩy lên Git, mỗi máy phải tạo một lần:
+
+  ```bash
+  cd data/JAAD/JAAD_clips
+  python ../../../src/pipeline.py video_0044.mp4 video_0140.mp4 video_0112.mp4
+  cd ../../..
+  ```
