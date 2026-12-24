@@ -1,12 +1,17 @@
 """GRU, chạy 3 seed. In kết quả trên validation, ngưỡng 0,5."""
 import argparse
 import copy
+import os
 
 import torch
 from torch import nn
 
 from common import load_split
 from evaluate import compute_metrics, report
+
+# Đặt TRAIN_DEVICE=cuda để huấn luyện bằng GPU (Colab). Mặc định là CPU vì kết quả đã
+# chốt được tính trên CPU; GPU cho kết quả lệch nhẹ dù cùng seed.
+DEVICE = os.environ.get("TRAIN_DEVICE", "cpu")
 
 
 class CrossingGRU(nn.Module):
@@ -35,14 +40,15 @@ def train(X, y, Xv, yv, seed, hidden=64, layers=1, dropout=0.3, lr=1e-3,
           epochs=40, patience=8, batch=64):
     """Huấn luyện, giữ lại epoch có AUC validation cao nhất (early stopping)."""
     torch.manual_seed(seed)
-    model = CrossingGRU(X.shape[-1], hidden, layers, dropout)
+    model = CrossingGRU(X.shape[-1], hidden, layers, dropout).to(DEVICE)
+    X, y, Xv = X.to(DEVICE), y.to(DEVICE), Xv.to(DEVICE)
     opt = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=1e-4)
     # Lớp "băng qua" ít hơn nên được tăng trọng số trong hàm mất mát
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=(y == 0).sum() / (y == 1).sum())
     best_auc, best_state, wait = 0.0, None, 0
     for _ in range(epochs):
         model.train()
-        for idx in torch.randperm(len(X)).split(batch):
+        for idx in torch.randperm(len(X)).to(DEVICE).split(batch):
             opt.zero_grad()
             loss_fn(model(X[idx]), y[idx]).backward()
             opt.step()
@@ -54,13 +60,13 @@ def train(X, y, Xv, yv, seed, hidden=64, layers=1, dropout=0.3, lr=1e-3,
             if wait >= patience:
                 break
     model.load_state_dict(best_state)
-    return model
+    return model.cpu()  # dự đoán và lưu file luôn trên CPU
 
 
 @torch.no_grad()
 def predict_prob(model, X):
     model.eval()
-    return torch.sigmoid(model(X)).numpy()
+    return torch.sigmoid(model(X)).cpu().numpy()
 
 
 if __name__ == "__main__":

@@ -11,14 +11,13 @@ pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorc
 pip install -r requirements.txt
 ```
 
-## Tải annotation PIE (khoảng 41 MB, không cần video)
+## Giải nén annotation PIE
+
+Ba file nén (41 MB) có sẵn trong repo, chỉ cần giải nén một lần:
 
 ```bash
-mkdir -p data/PIE && cd data/PIE
-for f in annotations annotations_attributes annotations_vehicle; do
-  curl -LO https://raw.githubusercontent.com/aras62/PIE/master/annotations/$f.zip
-  unzip -q $f.zip
-done
+cd data/PIE
+for f in *.zip; do unzip -qo $f; done
 cd ../..
 ```
 
@@ -36,10 +35,12 @@ Tập test để dành cho lần báo cáo cuối.
 
 ## Tải video JAAD (khoảng 3,1 GB)
 
+Không bắt buộc: repo đã có sẵn 6 clip `0044, 0071, 0112, 0140, 0206, 0331` trong `data/JAAD/JAAD_clips/`. Cả 346 clip có trong [Release `du-lieu`](https://github.com/dtc235200239-dotcom/Project_HocMay/releases/tag/du-lieu), hoặc tải từ trang gốc:
+
 ```bash
 mkdir -p data/JAAD && cd data/JAAD
 curl -L -C - -O https://data.nvision2.eecs.yorku.ca/JAAD_dataset/data/JAAD_clips.zip
-unzip -q JAAD_clips.zip
+unzip -qn JAAD_clips.zip
 cd ../..
 ```
 
@@ -57,7 +58,7 @@ Có thể truyền nhiều video cùng lúc. Kết quả trong `results/tracking
 ## Tinh chỉnh GRU và dự đoán
 
 ```bash
-python src/tune_gru.py    # thử 24 cấu hình trên validation, mất vài phút
+python src/tune_gru.py --input box box_speed   # 24 cấu hình cho mỗi loại đầu vào, khoảng 15 phút
 python src/save_gru.py    # huấn luyện cấu hình tốt nhất, lưu models/gru_box.pt
 ```
 
@@ -90,3 +91,56 @@ Gọi từ web:
 from pipeline import run_pipeline
 video_path, json_path = run_pipeline("video.mp4", progress=lambda x: print(f"{x:.0%}"))
 ```
+
+## Tinh chỉnh Random Forest
+
+```bash
+python src/tune_rf.py     # thử 36 cấu hình cho mỗi loại đầu vào, mất vài phút
+```
+
+## Độ quan trọng của đặc trưng
+
+```bash
+python src/feature_importance.py   # cần chạy tune_rf.py trước
+```
+
+Biểu đồ và bảng số nằm trong `results/rf_importance_box.*` và `results/rf_importance_box_speed.*`.
+
+## So sánh ba mô hình
+
+```bash
+python src/compare.py     # bảng chỉ số, ROC, ma trận nhầm lẫn trên validation
+```
+
+Kết quả: `results/compare_val.csv`, `results/roc_val.png`, `results/confusion_val.png`.
+
+Tập test **đã chạy và chốt ngày 24/12**: `results/compare_test.csv`, `results/roc_test.png`, `results/confusion_test.png`. Không chỉnh mô hình hay ngưỡng theo kết quả này nữa.
+
+## Tinh chỉnh Logistic Regression và phân tích lỗi
+
+```bash
+python src/tune_lr.py          # chọn C, lưu hệ số vào results/lr_coef_*.csv
+python src/error_analysis.py   # lỗi của GRU trên validation: error_groups.csv, error_cases.csv
+```
+
+## Web demo
+
+```bash
+streamlit run app.py
+```
+
+Trình duyệt mở tại `http://localhost:8501`. Trang có hai chế độ:
+
+- **Tải video lên:** quay ngang, nên dài 5–15 giây, tối đa 60 giây. Trên GTX 1050 Ti, clip 7 giây mất khoảng 20 giây; máy không có GPU sẽ lâu hơn nhiều.
+- **Xem clip mẫu:** phát kết quả đã xử lý sẵn, dùng làm phương án dự phòng khi trình bày. Video kết quả có sẵn trong repo, không cần tạo lại.
+
+## Huấn luyện trên Google Colab
+
+Dùng khi máy yếu. Mở notebook từ GitHub:
+<https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/train_colab.ipynb>
+
+1. Chọn **Runtime → Change runtime type → T4 GPU**.
+2. Chạy các ô từ trên xuống. Notebook tự lấy code từ nhánh `main` và tự tải PIE.
+3. Chạy ô cuối để tải `ket_qua_colab.zip` về, vì Colab xóa file khi ngắt kết nối.
+
+Notebook đặt `TRAIN_DEVICE=cuda` để GRU chạy bằng GPU. Không có biến này thì code dùng CPU và cho đúng kết quả đã chốt; GPU cho kết quả lệch nhẹ.

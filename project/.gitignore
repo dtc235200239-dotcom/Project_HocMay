@@ -1,9 +1,29 @@
 .venv/
 __pycache__/
 *.pyc
-# Dữ liệu và video không đẩy lên Git
-data/
+# Dữ liệu và video không đẩy lên Git, trừ các mục có dấu ! bên dưới
+data/*
 *.mp4
 *.avi
 # Trọng số YOLO tải tự động
 yolo*.pt
+# Riêng 6 clip JAAD dùng chung (khoảng 50 MB) thì có trên Git
+!data/JAAD/
+data/JAAD/*
+!data/JAAD/JAAD_clips/
+data/JAAD/JAAD_clips/*
+!data/JAAD/JAAD_clips/NGUON.md
+!data/JAAD/JAAD_clips/video_0044.mp4
+!data/JAAD/JAAD_clips/video_0071.mp4
+!data/JAAD/JAAD_clips/video_0112.mp4
+!data/JAAD/JAAD_clips/video_0140.mp4
+!data/JAAD/JAAD_clips/video_0206.mp4
+!data/JAAD/JAAD_clips/video_0331.mp4
+# Annotation PIE dạng nén (41 MB) và chuỗi đã xử lý sẵn
+!data/pie_sequences.npz
+!data/PIE/
+data/PIE/*
+!data/PIE/NGUON.md
+!data/PIE/*.zip
+# Video kết quả mẫu cho web (40 MB)
+!results/pipeline/*.mp4

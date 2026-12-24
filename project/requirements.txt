@@ -8,3 +8,4 @@ ultralytics
 lap
 opencv-python
 imageio-ffmpeg
+streamlit

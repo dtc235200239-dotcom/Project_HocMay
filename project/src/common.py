@@ -2,6 +2,7 @@
 
 Chạy trực tiếp để tạo cache và in bảng thống kê:  python src/common.py
 """
+import csv
 import xml.etree.ElementTree as ET
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -120,12 +121,22 @@ def load_split(name, use_speed=False):
 
 
 def print_stats():
+    """In bảng thống kê và lưu vào results/pie_stats.csv để dùng trong báo cáo."""
     d = load_cache()
-    print(f"{'Tập':<6}{'Người':>7}{'Băng qua':>10}{'Người có chuỗi':>16}{'Chuỗi':>7}{'Chuỗi nhãn 1':>14}")
+    header = ["Tập", "Set", "Người", "Băng qua", "% băng qua", "Người có chuỗi", "Chuỗi",
+              "% chuỗi nhãn 1"]
+    rows = []
     for name, sets in SPLITS.items():
         p, m = np.isin(d["person_set"], sets), np.isin(d["set"], sets)
-        print(f"{name:<6}{p.sum():>7}{d['person_y'][p].sum():>10}"
-              f"{len(set(d['pid'][m])):>16}{m.sum():>7}{d['y'][m].mean():>14.1%}")
+        rows.append([name, " ".join(s[3:] for s in sets), p.sum(), d["person_y"][p].sum(),
+                     f"{d['person_y'][p].mean():.1%}", len(set(d["pid"][m])), m.sum(),
+                     f"{d['y'][m].mean():.1%}"])
+    out = ROOT / "results" / "pie_stats.csv"
+    out.parent.mkdir(exist_ok=True)
+    with open(out, "w", newline="", encoding="utf-8-sig") as f:
+        csv.writer(f).writerows([header, *rows])
+    for r in [header, *rows]:
+        print("".join(f"{str(c):<16}" for c in r))
     gaps = (np.diff(d["frames"], axis=1) != 1).any(axis=1).sum()
     print(f"Chuỗi có frame bị ngắt quãng: {gaps}")
 
