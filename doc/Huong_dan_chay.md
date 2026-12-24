@@ -57,7 +57,7 @@ Có thể truyền nhiều video cùng lúc. Kết quả trong `results/tracking
 ## Tinh chỉnh GRU và dự đoán
 
 ```bash
-python src/tune_gru.py    # thử 24 cấu hình trên validation, mất vài phút
+python src/tune_gru.py --input box box_speed   # 24 cấu hình cho mỗi loại đầu vào, khoảng 15 phút
 python src/save_gru.py    # huấn luyện cấu hình tốt nhất, lưu models/gru_box.pt
 ```
 

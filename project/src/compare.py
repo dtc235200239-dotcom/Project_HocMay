@@ -38,9 +38,9 @@ INK, MUTED, GRID = "#191919", "#666666", "#e7e7e7"
 LR_C = {"box": 1.0, "box_speed": 1.0}
 
 
-def gru_config():
-    """Cấu hình GRU tốt nhất, tinh chỉnh với đầu vào box; dùng chung cho box_speed."""
-    with open(ROOT / "results" / "tune_gru_box.csv", encoding="utf-8") as f:
+def gru_config(input_name):
+    """Dòng đầu của bảng tinh chỉnh là cấu hình tốt nhất."""
+    with open(ROOT / "results" / f"tune_gru_{input_name}.csv", encoding="utf-8") as f:
         row = next(csv.DictReader(f))
     return {"hidden": int(row["hidden"]), "layers": int(row["layers"]),
             "dropout": float(row["dropout"]), "lr": float(row["lr"])}
@@ -53,7 +53,7 @@ def fit_predict(job):
     if model_name == "GRU":
         torch.set_num_threads(1)
         X, y, Xv, yv, mean, std = load_tensors(use_speed)
-        model = train(X, y, Xv, yv, seed=seed, **gru_config())
+        model = train(X, y, Xv, yv, seed=seed, **gru_config(input_name))
         Xs = torch.tensor((load_split(split, use_speed)[0] - mean) / std, dtype=torch.float32)
         return predict_prob(model, Xv), predict_prob(model, Xs)
 

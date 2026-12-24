@@ -1,8 +1,11 @@
-"""Tinh chỉnh GRU bản chỉ dùng box trên validation (không đụng tới test).
+"""Tinh chỉnh GRU trên validation (không đụng tới test).
 
 Thử mọi tổ hợp trong GRID, mỗi tổ hợp 3 seed, xếp theo AUC validation trung bình.
-Kết quả: results/tune_gru_box.csv
+Kết quả: results/tune_gru_<box|box_speed>.csv
+
+    python src/tune_gru.py --input box box_speed
 """
+import argparse
 import csv
 import itertools
 from concurrent.futures import ProcessPoolExecutor
@@ -19,10 +22,10 @@ SEEDS = (0, 1, 2)
 _data = None
 
 
-def init():
+def init(use_speed):
     global _data
     torch.set_num_threads(1)
-    _data = load_tensors(use_speed=False)[:4]
+    _data = load_tensors(use_speed)[:4]
 
 
 def run(job):
@@ -31,16 +34,25 @@ def run(job):
     return compute_metrics(_data[3], predict_prob(model, _data[2]))["auc"]
 
 
-if __name__ == "__main__":
+def tune(name):
     configs = [dict(zip(GRID, v)) for v in itertools.product(*GRID.values())]
     jobs = [(c, s) for c in configs for s in SEEDS]
-    with ProcessPoolExecutor(6, initializer=init) as pool:
+    with ProcessPoolExecutor(6, initializer=init,
+                             initargs=(name == "box_speed",)) as pool:
         aucs = np.array(list(pool.map(run, jobs))).reshape(len(configs), len(SEEDS))
     rows = sorted(({**c, "auc_mean": round(a.mean(), 4), "auc_std": round(a.std(), 4)}
                    for c, a in zip(configs, aucs)), key=lambda r: -r["auc_mean"])
-    with open(ROOT / "results" / "tune_gru_box.csv", "w", newline="", encoding="utf-8") as f:
+    with open(ROOT / "results" / f"tune_gru_{name}.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, rows[0])
         writer.writeheader()
         writer.writerows(rows)
+    print(name)
     for r in rows:
         print(r)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", choices=["box", "box_speed"], nargs="+", default=["box"])
+    for name in parser.parse_args().input:
+        tune(name)
