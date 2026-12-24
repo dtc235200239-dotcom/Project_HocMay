@@ -96,3 +96,11 @@ video_path, json_path = run_pipeline("video.mp4", progress=lambda x: print(f"{x:
 ```bash
 python src/tune_rf.py     # thử 36 cấu hình cho mỗi loại đầu vào, mất vài phút
 ```
+
+## Độ quan trọng của đặc trưng
+
+```bash
+python src/feature_importance.py   # cần chạy tune_rf.py trước
+```
+
+Biểu đồ và bảng số nằm trong `results/rf_importance_box.*` và `results/rf_importance_box_speed.*`.

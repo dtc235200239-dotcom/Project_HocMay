@@ -43,9 +43,12 @@ def time_to_collision(boxes, fps):
 def risk(prob, boxes, width, fps, threshold=None):
     """Trả về (TTC, mức rủi ro).
 
-    CAO:        TTC <= 3 giây và (sắp băng qua hoặc đang ở giữa đường xe đi)
-    TRUNG BÌNH: sắp băng qua và (đủ gần hoặc TTC <= 6 giây),
-                hoặc ở giữa đường xe đi với TTC <= 6 giây
+    Người đáng chú ý là người sắp băng qua hoặc đang ở giữa đường xe đi. Phải xét cả
+    vị trí vì GRU chỉ học các chuỗi trước lúc băng qua: khi người đã ở giữa đường,
+    xác suất thường tụt xuống thấp.
+
+    CAO:        đáng chú ý và TTC <= 3 giây
+    TRUNG BÌNH: đáng chú ý và (đủ gần hoặc TTC <= 6 giây)
     THẤP:       các trường hợp còn lại
     """
     if threshold is None:
@@ -54,13 +57,12 @@ def risk(prob, boxes, width, fps, threshold=None):
     ttc = time_to_collision(boxes, fps)
     center = (boxes[-1, 0] + boxes[-1, 2]) / 2 / width
     in_path = PATH_LEFT <= center <= PATH_RIGHT
-    crossing = prob >= threshold
-
+    relevant = prob >= threshold or in_path
     near = (boxes[-1, 3] - boxes[-1, 1]) / width >= NEAR_HEIGHT
     ttc_or_inf = float("inf") if ttc is None else ttc
 
-    if ttc_or_inf <= TTC_HIGH and (crossing or in_path):
+    if relevant and ttc_or_inf <= TTC_HIGH:
         return ttc, HIGH
-    if (crossing and near) or (ttc_or_inf <= TTC_MEDIUM and (crossing or in_path)):
+    if relevant and (near or ttc_or_inf <= TTC_MEDIUM):
         return ttc, MEDIUM
     return ttc, LOW
