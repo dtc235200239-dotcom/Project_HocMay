@@ -53,3 +53,15 @@ Có thể truyền nhiều video cùng lúc. Kết quả trong `results/tracking
 
 - `<tên>.csv`: `frame, id, x1, y1, x2, y2, conf` (pixel, frame đếm từ 0).
 - `<tên>.mp4`: video đã vẽ khung và ID, không đẩy lên Git.
+
+## Tinh chỉnh GRU và dự đoán
+
+```bash
+python src/tune_gru.py    # thử 24 cấu hình trên validation, mất vài phút
+python src/save_gru.py    # huấn luyện cấu hình tốt nhất, lưu models/gru_box.pt
+```
+
+```python
+from predict import predict, get_threshold
+prob = predict(boxes, width, height)  # 16 box x1, y1, x2, y2 (pixel), video 30 fps
+```

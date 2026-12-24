@@ -10,9 +10,10 @@ from evaluate import compute_metrics, report
 
 
 class CrossingGRU(nn.Module):
-    def __init__(self, n_features, hidden=64, dropout=0.3):
+    def __init__(self, n_features, hidden=64, layers=1, dropout=0.3):
         super().__init__()
-        self.gru = nn.GRU(n_features, hidden, batch_first=True)
+        self.gru = nn.GRU(n_features, hidden, num_layers=layers, batch_first=True,
+                          dropout=dropout if layers > 1 else 0.0)
         self.dropout = nn.Dropout(dropout)
         self.fc = nn.Linear(hidden, 1)
 
@@ -21,10 +22,20 @@ class CrossingGRU(nn.Module):
         return self.fc(self.dropout(h[-1])).squeeze(-1)  # logit, chưa qua sigmoid
 
 
-def train(X, y, Xv, yv, seed, epochs=40, patience=8, lr=1e-3, batch=64):
+def load_tensors(use_speed):
+    """Đọc train và validation, chuẩn hóa bằng thống kê của train."""
+    X, y, _ = load_split("train", use_speed)
+    Xv, yv, _ = load_split("val", use_speed)
+    mean, std = X.mean((0, 1)), X.std((0, 1))
+    X, Xv = (torch.tensor((a - mean) / std, dtype=torch.float32) for a in (X, Xv))
+    return X, torch.tensor(y, dtype=torch.float32), Xv, yv, mean, std
+
+
+def train(X, y, Xv, yv, seed, hidden=64, layers=1, dropout=0.3, lr=1e-3,
+          epochs=40, patience=8, batch=64):
     """Huấn luyện, giữ lại epoch có AUC validation cao nhất (early stopping)."""
     torch.manual_seed(seed)
-    model = CrossingGRU(X.shape[-1])
+    model = CrossingGRU(X.shape[-1], hidden, layers, dropout)
     opt = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=1e-4)
     # Lớp "băng qua" ít hơn nên được tăng trọng số trong hàm mất mát
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=(y == 0).sum() / (y == 1).sum())
@@ -60,12 +71,7 @@ if __name__ == "__main__":
     torch.set_num_threads(2)
     for name in args.input:
         use_speed = name == "box_speed"
-        X, y, _ = load_split("train", use_speed)
-        Xv, yv, _ = load_split("val", use_speed)
-        # Chuẩn hóa bằng thống kê của train, không nhìn vào validation
-        mean, std = X.mean((0, 1)), X.std((0, 1))
-        X, Xv = (torch.tensor((a - mean) / std, dtype=torch.float32) for a in (X, Xv))
-        y = torch.tensor(y, dtype=torch.float32)
+        X, y, Xv, yv, _, _ = load_tensors(use_speed)
         runs = [compute_metrics(yv, predict_prob(train(X, y, Xv, yv, seed), Xv))
                 for seed in (0, 1, 2)]
         report(f"val_gru_{name}", runs)
