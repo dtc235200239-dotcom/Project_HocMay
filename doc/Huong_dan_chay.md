@@ -104,3 +104,13 @@ python src/feature_importance.py   # cần chạy tune_rf.py trước
 ```
 
 Biểu đồ và bảng số nằm trong `results/rf_importance_box.*` và `results/rf_importance_box_speed.*`.
+
+## So sánh ba mô hình
+
+```bash
+python src/compare.py     # bảng chỉ số, ROC, ma trận nhầm lẫn trên validation
+```
+
+Kết quả: `results/compare_val.csv`, `results/roc_val.png`, `results/confusion_val.png`.
+
+Khi đã chốt mọi cấu hình (ngày 3), Hải chạy **một lần** `python src/compare.py --split test` để lấy số liệu cho báo cáo. Trước đó không ai dùng `--split test`.
