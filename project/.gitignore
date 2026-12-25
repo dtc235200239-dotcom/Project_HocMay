@@ -22,6 +22,7 @@ data/JAAD/JAAD_clips/*
 # Annotation PIE dạng nén (41 MB) và các chuỗi đã xử lý sẵn
 !data/pie_sequences.npz
 !data/jaad_windows.npz
+!data/jaad_motion.npz
 !data/PIE/
 data/PIE/*
 !data/PIE/NGUON.md

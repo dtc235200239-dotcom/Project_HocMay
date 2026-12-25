@@ -192,13 +192,19 @@ Trình duyệt mở tại `http://localhost:8501`. Trang có hai chế độ:
 - **Tải video lên:** quay ngang, nên dài 5–15 giây, tối đa 60 giây. Trên GTX 1050 Ti, clip 7 giây mất khoảng 20 giây; máy không có GPU sẽ lâu hơn nhiều.
 - **Xem clip mẫu:** phát kết quả đã xử lý sẵn, dùng làm phương án dự phòng khi trình bày. Video kết quả có sẵn trong repo, không cần tạo lại.
 
-## Huấn luyện trên Google Colab
+## Chạy trên Google Colab
 
-Dùng khi máy yếu. Mở notebook từ GitHub:
-<https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/train_colab.ipynb>
+Mỗi phần của dự án có một notebook riêng, mở được ngay từ GitHub:
 
-1. Chọn **Runtime → Change runtime type → T4 GPU**.
-2. Chạy các ô từ trên xuống. Notebook tự lấy code từ nhánh `main` và tự tải PIE.
-3. Chạy ô cuối để tải `ket_qua_colab.zip` về, vì Colab xóa file khi ngắt kết nối.
+| Notebook | Nội dung | GPU |
+| :-- | :-- | :-- |
+| [he_thong_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/he_thong_colab.ipynb) | Cả hệ thống, từng bước: YOLO, ByteTrack, 8 đặc trưng, GRU, TTC, chuyển động nền, mức rủi ro. Không huấn luyện | T4 |
+| [train_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/train_colab.ipynb) | Huấn luyện, tinh chỉnh và so sánh Logistic Regression, Random Forest, GRU trên PIE | T4 |
+| [alert_filter_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/alert_filter_colab.ipynb) | Huấn luyện bộ lọc bớt cảnh báo thừa | Không cần |
+| [gru_pie_jaad_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/gru_pie_jaad_colab.ipynb) | Thử nghiệm huấn luyện GRU trên PIE + JAAD | Không cần |
 
-Notebook đặt `TRAIN_DEVICE=cuda` để GRU chạy bằng GPU. Không có biến này thì code dùng CPU và cho đúng kết quả đã chốt; GPU cho kết quả lệch nhẹ.
+1. Nếu bảng ghi T4: chọn **Runtime → Change runtime type → T4 GPU**.
+2. Chọn **Runtime → Run all**. Notebook tự lấy code từ nhánh `main`.
+3. Muốn giữ kết quả để trình bày: **File → Save a copy in Drive**. Colab xóa các file tạo ra khi ngắt kết nối, nên hãy chạy ô cuối (nếu có) để tải về.
+
+`train_colab` đặt `TRAIN_DEVICE=cuda` để GRU chạy bằng GPU. Không có biến này thì code dùng CPU và cho đúng kết quả đã chốt; GPU cho kết quả lệch nhẹ.
