@@ -1,10 +1,8 @@
 # Tóm tắt một trang của từng phần
 
-Theo kế hoạch ngày 3: đầu vào, cách làm, kết quả, hạn chế và 3 câu hỏi giảng viên có thể hỏi. Đây là **bản nháp soạn sẵn**. Mỗi người đọc phần mình, sửa thành lời của mình, và báo Hải chỗ nào không hiểu.
+**Bản nháp soạn sẵn:** mỗi người đọc phần mình, sửa thành lời của mình, và báo Hải chỗ nào không hiểu. Kết quả của LR, RF và GRU lấy từ tập test đã chốt (3.816 chuỗi, 636 người), trừ khi ghi "validation".
 
-Kết quả của LR, RF và GRU lấy từ tập test đã chốt (3.816 chuỗi, 636 người), trừ khi ghi "validation".
-
-## Hải: GRU và đánh giá chung
+## Hải: GRU và khả năng tổng quát hóa
 
 **Đầu vào.** 16 frame liên tiếp (khoảng 0,5 giây) của một người. Mỗi frame có 8 số: tâm x, tâm y, rộng, cao của box và mức thay đổi của bốn số đó so với frame đầu. Bản có tốc độ xe thêm số thứ 9.
 
@@ -17,9 +15,11 @@ Kết quả của LR, RF và GRU lấy từ tập test đã chốt (3.816 chuỗ
 | Box | 0,913 ± 0,007 | 0,773 ± 0,016 |
 | Box + tốc độ xe | 0,925 ± 0,001 | 0,798 ± 0,018 |
 
-GRU không vượt mô hình truyền thống. Bootstrap theo người trên validation cho thấy chênh lệch giữa ba mô hình chưa đủ rõ để xếp hạng.
+GRU không vượt mô hình truyền thống, nhưng chênh lệch giữa ba mô hình chưa đủ rõ để xếp hạng.
 
-**Hạn chế.** Mô hình dựa nhiều vào chuyển động của chính chiếc xe: trên validation, xe gần dừng thì báo nhầm 67%, xe đang chạy thì bỏ sót 49%. Sang bộ dữ liệu JAAD, AUC chỉ còn khoảng 0,68.
+*Thử trên dữ liệu mới:* sang JAAD, AUC chỉ còn khoảng 0,68. Học thêm JAAD chưa tốt hơn rõ. Học thêm video Việt Nam thì báo nhầm giảm từ 28/29 xuống 9–11/29 người, nhưng mẫu còn nhỏ nên web vẫn dùng bản học trên PIE.
+
+**Hạn chế.** Mô hình dựa nhiều vào chuyển động của chính chiếc xe: trên validation, xe gần dừng thì báo nhầm 67%, xe đang chạy thì bỏ sót 49%.
 
 **Ba câu hỏi**
 
@@ -29,17 +29,18 @@ GRU không vượt mô hình truyền thống. Bootstrap theo người trên val
 
 Đọc thêm: [GRU](ly_thuyet/01_GRU.md), [Nhận xét kết quả](Nhan_xet_ket_qua.md).
 
-## Hiếu: YOLO, ByteTrack và ghép hệ thống
+## Hiếu: đầu vào của GRU và YOLO
 
-**Đầu vào.** Video từ camera hành trình. Đầu ra là video đã vẽ khung và file JSON gồm frame, ID, box, xác suất, TTC và mức rủi ro.
+**Đầu vào.** Video từ camera hành trình. Đầu ra là video đã vẽ khung và file JSON gồm frame, ID, box, xác suất, TTC, khoảng cách và mức rủi ro.
 
 **Cách làm.**
+- *Thí nghiệm đầu vào của GRU:* huấn luyện hai bản, chỉ box (8 số mỗi frame) và box + tốc độ xe (9 số), so trên cùng tập.
 - *Tìm và theo dõi người:* YOLO11s và ByteTrack có sẵn, không huấn luyện lại.
 - *Làm sạch track:* bỏ track độ tin cậy dưới 0,4, nội suy chỗ mất dấu dưới 1/3 giây, mất lâu hơn thì tách đoạn.
 - *Người đi xe máy:* `rider.py` tìm xe máy dưới người rồi bỏ qua họ, chỉ vẽ khung xám.
 - *Dự đoán:* lấy 16 thời điểm cách nhau 1/30 giây dù video có fps khác, đưa vào GRU rồi vào luật rủi ro. Lấy trung bình xác suất trong 1/3 giây để bớt nhấp nháy.
 
-**Kết quả.** Chạy trọn vẹn trên 7 clip mẫu. So với nhãn JAAD trên 35 clip chọn đều:
+**Kết quả.** Thêm tốc độ xe, AUC của GRU trên test tăng từ 0,913 lên 0,925. So box YOLO với nhãn JAAD trên 35 clip chọn đều:
 
 | Chỉ số | Kết quả |
 |---|---|
@@ -66,6 +67,7 @@ GRU không vượt mô hình truyền thống. Bootstrap theo người trên val
 - *Random Forest:* thử 36 cấu hình trên validation. Tốt nhất với box: 300 cây, không giới hạn độ sâu, mỗi lá ít nhất 100 mẫu.
 - *TTC:* chiều cao box chia cho tốc độ tăng chiều cao, khớp đường thẳng qua 16 frame cho đỡ nhiễu.
 - *Rủi ro:* người đáng chú ý là người sắp băng qua hoặc đang ở giữa ảnh; người ở sát mép ảnh phải đang đi vào giữa. TTC ≤ 3 giây là CAO. Đủ gần kèm dịch ngang, hoặc TTC ≤ 6 giây, là TRUNG BÌNH. Còn lại là THẤP.
+- *Bớt báo thừa:* `alert_filter.py` đo cảnh nền để biết xe dừng hay chạy, ước lượng khoảng cách, rồi hạ mức của người đứng yên hoặc ở ngoài đường xe đi.
 
 **Kết quả.**
 
@@ -74,9 +76,13 @@ GRU không vượt mô hình truyền thống. Bootstrap theo người trên val
 | Box | **0,930 ± 0,000** (cao nhất khi chỉ có box) | 0,798 ± 0,002 |
 | Box + tốc độ xe | 0,902 ± 0,000 | 0,792 ± 0,001 |
 
-Đặc trưng quan trọng nhất là độ dịch ngang của tâm box, rồi đến thay đổi chiều cao. Luật rủi ro đo trên nhãn JAAD: 14% số chuỗi đang băng qua giữa đường và 40% số chuỗi sắp băng qua bị báo THẤP (bỏ sót), 45% số chuỗi không băng qua bị cảnh báo (báo thừa).
+Đặc trưng quan trọng nhất là độ dịch ngang của tâm box, rồi đến thay đổi chiều cao.
 
-Bộ lọc theo chuyển động nền và khoảng cách (`alert_filter.py`) giảm báo thừa trên clip test từ 47% xuống 40%, đổi lại bỏ sót người sắp băng qua tăng từ 41% lên 47%. Trên 22 video Việt Nam, mức cảnh báo đúng tăng từ 76% lên khoảng 85%.
+| Bộ lọc cảnh báo thừa | Trước | Sau |
+|---|---|---|
+| JAAD test, báo thừa người không băng qua | 47% | 40% |
+| JAAD test, bỏ sót người sắp băng qua | 41% | 47% |
+| 22 video Việt Nam, mức cảnh báo đúng | 76% | khoảng 85% |
 
 **Hạn chế.** Không có nhãn va chạm nên không tính được độ chính xác của mức rủi ro. Các ngưỡng do nhóm đặt. TTC sai khi box bị cắt, bị che hoặc người đổi tư thế.
 
@@ -84,11 +90,11 @@ Bộ lọc theo chuyển động nền và khoảng cách (`alert_filter.py`) gi
 
 1. *Vì sao nhiều cây tốt hơn một cây?* Mỗi cây học trên mẫu khác nhau và xét đặc trưng khác nhau, nên lỗi ngẫu nhiên bù trừ khi lấy trung bình.
 2. *Vì sao TTC không cần khoảng cách thật?* Chiều cao trên ảnh tỷ lệ nghịch với khoảng cách. Khi chia, tiêu cự và chiều cao thật triệt tiêu, chỉ còn khoảng cách chia tốc độ, tức là thời gian.
-3. *Vì sao chấp nhận báo thừa 48%?* Siết ngưỡng thì báo thừa còn 36%, nhưng bỏ sót người giữa đường tăng từ 13% lên 33%. Bỏ sót nguy hiểm hơn.
+3. *Vì sao vẫn báo thừa 40%?* Có thể siết ngưỡng để giảm tiếp, nhưng khi thử, bỏ sót người đang ở giữa đường tăng từ 13% lên 33%. Bỏ sót nguy hiểm hơn báo thừa.
 
 Đọc thêm: [Random Forest](ly_thuyet/04_Random_Forest.md), [TTC và rủi ro](ly_thuyet/05_TTC_va_rui_ro.md), [Phân tích ca sai](Phan_tich_loi_va_rui_ro.md).
 
-## Thảo: dữ liệu, Logistic Regression và web
+## Thảo: dữ liệu và Logistic Regression
 
 **Đầu vào.** Nhãn PIE: 1.842 người, chia theo set thành train, validation, test. Người băng qua chiếm 23–29% ở mỗi tập ([hình](../project/results/data_split.png)). Web nhận video tối đa 60 giây.
 
@@ -114,4 +120,4 @@ Tốc độ xe là đặc trưng có hệ số lớn nhất và mang dấu âm: 
 2. *Hệ số tốc độ xe âm có nghĩa là xe chậm khiến người ta băng qua?* Không. Đó là tương quan. Có thể tài xế thấy người nên giảm tốc trước.
 3. *Vì sao mô hình đơn giản nhất lại có AUC cao nhất khi có tốc độ xe?* Có thể vì liên hệ giữa tốc độ và nhãn mạnh và gần tuyến tính. Đây là giả thuyết, và chênh lệch với GRU (0,931 so với 0,925) chưa đủ để kết luận.
 
-Đọc thêm: [Logistic Regression](ly_thuyet/03_Logistic_Regression.md), [Kiểm tra web](Kiem_tra_web_24-12.md).
+Đọc thêm: [Logistic Regression](ly_thuyet/03_Logistic_Regression.md), [Dữ liệu PIE](Thao_24-12_Bao_cao_va_phac_thao_web.md), [Kiểm tra web](Kiem_tra_web_24-12.md).

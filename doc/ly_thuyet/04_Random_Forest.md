@@ -62,7 +62,7 @@ Kết quả hoán vị:
 
 | Đầu vào | Quan trọng nhất |
 |---|---|
-| box | Thay đổi tâm x (0,130), thay đổi chiều cao (0,086) |
+| box | Thay đổi tâm x (0,130), thay đổi chiều cao (0,087) |
 | box + tốc độ | Tốc độ xe (0,181), thay đổi tâm x (0,032) |
 
 **Cẩn thận khi giải thích "thay đổi tâm x".** Nó *không* có nghĩa là mô hình thấy người đi ngang. Người băng qua thường có box dịch ngang **ít** (trung vị trên validation: 12 px, so với 62 px ở nhóm không băng qua; trên train: 19 px so với 65 px), vì xe đang chậm hoặc dừng. Đặc trưng này chủ yếu phản ánh chuyển động của xe. Khi thêm tốc độ xe, nó mất phần lớn vai trò, khớp với cách giải thích đó.

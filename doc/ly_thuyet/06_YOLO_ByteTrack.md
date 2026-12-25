@@ -71,11 +71,11 @@ Cách này không bắt được trường hợp ID nhảy giữa hai người �
 | Chuỗi có đủ 16 box YOLO để dự đoán | 78% |
 | Xác suất lệch nhau (trung vị) | 0,022 |
 | Cùng kết luận băng qua / không | 95% |
-| Cùng mức rủi ro | 84% |
+| Cùng mức rủi ro (luật ngày 24/12) | 84% |
 
 Vậy box YOLO rung hơn nhưng hầu như không làm đổi xác suất. Mức rủi ro nhạy hơn vì TTC dựa vào tốc độ tăng chiều cao box. Thiệt hại lớn nhất là **22% số chuỗi không có dự đoán** vì YOLO không thấy người đủ lâu.
 
-Số trong `results/yolo_vs_jaad.csv`, tạo bằng `src/eval_yolo.py`. Bảng 4 clip trước đây ghi thấp hơn ở clip đông (`video_0331`: 68%) vì tính cả khung bao cả nhóm người, thứ mà box từng người không thể khớp. Tính đúng thì clip này đạt 86%.
+Số liệu: `results/yolo_vs_jaad.csv`, tạo bằng `src/eval_yolo.py`.
 
 ## 7. Tự kiểm tra
 

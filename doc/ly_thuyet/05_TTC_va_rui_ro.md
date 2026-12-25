@@ -41,17 +41,22 @@ Người **đáng chú ý** là người thuộc một trong hai nhóm:
 
 "Đủ gần" là box cao từ 7% chiều rộng ảnh, khoảng 134 px với ảnh 1920 px. "Đang dịch ngang" là tâm box dịch ít nhất 10% chiều cao box trong 16 frame.
 
-Trước khi tính rủi ro, hệ thống bỏ qua **người đi xe máy** (`rider.py`) và ID chỉ dự đoán được 1 frame.
+**Trước khi tính mức,** hệ thống bỏ qua người đi xe máy (`rider.py`) và ID chỉ dự đoán được 1 frame.
 
-Sau khi tính mức, `alert_filter.py` xem lại từng cảnh báo để **bớt báo thừa**. Nó đo cảnh nền để biết xe dừng hay chạy và người có đi thật không, rồi chỉ hạ mức, không nâng mức. Xe dừng và người đứng yên thì về THẤP; người lệch hơn 7 m sang bên mà không đi vào cũng về THẤP; người đứng yên ở hai bên hoặc rất xa chỉ báo tối đa TRUNG BÌNH.
+**Sau khi tính mức,** `alert_filter.py` xem lại từng cảnh báo để bớt báo thừa. Nó đo cảnh nền để biết xe dừng hay chạy và người có đi thật không, rồi chỉ hạ mức, không nâng mức:
+
+- Mô hình lọc cho rằng gần như chắc chắn không băng qua: về THẤP.
+- Xe dừng và người đứng yên: về THẤP.
+- Người lệch hơn 7 m sang bên mà không đi vào: về THẤP.
+- Người đứng yên ở hai bên hoặc ở rất xa: tối đa TRUNG BÌNH.
 
 **Vì sao có hai điều kiện dịch ngang và mép ảnh?** Người đứng yên ở lề hay bị báo thừa, vì GRU cho họ xác suất cao. Số liệu và cái giá phải trả ở [Phân tích ca sai và luật rủi ro](../Phan_tich_loi_va_rui_ro.md).
 
-**Vì sao xét cả vị trí?** GRU chỉ học đoạn trước lúc băng qua, nên khi người đã ở giữa đường, xác suất thường tụt. Trên nhãn JAAD, luật cũ báo THẤP cho 32% trường hợp đang băng qua ở giữa đường; thêm điều kiện vị trí và độ gần thì còn 13%.
+**Vì sao xét cả vị trí?** GRU chỉ học đoạn trước lúc băng qua, nên khi người đã ở giữa đường, xác suất thường tụt. Trên nhãn JAAD, luật chưa xét vị trí báo THẤP cho 32% trường hợp đang băng qua ở giữa đường; thêm vị trí và độ gần thì còn 13%.
 
 ## 4. Điều bắt buộc phải nói khi trình bày
 
-- Các ngưỡng 3 giây, 6 giây, 30–70%, 15%, 7%, 5% và 10% do nhóm đặt, không phải học từ dữ liệu.
+- Các ngưỡng của luật (3 giây, 6 giây, 30–70%, 7%, 7 m...) do nhóm đặt, không phải học từ dữ liệu.
 - Không có nhãn va chạm thật nên **không thể** tính độ chính xác của điểm rủi ro.
 - Kết quả chỉ là ước lượng, không dùng để điều khiển xe.
 

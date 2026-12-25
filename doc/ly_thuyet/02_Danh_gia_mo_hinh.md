@@ -74,8 +74,7 @@ Ngưỡng cũng chọn trên validation, nên F1 ở đây hơi lạc quan.
 | Random Forest | box + tốc độ | 0,883 ± 0,001 | 0,902 ± 0,000 | 0,792 ± 0,001 | 0,790 ± 0,007 | 0,794 ± 0,007 |
 | GRU | box + tốc độ | 0,884 ± 0,019 | 0,925 ± 0,001 | 0,798 ± 0,018 | 0,797 ± 0,066 | 0,804 ± 0,034 |
 
-- **Học sâu không thắng:** Random Forest tốt nhất khi chỉ có box, Logistic Regression cao nhất khi có tốc độ xe.
-- **Tốc độ xe giúp** Logistic Regression và GRU, nhưng làm AUC của Random Forest giảm.
+- **Học sâu không thắng.** Tốc độ xe giúp Logistic Regression và GRU, nhưng làm AUC của Random Forest giảm.
 - **Test cao hơn validation ở mọi mô hình:** có vẻ tập test dễ hơn, không phải mô hình tốt lên.
 - **Chênh lệch nhỏ** (0,931 so với 0,925) chưa đủ để kết luận.
 - Từ đây không chỉnh mô hình hay ngưỡng nữa. Báo cáo cần ghi rằng nhóm đã xem test một lần ở giai đoạn chạy thử.
