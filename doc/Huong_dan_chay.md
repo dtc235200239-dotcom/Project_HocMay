@@ -164,11 +164,13 @@ Kết quả: `results/yolo_vs_jaad.csv` và số in ra màn hình. Cách đọc:
 
 ## Huấn luyện tiếp bằng video Việt Nam
 
-Video và nhãn không có trong repo, hỏi Hải nếu cần.
+Video và file nhãn gốc không có trong repo. Repo chỉ có các chuỗi số đã cắt kèm nhóm của từng chuỗi (`data/vn_sequences.npz`), đủ để chạy `finetune_vn.py`.
 
 ```bash
 python src/vn_data.py             # theo dõi video mới trong data/VN/video_hai, in số chuỗi có được
 python src/finetune_vn.py         # học tiếp GRU, đo bằng cách bỏ từng video (khoảng 5 phút)
+python src/finetune_vn.py --quick # 1 seed, khoảng 1–2 phút
+python src/vn_data.py --export    # ghi lại data/vn_sequences.npz sau khi thêm nhãn
 python src/finetune_vn.py --save  # đo rồi lưu models/gru_box_vn.pt; web vẫn dùng gru_box.pt
 ```
 
@@ -203,6 +205,7 @@ Mỗi phần của dự án có một notebook riêng, mở được ngay từ G
 | [tinh_chinh_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/tinh_chinh_colab.ipynb) | Thử lại mọi cấu hình của ba mô hình. Chạy lâu, không bắt buộc | T4 |
 | [alert_filter_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/alert_filter_colab.ipynb) | Huấn luyện bộ lọc bớt cảnh báo thừa | Không cần |
 | [gru_pie_jaad_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/gru_pie_jaad_colab.ipynb) | Thử nghiệm huấn luyện GRU trên PIE + JAAD | Không cần |
+| [video_viet_nam_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/video_viet_nam_colab.ipynb) | Thêm một video mới từng bước (tách người, gán nhãn, cắt chuỗi), rồi cho GRU học tiếp bằng video Việt Nam và người đứng bên đường ở Canada | T4 |
 
 1. Nếu bảng ghi T4: chọn **Runtime → Change runtime type → T4 GPU**.
 2. Chọn **Runtime → Run all**. Notebook tự lấy code từ nhánh `main`.

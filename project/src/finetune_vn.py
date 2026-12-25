@@ -1,6 +1,7 @@
 """Huấn luyện tiếp GRU (chỉ dùng box) bằng video Việt Nam, so với GRU đang dùng.
 
     python src/finetune_vn.py          # chỉ đo, khoảng 5 phút
+    python src/finetune_vn.py --quick  # 1 seed, một cách học, dùng khi trình bày trên Colab
     python src/finetune_vn.py --save   # đo rồi lưu models/gru_box_vn.pt (học từ mọi video)
 
 Bắt đầu từ models/gru_box.pt. Mỗi bước học nửa lô PIE train, nửa lô Việt Nam để không quên PIE;
@@ -10,6 +11,7 @@ không ghi đè gru_box.pt. Số bước và tốc độ học đặt sẵn, kh�
 """
 import argparse
 import copy
+import csv
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 
@@ -86,10 +88,13 @@ def show(name, p, val, kind, person, threshold):
     print(f"{name:<20}"
           f"{(before >= threshold).sum():>5}/{len(before)}{(during >= threshold).sum():>8}/{len(during)}"
           f"{(stay >= threshold).sum():>8}/{len(stay)}{auc[0]:>9.3f}{auc[1]:>9.3f}"
-          f"{roc_auc_score(y, val):>10.3f}{np.mean((val >= threshold) == y):>9.1%}")
+          f"{roc_auc_score(y, val):>10.3f}{np.mean((val >= threshold) == y):>9.1%}", flush=True)
+    return [name, (before >= threshold).sum(), len(before), (stay >= threshold).sum(), len(stay),
+            round(float(np.mean((val >= threshold) == y)), 4)]
 
 
-def main(save):
+def main(save, quick=False):
+    setups, seeds = (list(SETUPS)[:1], range(1)) if quick else (list(SETUPS), SEEDS)
     X, kind, person, video = load_vn()
     model, mean, std, threshold = load_model()
 
@@ -99,18 +104,26 @@ def main(save):
     print(f"Đếm theo người, ngưỡng {threshold:.3f}. Báo 'sẽ qua': hai cột đầu nên cao, cột thứ ba nên thấp")
     print(f"{'Mô hình':<20}{'Trước':>7}{'Đang qua':>11}{'Không qua':>11}{'AUC tr.':>9}{'AUC đg.':>9}"
           f"{'AUC PIE':>10}{'Đúng PIE':>9}")
-    show("GRU đang dùng", old(X), old(load_split("val")[0]), kind, person, threshold)
+    rows = [show("GRU đang dùng", old(X), old(load_split("val")[0]), kind, person, threshold)]
     videos = np.unique(video)
-    jobs = [(s, seed, v) for s in SETUPS for seed in SEEDS for v in videos]
+    jobs = [(s, seed, v) for s in setups for seed in seeds for v in videos]
     with ProcessPoolExecutor(4) as pool:
-        done = dict(zip(jobs, pool.map(run, jobs)))
-    for s in SETUPS:
-        for seed in SEEDS:
+        done = {}
+        for n, (job, result) in enumerate(zip(jobs, pool.map(run, jobs)), 1):
+            done[job] = result
+            if n % 5 == 0 or n == len(jobs):
+                print(f"  đã học xong {n}/{len(jobs)} lần", flush=True)
+    for s in setups:
+        for seed in seeds:
             p = np.empty(len(X))
             for v in videos:              # chỉ lấy dự đoán cho video đã bị bỏ
                 p[video == v] = done[s, seed, v][0][video == v]
             val = np.mean([done[s, seed, v][1] for v in videos], axis=0)
-            show(f"{s}, seed {seed}", p, val, kind, person, threshold)
+            rows.append(show(f"{s}, seed {seed}", p, val, kind, person, threshold))
+    with open(ROOT / "results" / "finetune_vn.csv", "w", newline="", encoding="utf-8-sig") as f:
+        csv.writer(f).writerows([["Mô hình", "Đoán đúng người sắp qua", "Số người sắp qua",
+                                  "Báo nhầm người không qua", "Số người không qua",
+                                  "Đúng trên PIE validation"], *rows])
 
     if save:
         k = np.isin(kind, (BEFORE, NOT))
@@ -125,4 +138,6 @@ def main(save):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--save", action="store_true")
-    main(parser.parse_args().save)
+    parser.add_argument("--quick", action="store_true")
+    args = parser.parse_args()
+    main(args.save, args.quick)

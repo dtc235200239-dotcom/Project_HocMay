@@ -124,7 +124,18 @@ GRU được học tiếp từ bản học trên PIE, mỗi bước nửa PIE n�
 - Học thêm dữ liệu Việt Nam có ích, chủ yếu nhờ bớt báo nhầm.
 - **Web vẫn dùng GRU học PIE.** Bản học thêm từng cho xác suất gần 0 với một người đứng ở lề cao tốc rồi bước ra, và bỏ sót nguy hiểm hơn báo thừa. Nhóm cần thêm dữ liệu, dự kiến khoảng 100 người mỗi nhóm.
 
-Chạy lại (cần video và nhãn): `python src/vn_data.py`, `python src/finetune_vn.py`.
+**Người đứng bên đường ở Canada có thay được video Việt Nam không?** Nhóm lấy thêm 486 người đứng yên, không băng qua trong PIE train. Video Việt Nam chia 5 phần, 3 seed:
+
+| Cách học tiếp | Đoán đúng người sắp qua | Báo nhầm người không qua | AUC trên JAAD test |
+|---|---|---|---|
+| Không học tiếp | 12/18 | 28/29 | 0,665 |
+| Chỉ Canada | 14–15/18 | 28/29 | 0,683–0,689 |
+| Chỉ Việt Nam | 11/18 | 10/29 | 0,645–0,717 |
+| Việt Nam + Canada | 11–13/18 | 14–18/29 | 0,699–0,716 |
+
+Dữ liệu Canada một mình không giảm báo nhầm, vì khung của người đứng yên trong PIE to lên nhanh hơn nhiều so với ở Việt Nam. Vẫn cần thêm video Việt Nam có người đứng ở lề mà không qua đường.
+
+Chạy lại: notebook `video_viet_nam_colab.ipynb`, hoặc `python src/finetune_vn.py` và `python src/compare_vn.py`.
 
 ## Khi ảnh mờ, tối hoặc có mưa
 

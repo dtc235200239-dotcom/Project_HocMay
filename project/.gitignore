@@ -23,6 +23,8 @@ data/JAAD/JAAD_clips/*
 !data/pie_sequences.npz
 !data/jaad_windows.npz
 !data/jaad_motion.npz
+!data/vn_sequences.npz
+!data/pie_standing.npz
 !data/PIE/
 data/PIE/*
 !data/PIE/NGUON.md
