@@ -31,6 +31,7 @@ Che cột trả lời, tự nói trước rồi mới xem. Câu hỏi riêng c�
 | Mô hình sai nhiều nhất khi nào? | Trên validation: xe gần dừng thì báo nhầm 67%, xe đang chạy thì bỏ sót 49%. Mô hình dựa nhiều vào chuyển động của xe. |
 | Mức rủi ro có chính xác không? | Không kiểm chứng được, vì không có nhãn va chạm thật. Đó là luật do nhóm đặt từ xác suất, TTC và vị trí. |
 | TTC sai khi nào? | Khi người bị che, box bị cắt ở mép ảnh, người đổi tư thế, hoặc tốc độ thay đổi. |
-| Kết quả trên web có bằng số trong bảng không? | Không chắc. Số trong bảng dùng box do người gán, web dùng box của YOLO, rung hơn và có thể đổi ID. |
+| Kết quả trên web có bằng số trong bảng không? | Không, thấp hơn. Trên JAAD, AUC của GRU chỉ khoảng 0,68 dù dùng box người gán, vì cảnh quay khác PIE. |
+| Box của YOLO làm kết quả kém đi bao nhiêu? | Ít: 95% số chuỗi cho cùng kết luận. Vấn đề lớn hơn là 22% số chuỗi không có dự đoán, vì người bị che hoặc ở xa nên YOLO không thấy đủ lâu. |
 | Dùng được ở Việt Nam không? | Chưa biết. PIE và JAAD quay ở nước ngoài, đường ít xe máy và người đi bộ qua đường khác. Cần dữ liệu trong nước để đánh giá. |
 | Có thêm thời gian thì làm gì? | Thêm đặc trưng tư thế và hướng nhìn, bù chuyển động của xe, thêm dữ liệu Việt Nam, thử thêm mô hình như LSTM. |

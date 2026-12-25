@@ -149,6 +149,18 @@ python src/eval_risk.py   # chạy sau mỗi lần sửa risk.py
 
 In tỷ lệ THẤP, TRUNG BÌNH, CAO của người đang băng qua, sắp băng qua và không băng qua trong JAAD. Dữ liệu `data/jaad_windows.npz` có sẵn trong repo.
 
+## Kiểm tra trên JAAD
+
+Cần bộ JAAD đầy đủ (clip và annotation), không có sẵn trong repo.
+
+```bash
+python src/eval_jaad.py           # GRU học trên PIE, đo trên JAAD (khoảng 20 giây)
+python src/eval_yolo.py --build   # chạy YOLO trên 35 clip rồi so với nhãn (khoảng 5 phút, cần GPU)
+python src/eval_yolo.py           # chỉ tính lại chỉ số
+```
+
+Kết quả: `results/yolo_vs_jaad.csv` và số in ra màn hình. Cách đọc: [YOLO và ByteTrack](ly_thuyet/06_YOLO_ByteTrack.md), [Nhận xét kết quả](Nhan_xet_ket_qua.md).
+
 ## Tinh chỉnh Logistic Regression và phân tích lỗi
 
 ```bash

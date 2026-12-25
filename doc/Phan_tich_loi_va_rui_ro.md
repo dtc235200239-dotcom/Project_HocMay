@@ -75,7 +75,8 @@ Luật cũ báo TRUNG BÌNH cho 51% số chuỗi của người không băng qua
 
 ## 4. Giới hạn cần nói khi trình bày
 
-- Đo trên box do người gán của JAAD, không phải box của YOLO.
+- Đo trên box do người gán của JAAD. Với box của YOLO, 84% số chuỗi cho cùng mức rủi ro ([chi tiết](ly_thuyet/06_YOLO_ByteTrack.md)).
+- Báo thừa nhiều một phần vì GRU học trên PIE chuyển sang JAAD kém: AUC còn khoảng 0,68 ([chi tiết](Nhan_xet_ket_qua.md)).
 - JAAD không có nhãn va chạm. Các số trên cho biết cảnh báo **có hợp lý không**, không phải độ chính xác của mức rủi ro.
 - Ngưỡng dịch ngang được chọn trên chính các clip JAAD này, nên mức cải thiện có thể hơi lạc quan.
 - Dịch ngang trên ảnh gồm cả chuyển động của xe: khi xe rẽ, người đứng yên cũng bị tính là đang dịch ngang.

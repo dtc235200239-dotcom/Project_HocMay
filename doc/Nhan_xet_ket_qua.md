@@ -55,6 +55,22 @@ Lý do có thể là dữ liệu ít (795 người để train), chuỗi ngắn 
 - Đó là **tương quan, không phải nguyên nhân**: tài xế có thể đã thấy người và giảm tốc trước.
 - Khi chỉ có box, mô hình vẫn đoán gián tiếp chuyển động của xe qua độ dịch của box. Vì thế nó hay báo nhầm khi xe gần dừng (67%) và bỏ sót khi xe đang chạy (49%).
 
+## Mô hình có dùng được ngoài PIE không?
+
+Kém hơn rõ rệt. Cho GRU (chỉ dùng box) chạy trên JAAD, bộ dữ liệu nó chưa từng thấy, với box người gán và cùng cách cắt chuỗi:
+
+| Dữ liệu | AUC | Bỏ sót | Báo nhầm |
+|---|---|---|---|
+| PIE validation | 0,866 ± 0,001 | 31% | 11% |
+| JAAD (1.722 chuỗi, 160 clip) | **0,676** (khoảng 95%: 0,591–0,759) | 14% | **57%** |
+
+- Mô hình vẫn hơn đoán ngẫu nhiên (0,5), nhưng báo nhầm rất nhiều.
+- Nguyên nhân có thể: mẹo "box ít trôi ngang thì sắp băng qua" học từ PIE không đúng bằng ở JAAD, nơi góc quay, tốc độ xe và cách chọn người khác. Nhóm chưa kiểm chứng riêng từng lý do.
+- Không phải lỗi của YOLO: thay box người gán bằng box YOLO thì 95% số chuỗi vẫn cho cùng kết luận.
+- Không chỉnh mô hình theo kết quả này. Hướng cải thiện là huấn luyện trên cả hai bộ dữ liệu.
+
+Chạy lại: `python src/eval_jaad.py`.
+
 ## Nên nói và không nên nói
 
 | Nên nói | Không nên nói |
@@ -62,4 +78,4 @@ Lý do có thể là dữ liệu ít (795 người để train), chuỗi ngắn 
 | "RF có AUC cao nhất trên test khi chỉ dùng box" | "RF tốt hơn GRU" |
 | "Ba mô hình khá sát nhau, dữ liệu chưa đủ để xếp hạng" | "Học sâu kém hơn học máy truyền thống" |
 | "Thêm tốc độ xe giúp Logistic Regression rõ rệt" | "Tốc độ xe luôn giúp mọi mô hình" |
-| "Đo trên box do người gán; box của YOLO có thể cho kết quả thấp hơn" | "Hệ thống trên web đạt AUC 0,913" |
+| "AUC 0,913 là trên PIE; sang JAAD chỉ còn khoảng 0,68" | "Hệ thống trên web đạt AUC 0,913" |

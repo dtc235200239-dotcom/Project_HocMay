@@ -51,14 +51,31 @@ Cách này không bắt được trường hợp ID nhảy giữa hai người �
 
 ## 6. Kết quả trên JAAD
 
-| Clip | Tỷ lệ box tìm thấy (IoU ≥ 0,5) | Số lần đổi ID | Cảnh |
-|---|---|---|---|
-| video_0044 | 95% | 0 | Một người, rõ |
-| video_0206 | 84% | 1 | Vài người |
-| video_0331 | 68% | 16 | Đông, che nhau |
-| video_0071 | 53% | 11 | Ngược nắng |
+Đo trên 35 clip (cứ 10 clip lấy 1, không chọn clip dễ), 352 người, 43.366 box người gán. Tìm thấy là có box YOLO với IoU từ 0,5. Box YOLO đã qua bước lọc và nội suy như trong `pipeline.py`.
 
-Clip khó còn có nhận nhầm: ở `video_0071`, quầng sáng đỏ bị coi là người với độ tin cậy 0,21.
+| Nhóm | Tỷ lệ box tìm thấy |
+|---|---|
+| Tất cả | 63% |
+| Người có nhãn băng qua | **81%** |
+| Không bị che / bị che | 79% / **25%** |
+| Cao từ 120 px / 60–120 px / dưới 60 px | 82% / 64% / **27%** |
+
+- **Điểm yếu là người bị che và người ở xa.** Người ở gần, thấy rõ thì phần lớn được tìm thấy.
+- **Đổi ID:** 245 lần, trung bình 0,7 lần mỗi người, tập trung ở clip đông.
+- **Không khớp nhãn nào:** 8,8% số box YOLO. Con số này gồm cả người thật mà JAAD không gán, nên tỷ lệ nhận nhầm thật có thể thấp hơn.
+
+**Thay box người gán bằng box YOLO thì dự đoán đổi bao nhiêu?** Cùng người, cùng 16 frame, cho qua cùng một GRU:
+
+| | Kết quả |
+|---|---|
+| Chuỗi có đủ 16 box YOLO để dự đoán | 78% |
+| Xác suất lệch nhau (trung vị) | 0,022 |
+| Cùng kết luận băng qua / không | 95% |
+| Cùng mức rủi ro | 84% |
+
+Vậy box YOLO rung hơn nhưng hầu như không làm đổi xác suất. Mức rủi ro nhạy hơn vì TTC dựa vào tốc độ tăng chiều cao box. Thiệt hại lớn nhất là **22% số chuỗi không có dự đoán** vì YOLO không thấy người đủ lâu.
+
+Số trong `results/yolo_vs_jaad.csv`, tạo bằng `src/eval_yolo.py`. Bảng 4 clip trước đây ghi thấp hơn ở clip đông (`video_0331`: 68%) vì tính cả khung bao cả nhóm người, thứ mà box từng người không thể khớp. Tính đúng thì clip này đạt 86%.
 
 ## 7. Tự kiểm tra
 
@@ -70,6 +87,6 @@ Clip khó còn có nhận nhầm: ở `video_0071`, quầng sáng đỏ bị coi
 
 1. Giao 5.000, hợp 15.000, IoU ≈ 0,33.
 2. Người bị che sẽ mất box, track bị đứt và đổi ID, nên không đủ 16 frame liên tục để dự đoán.
-3. PIE dùng box do người gán, còn web dùng box của YOLO: rung hơn, có thể thiếu hoặc sai ID.
+3. Lý do chính là cảnh quay khác với PIE: trên JAAD, dù dùng box người gán, AUC của GRU chỉ còn khoảng 0,68. Ngoài ra YOLO có thể không thấy người hoặc đổi ID.
 
 </details>

@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 import torch
+from sklearn.metrics import roc_auc_score
 
 from common import FPS, ROOT, SEQ_LEN, make_features
 from predict import load_model
@@ -52,6 +53,19 @@ def build():
                         video=np.array(video))
 
 
+def auc_soon(state, prob, video, n=1000):
+    """AUC trên các chuỗi chưa băng qua, kèm khoảng 95% khi lấy lại mẫu theo clip."""
+    k = state < 2
+    y, p, clips = state[k] == 1, prob[k], video[k]
+    groups = [np.flatnonzero(clips == v) for v in np.unique(clips)]
+    rng = np.random.default_rng(0)
+    scores = []
+    for _ in range(n):
+        i = np.concatenate([groups[g] for g in rng.integers(len(groups), size=len(groups))])
+        scores.append(roc_auc_score(y[i], p[i]))
+    return roc_auc_score(y, p), *np.percentile(scores, [2.5, 97.5])
+
+
 def main():
     with np.load(WINDOWS) as data:
         boxes, state, size, video = (data[k] for k in ("boxes", "state", "size", "video"))
@@ -74,6 +88,9 @@ def main():
     for name, k in groups:
         print(f"{name:<32}{k.sum():>9}" + "".join(
             f"{np.mean(level[k] == v):>{n}.0%}" for v, n in ((LOW, 8), (MEDIUM, 13), (HIGH, 7))))
+    auc, low, high = auc_soon(state, prob, video)
+    print(f"\nAUC của GRU, 'sắp băng qua trong 2 giây' so với 'không băng qua': {auc:.3f} "
+          f"(khoảng 95%: {low:.3f} đến {high:.3f}, bootstrap theo clip)")
 
 
 if __name__ == "__main__":

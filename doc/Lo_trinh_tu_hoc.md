@@ -49,6 +49,7 @@ LR (Thảo) và RF (Kiên) dùng để so sánh với GRU, không chạy trên w
 - Vì sao ByteTrack giữ cả box có độ tin cậy thấp?
 - Một người bị che 0,2 giây rồi hiện lại thì `pipeline.py` làm gì? Còn bị che 1 giây?
 - Vì sao mức rủi ro lấy trung vị của vài frame gần nhất?
+- YOLO yếu nhất với nhóm người nào? Box YOLO có làm dự đoán của GRU đổi nhiều không?
 
 **Thử nghiệm:** đổi `MAX_GAP` từ `1 / 3` thành `0`, chạy lại `pipeline.py` với clip 0331, xem số người được dự đoán thay đổi thế nào. Xong thì hoàn tác (xem cuối trang).
 
@@ -99,6 +100,7 @@ LR (Thảo) và RF (Kiên) dùng để so sánh với GRU, không chạy trên w
 
 - Hai cổng của GRU làm gì? Vì sao nhớ xa tốt hơn RNN?
 - Vì sao accuracy chưa đủ? Ngưỡng 0,573 lấy từ đâu?
+- AUC của GRU trên PIE và JAAD khác nhau thế nào? Điều đó nói gì về mô hình?
 - Vì sao không nói "RF tốt hơn GRU" dù AUC test cao hơn?
 - Phần của ba bạn còn lại hoạt động thế nào? Trưởng nhóm phải kể được trọn mạch dự án.
 
