@@ -1,11 +1,13 @@
 """Ghép toàn hệ thống: video -> YOLO + ByteTrack -> bỏ người đi xe máy -> predict() -> risk()
--> video + JSON.
+-> bớt cảnh báo thừa theo chuyển động nền -> video + JSON.
 
 Dùng:  python src/pipeline.py video1.mp4 [video2.mp4 ...]
 Kết quả trong results/pipeline/: <tên>.mp4 (H.264, mở được trên web) và <tên>.json
 
-JSON: {"fps", "width", "height", "n_frames", "riders": [...], "records": [...]}, mỗi record gồm
-frame, id, box, prob, ttc, risk. ttc = null khi người không tiến lại gần.
+JSON: {"fps", "width", "height", "n_frames", "stopped": [[đầu, cuối], ...], "riders": [...],
+"records": [...]}, mỗi record gồm frame, id, box, prob, ttc, risk, ahead, side. ttc = null khi người không tiến lại gần.
+ahead, side: người cách xe bao nhiêu mét về phía trước và lệch sang bên (ước lượng, xem risk.py).
+stopped: các đoạn frame mà xe gắn camera đang dừng, ước lượng từ cảnh nền.
 riders: ID của người đi xe máy, chỉ vẽ khung xám và không có record.
 """
 import argparse
@@ -18,10 +20,12 @@ import imageio_ffmpeg
 import numpy as np
 from ultralytics import YOLO
 
+from alert_filter import reduce_alerts
 from common import FPS, ROOT, SEQ_LEN
+from motion import EVERY, Background, background_flow, is_stopped, shrink
 from predict import predict
 from rider import CHECK_EVERY, find_motorcycles, is_rider
-from risk import HIGH, LOW, MEDIUM, risk
+from risk import HIGH, LOW, MEDIUM, distance, risk
 from tracking import WEIGHTS, track_video
 
 OUT_DIR = ROOT / "results" / "pipeline"
@@ -69,25 +73,49 @@ def split_track(frames, boxes, fps):
     return segments
 
 
-def analyse_segment(start, boxes, width, height, fps):
+def analyse_segment(start, boxes, width, height, fps, scene):
     """Sinh ra (frame, box, prob, ttc, mức) cho mọi frame đã có đủ 0,5 giây lịch sử."""
     index = np.arange(len(boxes))
     # 16 thời điểm cách nhau 1/30 giây như PIE, dù video có fps khác
     offsets = np.arange(SEQ_LEN - 1, -1, -1) * fps / FPS
     window = max(1, round(SMOOTH * fps))
-    probs, history = [], []
-    for k in range(int(np.ceil(offsets[0] - 1e-6)), len(boxes)):
+    probs, rows = [], []
+    moved = scene.position(start, boxes)  # nền quanh người này đã dịch ngang bao xa
+    first = int(np.ceil(offsets[0] - 1e-6))
+    for k in range(first, len(boxes)):
         seq = np.stack([np.interp(k - offsets, index, boxes[:, c]) for c in range(4)], axis=1)
         probs.append(predict(seq, width, height))
         prob = float(np.mean(probs[-window:]))
         ttc, level = risk(prob, seq, width, FPS)
+        size = seq[-1, 3] - seq[-1, 1]
+        center = (seq[:, 0] + seq[:, 2]) / 2
+        raw = center[-1] - center[0]
+        real = raw - (moved[k] - np.interp(k - offsets[0], index, moved))
+        rows.append((LEVELS.index(level), prob, np.inf if ttc is None else ttc, size / width,
+                     center[-1] / width, raw / size, real / size, scene.speed(start + k)))
+    if not rows:
+        return
+    levels = reduce_alerts(*np.array(rows).T)
+    for n, (_, prob, *_) in enumerate(rows):
         # Mức hiển thị là trung vị của các mức gần nhất. TTC lấy từ chính frame cho ra mức
         # đó (frame mới nhất nếu có nhiều), để TTC và mức luôn khớp nhau theo luật.
-        history.append((LEVELS.index(level), ttc))
-        recent = history[-window:]
-        shown = sorted(v for v, _ in recent)[len(recent) // 2]
-        ttc = next(t for v, t in reversed(recent) if v == shown)
-        yield start + k, boxes[k], prob, ttc, LEVELS[shown]
+        recent = range(max(0, n + 1 - window), n + 1)
+        shown = int(sorted(levels[i] for i in recent)[len(recent) // 2])
+        ttc = next(rows[i][2] for i in reversed(recent) if levels[i] == shown)
+        yield start + first + n, boxes[first + n], prob, None if np.isinf(ttc) else ttc, LEVELS[shown]
+
+
+def stopped_ranges(scene, n_frames):
+    """Các đoạn [frame đầu, frame cuối] mà xe đang dừng."""
+    state = [bool(is_stopped(scene.speed(f))) for f in range(n_frames)]
+    edges = np.flatnonzero(np.diff([False, *state, False]))
+    return [[int(a), int(b) - 1] for a, b in zip(edges[::2], edges[1::2])]
+
+
+def box_distance(box, width):
+    """(cách phía trước, lệch sang bên) theo mét của một box pixel."""
+    x1, y1, x2, y2 = box
+    return distance((y2 - y1) / width, (x1 + x2) / 2 / width)
 
 
 def text_color(color):
@@ -117,8 +145,11 @@ def rank(level):
     return LEVELS.index(level) if level in LEVELS else -1
 
 
-def draw(img, people):
-    """Vẽ mọi người trong một frame. people: danh sách (box, id, prob, ttc, mức)."""
+def draw(img, people, stopped=False):
+    """Vẽ mọi người trong một frame. people: danh sách (box, id, prob, ttc, mức).
+
+    stopped: xe đang dừng thì ghi ở góc trên bên trái.
+    """
     height, width = img.shape[:2]
     unit = min(width, height) / 1080      # cỡ chữ theo độ phân giải của video
     scale, thick, pad = 1.0 * unit, max(1, round(2 * unit)), max(3, round(7 * unit))
@@ -130,6 +161,12 @@ def draw(img, people):
         cv2.rectangle(img, (x1, y1), (x2, y2), STYLE[level][1],
                       max(1, round((5 if level == HIGH else 3) * unit)))
     taken, labels = [], []
+    if stopped:
+        text = "XE DANG DUNG"
+        (w, h), _ = cv2.getTextSize(text, font, scale, thick)
+        w, h, x, y = w + 2 * pad, h + 2 * pad, 2 * pad, 2 * pad
+        taken.append((x, y, x + w, y + h))
+        labels.append((x, y, w, h, h, [text], (60, 60, 60)))
     # Không để nhãn của người ở xa che người ở gần (box cao hơn khoảng 3 dòng chữ)
     big = 120 * unit
     bodies = [tuple(p[0]) for p in people if p[0][3] - p[0][1] > big]
@@ -141,7 +178,8 @@ def draw(img, people):
         minor = level in (LOW, RIDER)     # chỉ cần một dòng cho đỡ rối
         lines = [name if level == RIDER else f"ID {pid} {name}"]
         if not minor:
-            lines.append(f"p={prob:.2f}" + (f" TTC={ttc:.1f}s" if ttc is not None else ""))
+            ahead, _ = box_distance(box, width)
+            lines.append(f"p={prob:.2f} {ahead:.0f}m" + (f" TTC={ttc:.1f}s" if ttc is not None else ""))
         sizes = [cv2.getTextSize(line, font, scale, thick)[0] for line in lines]
         row = max(h for _, h in sizes) + 2 * pad
         w, h = max(w for w, _ in sizes) + 2 * pad, row * len(lines)
@@ -182,14 +220,28 @@ def run_pipeline(path, out_dir=OUT_DIR, progress=None):
     # Dùng mô hình riêng để không làm đổi trạng thái của bộ theo dõi người
     tracks, bikes, n_frames = defaultdict(list), {}, 0
     bike_model, every = YOLO(WEIGHTS), max(1, round(CHECK_EVERY * fps))
+    # Cũng cứ 0,1 giây đo cảnh nền dịch bao nhiêu, để biết xe dừng hay chạy
+    flows, before, flow_every = {}, None, max(1, round(EVERY * fps))
     for frame, img, people in track_video(path, YOLO(WEIGHTS)):
         for pid, *box, conf in people:
             tracks[pid].append((frame, box, conf))
         if people and frame % every == 0:
             bikes[frame] = find_motorcycles(bike_model, img)
+        if frame % flow_every == 0:
+            small = shrink(img)
+            if before is not None:
+                flows[frame] = background_flow(before, small)
+            before = small
         n_frames = frame + 1
         if progress:
             progress(min(0.8 * n_frames / total, 0.8))
+
+    present = defaultdict(list)
+    for items in tracks.values():
+        for frame, box, _ in items:
+            present[frame].append(box)
+    scene = Background(flows, flow_every, width, present)
+    stopped = stopped_ranges(scene, n_frames)
 
     # Dự đoán và tính rủi ro cho từng người
     records, drawings, riders = [], defaultdict(list), []
@@ -204,14 +256,17 @@ def run_pipeline(path, out_dir=OUT_DIR, progress=None):
         done, segments = {}, split_track(frames, boxes, fps)
         if not rider:
             for start, seg in segments:
-                for f, box, prob, ttc, level in analyse_segment(start, seg, width, height, fps):
+                for f, box, prob, ttc, level in analyse_segment(
+                        start, seg, width, height, fps, scene):
                     done[f] = (box, pid, prob, ttc, level)
         if len(done) < MIN_RECORDS:
             done = {}
         for f, (box, _, prob, ttc, level) in done.items():
+            ahead, side = box_distance(box, width)
             records.append({"frame": f, "id": pid, "box": [round(float(v), 1) for v in box],
                             "prob": round(prob, 3),
-                            "ttc": None if ttc is None else round(ttc, 2), "risk": level})
+                            "ttc": None if ttc is None else round(ttc, 2), "risk": level,
+                            "ahead": round(float(ahead), 1), "side": round(float(side), 1)})
         for start, seg in segments:
             for k, box in enumerate(seg):  # khung xám: đi xe máy hoặc chưa đủ dự đoán
                 f = start + k
@@ -230,14 +285,15 @@ def run_pipeline(path, out_dir=OUT_DIR, progress=None):
         ok, img = cap.read()
         if not ok:
             break
-        draw(img, drawings[f])
+        draw(img, drawings[f], any(a <= f <= b for a, b in stopped))
         writer.send(img.tobytes())
         if progress:
             progress(0.8 + 0.2 * (f + 1) / n_frames)
     writer.close()
     cap.release()
     json_out.write_text(json.dumps({"fps": fps, "width": width, "height": height,
-                                    "n_frames": n_frames, "riders": riders, "records": records},
+                                    "n_frames": n_frames, "stopped": stopped, "riders": riders,
+                                    "records": records},
                                    ensure_ascii=False), encoding="utf-8")
     return video_out, json_out
 

@@ -106,9 +106,9 @@ Trên JAAD, bộ lọc không bỏ nhầm ai trong 402 ID người đi bộ có 
 
 ### Mức cảnh báo đúng bao nhiêu?
 
-Coi cảnh báo từ TRUNG BÌNH trở lên là "sẽ qua đường", đếm theo người: **khoảng 76%** (52/68), cách đo ở [Phân tích ca sai](Phan_tich_loi_va_rui_ro.md).
+Coi cảnh báo từ TRUNG BÌNH trở lên là "sẽ qua đường", đếm theo người: **khoảng 85%** (67/79, 22 video). Trước khi có bộ lọc theo chuyển động nền và khoảng cách là 76%. Cách đo ở [Phân tích ca sai](Phan_tich_loi_va_rui_ro.md).
 
-Sau đó nhóm thử trên 5 video hoàn toàn mới: cảnh báo đủ 5/5 người qua đường, nhưng báo thừa cả 2/2 người đứng ở lề. Không ID đi xe nào bị báo CAO.
+Trước khi có bộ lọc, nhóm thử trên 5 video hoàn toàn mới: cảnh báo đủ 5/5 người qua đường, nhưng báo thừa cả 2/2 người đứng ở lề. Không ID đi xe nào bị báo CAO.
 
 ### Huấn luyện tiếp GRU bằng video Việt Nam
 
@@ -149,4 +149,4 @@ Khi YOLO không thấy người thì hệ thống không cảnh báo gì. Mưa �
 | "Thêm tốc độ xe giúp Logistic Regression rõ rệt" | "Tốc độ xe luôn giúp mọi mô hình" |
 | "Đã thử thêm JAAD, chưa thấy cải thiện rõ" | "Thêm dữ liệu không có ích" |
 | "AUC 0,913 là trên PIE; sang JAAD chỉ còn khoảng 0,68" | "Hệ thống trên web đạt AUC 0,913" |
-| "Trên video Việt Nam, mức cảnh báo đúng khoảng 76%, mẫu 68 người" | "Hệ thống đúng 90%" |
+| "Trên video Việt Nam, mức cảnh báo đúng khoảng 85%, mẫu 79 người, nhóm tự gán nhãn" | "Hệ thống đúng 90%" |

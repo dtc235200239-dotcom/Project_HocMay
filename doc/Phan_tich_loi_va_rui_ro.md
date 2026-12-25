@@ -71,7 +71,7 @@ Luật cũ báo TRUNG BÌNH cho 51% số chuỗi của người không băng qua
 
 **Không dùng bản siết cả ba ngưỡng:** báo thừa giảm nhiều hơn, nhưng bỏ sót người đang ở giữa đường tăng từ 13% lên 33%. Bỏ sót nguy hiểm hơn báo thừa.
 
-**An toàn:** điều kiện mới không áp dụng khi TTC ≤ 6 giây. Người đứng yên giữa đường mà xe đang tiến nhanh tới vẫn được cảnh báo.
+**An toàn:** điều kiện mới không áp dụng khi TTC ≤ 6 giây. Người đứng yên giữa đường mà xe đang tiến nhanh tới vẫn được luật này cảnh báo.
 
 ### Sửa thêm ngày 25/12 theo video Việt Nam
 
@@ -91,7 +91,43 @@ Trên 15 video Việt Nam do nhóm gán nhãn, luật ngày 24/12 cảnh báo đ
 
 **Cái giá:** cảnh báo cho người sắp băng qua đến muộn hơn và ngắt quãng hơn. Tính theo chuỗi thì bỏ sót tăng rõ (25% lên 40%); tính theo người thì tăng 3 điểm, vì phần lớn vẫn được cảnh báo ít nhất một lần trước khi bước ra.
 
-**Mức đúng nên trích dẫn là 76%** (52/68 người), không phải 79%: 76% đo bằng cách chọn luật trên các video khác rồi chấm trên video còn lại. Trước khi sửa là 68%.
+**Mức đúng của luật này là 76%** (52/68 người), không phải 79%: 76% đo bằng cách chọn luật trên các video khác rồi chấm trên video còn lại. Trước khi sửa là 68%.
+
+### Bộ lọc cảnh báo thừa theo chuyển động nền (25/12)
+
+Luật trên vẫn báo thừa với người đứng ở lề, người ở xa và lúc xe gần như dừng. Video không có tốc độ xe, nên nhóm đo cảnh nền (nhà, cây, vạch kẻ) bằng optical flow, cứ 0,1 giây một lần (`motion.py`):
+
+- **Xe dừng hay chạy:** nền phía trên ảnh gần như đứng yên thì xe đang dừng. Đúng 91,6% trên clip test của JAAD.
+- **Người đi thật hay không:** lấy quãng dịch của người trừ quãng dịch của nền quanh người đó. AUC phân biệt đi bộ và đứng yên tăng từ 0,54 lên 0,78.
+
+`alert_filter.py` dùng hai thông tin này để hạ mức, không bao giờ nâng mức:
+
+1. Random Forest nhỏ (10 đặc trưng, học trên clip train của JAAD) xem lại từng cảnh báo; xác suất dưới 0,2 thì bỏ.
+2. Xe đang dừng và người đứng yên: bỏ cảnh báo.
+3. **Khoảng cách:** người lệch hơn 7 m sang bên so với đầu xe và không đi vào thì bỏ cảnh báo.
+4. Người đứng yên ở hai bên hoặc người ở rất xa: CAO hạ xuống TRUNG BÌNH.
+
+| | Chỉ luật | Thêm bộ lọc |
+|---|---|---|
+| JAAD test: chuỗi không băng qua bị cảnh báo | 47% | **40%** |
+| JAAD test: như trên, lúc xe dừng | 35% | 29% |
+| JAAD test: chuỗi sắp băng qua bị báo THẤP | 41% | **47%** |
+| JAAD test: chuỗi đang băng qua giữa đường bị báo THẤP | 11% | 12% |
+| Việt Nam (22 video): người qua đường được cảnh báo | 48/48 | 48/48 |
+| Việt Nam: người không qua bị cảnh báo | 17/31 | **12/31** |
+| Việt Nam: người không qua bị báo CAO | 9/31 | **3/31** |
+
+![ROC và độ quan trọng của đặc trưng](../project/results/alert_filter.png)
+
+**Phần đóng góp của chuyển động nền:** AUC của bộ lọc trên clip test là 0,74 khi không có nền và 0,82 khi có. AUC của riêng GRU chỉ 0,46 vì nhãn ở đây gồm cả người **đang** băng qua, còn GRU chỉ học đoạn trước lúc băng qua. Không so con số này với bảng ba mô hình trên PIE.
+
+**Khoảng cách tính thế nào?** Coi người cao 1,65 m thì chiều cao box cho biết một mét dài bao nhiêu trên ảnh. Độ lệch sang bên không phụ thuộc tiêu cự camera. Khoảng cách phía trước cần tiêu cự, lấy từ PIE (0,57 lần chiều rộng ảnh, đo khi người đứng yên và biết tốc độ xe), nên với camera khác chỉ gần đúng. Trên video Việt Nam, người qua đường lệch 1,9 m (trung vị), người bị báo thừa lệch 5,5 m. Vì vậy luật dùng độ lệch sang bên; bỏ mọi người ở xa phía trước thì bỏ sót người qua đường.
+
+**Mức đúng nên trích dẫn cho video Việt Nam: khoảng 85%** (67/79 người, 22 video). Khi chọn ngưỡng trên các video khác rồi chấm trên video còn lại cũng được 67/79. Trước khi có bộ lọc, đo cùng cách này là 60/79 (76%). Mẫu nhỏ nên khoảng 95% là 75% đến 92%, và nhãn do nhóm tự gán.
+
+**Cái giá:** trên JAAD test, bỏ sót người sắp băng qua tăng 6 điểm tính theo chuỗi. Tính theo người, số người không được cảnh báo lần nào trong 2 giây trước khi băng qua tăng từ 14% lên 21%.
+
+Huấn luyện trên Colab: `project/notebooks/alert_filter_colab.ipynb`.
 
 ## 4. Giới hạn cần nói khi trình bày
 
@@ -99,5 +135,5 @@ Trên 15 video Việt Nam do nhóm gán nhãn, luật ngày 24/12 cảnh báo đ
 - Báo thừa nhiều một phần vì GRU học trên PIE chuyển sang JAAD kém: AUC còn khoảng 0,68 ([chi tiết](Nhan_xet_ket_qua.md)).
 - JAAD không có nhãn va chạm. Các số trên cho biết cảnh báo **có hợp lý không**, không phải độ chính xác của mức rủi ro.
 - Ngưỡng dịch ngang chọn trên chính các clip JAAD này, còn điều kiện mép ảnh chọn trên 15 video Việt Nam, nên mức cải thiện có thể hơi lạc quan.
-- Dịch ngang trên ảnh gồm cả chuyển động của xe: khi xe rẽ, người đứng yên cũng bị tính là đang dịch ngang.
+- Luật trong `risk.py` tính dịch ngang trên ảnh, gồm cả chuyển động của xe. Bộ lọc đã trừ nền nên giảm lỗi này, nhưng không hết khi quanh người có ít điểm nền.
 - Trên 7 clip mẫu của web, luật ngày 25/12 hạ mức của 8 người. Hai người bị hạ từ CAO đã được xem lại: một người đi trên vỉa hè (THẤP), một người qua đường thật và vẫn được cảnh báo TRUNG BÌNH.

@@ -26,6 +26,10 @@ MIN_SHIFT = 0.1
 # kiểm tra lại trên JAAD.
 EDGE = 0.15
 MIN_INWARD = 0.05
+PERSON_HEIGHT = 1.65      # mét, chiều cao trung bình giả định để đổi pixel ra mét
+# Tiêu cự chia cho chiều rộng ảnh. Đo từ PIE (train + validation): người đứng yên, tốc độ xe biết
+# trước. Camera khác có tiêu cự khác nên khoảng cách phía trước chỉ là gần đúng
+FOCAL = 0.57
 
 
 def time_to_collision(boxes, fps):
@@ -45,6 +49,17 @@ def time_to_collision(boxes, fps):
         return None
     ttc = float(heights[-1] / growth)
     return ttc if ttc <= TTC_MAX else None
+
+
+def distance(height, position):
+    """Vị trí của người so với xe, tính bằng mét: (cách phía trước, lệch sang bên).
+
+    height, position: chiều cao box và tâm box, chia cho chiều rộng ảnh. Dùng được cho số hoặc mảng.
+    Người cao khoảng 1,65 m nên chiều cao box cho biết một mét dài bao nhiêu trên ảnh. Phần lệch
+    sang bên không phụ thuộc tiêu cự nên đáng tin hơn. Sai khi box bị cắt hoặc bị che, với trẻ em,
+    và khi camera không hướng thẳng.
+    """
+    return FOCAL * PERSON_HEIGHT / height, np.abs(position - 0.5) * PERSON_HEIGHT / height
 
 
 def risk(prob, boxes, width, fps, threshold=None):

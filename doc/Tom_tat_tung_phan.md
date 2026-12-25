@@ -76,6 +76,8 @@ GRU không vượt mô hình truyền thống. Bootstrap theo người trên val
 
 Đặc trưng quan trọng nhất là độ dịch ngang của tâm box, rồi đến thay đổi chiều cao. Luật rủi ro đo trên nhãn JAAD: 14% số chuỗi đang băng qua giữa đường và 40% số chuỗi sắp băng qua bị báo THẤP (bỏ sót), 45% số chuỗi không băng qua bị cảnh báo (báo thừa).
 
+Bộ lọc theo chuyển động nền và khoảng cách (`alert_filter.py`) giảm báo thừa trên clip test từ 47% xuống 40%, đổi lại bỏ sót người sắp băng qua tăng từ 41% lên 47%. Trên 22 video Việt Nam, mức cảnh báo đúng tăng từ 76% lên khoảng 85%.
+
 **Hạn chế.** Không có nhãn va chạm nên không tính được độ chính xác của mức rủi ro. Các ngưỡng do nhóm đặt. TTC sai khi box bị cắt, bị che hoặc người đổi tư thế.
 
 **Ba câu hỏi**

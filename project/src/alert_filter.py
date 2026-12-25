@@ -5,11 +5,12 @@
 
 Nhóm huấn luyện trên Colab bằng notebooks/alert_filter_colab.ipynb.
 
-Ba bước, chỉ hạ mức chứ không bao giờ nâng mức:
+Bốn bước, chỉ hạ mức chứ không bao giờ nâng mức:
 1. Random Forest nhỏ xem lại từng cảnh báo với 10 số (xác suất của GRU, vị trí, độ lớn, TTC, dịch
    ngang trước và sau khi trừ nền, xe dừng hay chạy). Gần như chắc chắn không băng qua thì bỏ.
 2. Xe đang dừng và người đứng yên: bỏ cảnh báo.
-3. Người đứng yên ở hai bên, hoặc người ở rất xa: CAO hạ xuống TRUNG BÌNH.
+3. Người cách trục giữa của xe hơn 7 mét sang bên và không đi vào: bỏ cảnh báo.
+4. Người đứng yên ở hai bên, hoặc người ở rất xa: CAO hạ xuống TRUNG BÌNH.
 
 Random Forest chỉ học trên các clip train của JAAD.
 """
@@ -26,7 +27,7 @@ from sklearn.metrics import roc_auc_score
 
 from common import ROOT, SEQ_LEN
 from motion import EVERY, STOP_SPEED, Background, background_flow, is_stopped, shrink
-from risk import PATH_LEFT, PATH_RIGHT, time_to_collision
+from risk import PATH_LEFT, PATH_RIGHT, PERSON_HEIGHT, distance, time_to_collision
 
 MODEL = ROOT / "models" / "alert_filter.joblib"
 MOTION = ROOT / "data" / "jaad_motion.npz"     # cùng thứ tự với data/jaad_windows.npz
@@ -34,8 +35,11 @@ SPLITS = ROOT / "data" / "JAAD" / "repo" / "split_ids" / "all_videos"
 ANNOTATIONS = ROOT / "data" / "JAAD" / "repo" / "annotations"
 CLIPS = ROOT / "data" / "JAAD" / "JAAD_clips"
 
-MIN_PROB = 0.25       # dưới mức này thì bỏ cảnh báo
+MIN_PROB = 0.2        # dưới mức này thì bỏ cảnh báo
 STILL = 0.1           # sau khi trừ nền, dịch chưa tới 10% chiều cao box trong 0,5 giây là đứng yên
+SIDE_FAR = 7.0        # mét lệch sang bên, ngoài khoảng này là ngoài đường xe đi
+SIDE_SPEED = 0.5      # mét/giây: đi vào phía xe chậm hơn mức này coi như không đi vào
+WINDOW = 0.5          # giây, độ dài một chuỗi
 FAR_HEIGHT = 0.03     # box thấp hơn 3% chiều rộng ảnh: rất xa, TTC không đáng tin
 
 
@@ -71,6 +75,8 @@ def reduce_alerts(level, prob, ttc, height, position, raw, real, speed):
     still = np.abs(real) < STILL
     level[sure < MIN_PROB] = 0
     level[is_stopped(speed) & still] = 0
+    toward = np.where(position < 0.5, real, -real) * PERSON_HEIGHT / WINDOW  # mét/giây
+    level[(distance(height, position)[1] > SIDE_FAR) & (toward < SIDE_SPEED)] = 0
     side = (position < PATH_LEFT) | (position > PATH_RIGHT)
     level[((side & still) | (height < FAR_HEIGHT)) & (level == 2)] = 1
     return level

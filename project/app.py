@@ -107,6 +107,7 @@ def summarise(records: pd.DataFrame, fps: float) -> pd.DataFrame:
                 "Mức": level,
                 "Xác suất": g["prob"].max(),
                 "TTC (s)": g["ttc"].min(),
+                "Cách (m)": g["ahead"].min(),
                 "Từ (s)": g["frame"].min() / fps,
                 "Đến (s)": g["frame"].max() / fps,
                 "_order": LEVELS.index(level),
@@ -265,6 +266,12 @@ def show_result(result: dict):
                 "Màu khung: :red-badge[CAO] :orange-badge[TRUNG BÌNH] :green-badge[THẤP] "
                 ":gray-badge[Xám: chưa đủ 17 frame hoặc đi xe máy]"
             )
+            if "stopped" in data:
+                still = sum(b - a + 1 for a, b in data["stopped"]) / data["n_frames"]
+                st.caption(
+                    f":material/speed: Xe gắn camera đứng yên khoảng {still:.0%} thời gian, "
+                    "ước lượng từ chuyển động của cảnh nền."
+                )
             if data.get("riders"):
                 st.caption(
                     f":material/two_wheeler: Đã bỏ qua {len(data['riders'])} ID là người đi xe máy "
@@ -288,7 +295,7 @@ def show_result(result: dict):
             caption="Người rủi ro cao nhất đứng đầu",
         ):
             st.dataframe(
-                table[["ID", "Mức", "Xác suất", "TTC (s)"]].assign(
+                table[["ID", "Mức", "Xác suất", "TTC (s)", "Cách (m)"]].assign(
                     Mức=[[level] for level in table["Mức"]],
                     Lúc=[f"{a:.1f}–{b:.1f}" for a, b in zip(table["Từ (s)"], table["Đến (s)"])],
                 ),
@@ -314,6 +321,11 @@ def show_result(result: dict):
                         format="%.1f",
                         width=50,
                         help="TTC nhỏ nhất của người đó trong cả video.",
+                    ),
+                    "Cách (m)": st.column_config.NumberColumn(
+                        format="%.0f",
+                        width=54,
+                        help="Khoảng cách phía trước lúc gần xe nhất, ước lượng từ chiều cao người.",
                     ),
                     "Lúc": st.column_config.TextColumn(
                         "Lúc (s)", width=70, help="Từ giây nào đến giây nào có dự đoán."
@@ -374,11 +386,17 @@ Mạng GRU đọc chuỗi 16 frame gần nhất (khoảng nửa giây) để ư�
 | :--- | :--- |
 | **Xác suất (p)** | Từ **{threshold:.2f}** trở lên coi là sắp băng qua |
 | **TTC** | Số giây ước lượng đến va chạm nếu vận tốc không đổi |
+| **Khoảng cách** | Số mét ước lượng từ chiều cao người trên ảnh, coi người cao 1,65 m |
 | :red-badge[CAO] | Sắp băng qua* hoặc ở giữa đường, và TTC ≤ **{TTC_HIGH:.0f} s** |
 | :orange-badge[TRUNG BÌNH] | Đáng chú ý như trên, nhưng ở gần và đang dịch ngang, hoặc TTC ≤ **{TTC_MEDIUM:.0f} s** |
 | :green-badge[THẤP] | Các trường hợp còn lại |
 
 \\* Người ở sát mép trái, phải của ảnh chỉ tính là sắp băng qua khi đang đi vào phía giữa.
+
+**Giảm báo thừa:** hệ thống đo cảnh nền (nhà, cây, vạch kẻ) để biết xe đang dừng hay chạy và người đó
+có đi thật không. Người gần như chắc chắn không băng qua, đứng yên lúc xe dừng, hoặc lệch hơn 7 m
+sang bên mà không đi vào, được đưa về THẤP.
+Người đứng yên ở hai bên và người ở rất xa chỉ báo tối đa TRUNG BÌNH.
 
 Các mức rủi ro do nhóm tự xây dựng luật, chưa được kiểm chứng bằng dữ liệu va chạm thật.
 Chữ hiển thị trực tiếp trên video ở dạng không dấu.

@@ -35,10 +35,12 @@ Che cột trả lời, tự nói trước rồi mới xem. Câu hỏi riêng c�
 | Kết quả trên web có bằng số trong bảng không? | Không, thấp hơn. Trên JAAD, AUC của GRU chỉ khoảng 0,68 dù dùng box người gán, vì cảnh quay khác PIE. |
 | Box của YOLO làm kết quả kém đi bao nhiêu? | Ít: 95% số chuỗi cho cùng kết luận. Vấn đề lớn hơn là 22% số chuỗi không có dự đoán, vì người bị che hoặc ở xa nên YOLO không thấy đủ lâu. |
 | Sao không huấn luyện thêm bằng JAAD? | Đã thử, mỗi cách 5 seed. AUC trên JAAD tăng 0,026 nhưng khoảng 95% từ −0,040 đến +0,098, vẫn chứa 0, nên chưa chắc là tốt hơn. Web giữ mô hình học trên PIE. |
-| Dùng được ở Việt Nam không? | Mới ở mức thử nghiệm. Trên 15 video nhóm tự gán nhãn, mức cảnh báo đúng khoảng 76% (68 người). Bắt tốt người qua đường nhưng còn báo thừa người đứng ở lề. |
+| Dùng được ở Việt Nam không? | Mới ở mức thử nghiệm. Trên 22 video nhóm tự gán nhãn, mức cảnh báo đúng khoảng 85% (67/79 người). Bắt đủ 48/48 người qua đường, còn báo thừa 12/31 người không qua. |
+| Đo khoảng cách bằng gì khi chỉ có camera? | Coi người cao 1,65 m, chiều cao box cho biết một mét dài bao nhiêu trên ảnh. Phần lệch sang bên khá tin được, phần phía trước chỉ gần đúng vì mỗi camera có tiêu cự khác nhau. |
 | Chỗ đông người thì đúng bao nhiêu? | Trước khi sửa luật, cảnh có trên 6 người và người đi xe đúng 21/31 (68%), không kém cảnh vắng (18/26, 69%). Mẫu nhỏ, chỉ 3 video, chưa đo lại với luật mới. |
 | Trời mưa hoặc ảnh mờ thì sao? | Kém đi vì YOLO không thấy người. Với ảnh giả lập, tỷ lệ tìm thấy người ở gần giảm từ 87% xuống 86% khi mờ nhẹ, 54% khi mưa to. |
-| Có dùng tốc độ xe không? | Bản trên web thì không, vì video tải lên không có. Trên PIE test, thêm tốc độ làm accuracy của LR tăng từ 83,2% lên 88,5%, GRU từ 86,8% lên 88,4%. TTC chịu ảnh hưởng gián tiếp của tốc độ qua độ to lên của box. |
+| Không có tốc độ thì sao biết xe đang dừng? | Đo cảnh nền: chọn các điểm trên nhà, cây, vạch kẻ rồi xem 0,1 giây sau chúng dịch bao nhiêu (optical flow). Nền đứng yên là xe dừng, đúng 91,6% trên clip test của JAAD. |
+| Có dùng tốc độ xe không? | GRU trên web thì không, vì video tải lên không có. Trên PIE test, thêm tốc độ làm accuracy của LR tăng từ 83,2% lên 88,5%, GRU từ 86,8% lên 88,4%. TTC chịu ảnh hưởng gián tiếp của tốc độ qua độ to lên của box. |
 | Có xử lý người đi xe máy không? | Hệ thống nhận ra và bỏ qua họ, không cảnh báo. Trên 15 video, bỏ đúng 264/304 ID đi xe, không bỏ nhầm ai đang qua đường. |
 | Tải một video lên thì biết đúng bao nhiêu %? | Không biết được nếu chưa có người xem và ghi ai thực sự qua đường. Xác suất trên web là khả năng người đó băng qua, không phải độ chính xác. |
-| Có thêm thời gian thì làm gì? | Thêm đặc trưng tư thế và hướng nhìn, bù chuyển động của xe, thêm dữ liệu Việt Nam, thử thêm mô hình như LSTM. |
+| Có thêm thời gian thì làm gì? | Thêm đặc trưng tư thế và hướng nhìn, thêm dữ liệu Việt Nam, thử thêm mô hình như LSTM. |
