@@ -40,7 +40,12 @@ def tune(name):
     jobs = [(c, s) for c in configs for s in SEEDS]
     with ProcessPoolExecutor(min(6, os.cpu_count()), initializer=init,
                              initargs=(name == "box_speed",)) as pool:
-        aucs = np.array(list(pool.map(run, jobs))).reshape(len(configs), len(SEEDS))
+        aucs = []
+        for auc in pool.map(run, jobs):
+            aucs.append(auc)
+            if len(aucs) % len(SEEDS) == 0:
+                print(f"{name}: xong {len(aucs) // len(SEEDS)}/{len(configs)} cấu hình", flush=True)
+    aucs = np.array(aucs).reshape(len(configs), len(SEEDS))
     rows = sorted(({**c, "auc_mean": round(a.mean(), 4), "auc_std": round(a.std(), 4)}
                    for c, a in zip(configs, aucs)), key=lambda r: -r["auc_mean"])
     with open(ROOT / "results" / f"tune_gru_{name}.csv", "w", newline="", encoding="utf-8") as f:

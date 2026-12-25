@@ -39,6 +39,7 @@ def tune(name):
             for n in TREES:
                 probs[depth, leaf, n, seed] = trees[:n].mean(axis=0)
             train_auc[depth, leaf, seed] = compute_metrics(y, model.predict_proba(X)[:, 1])["auc"]
+        print(f"{name}: xong max_depth={depth}, min_samples_leaf={leaf}", flush=True)
 
     rows = []
     for depth, leaf, n in itertools.product(DEPTHS, LEAVES, TREES):

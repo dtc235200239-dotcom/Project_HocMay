@@ -1,6 +1,7 @@
 """So sánh LR, RF, GRU: bảng chỉ số, đường ROC, ma trận nhầm lẫn.
 
     python src/compare.py                # validation, dùng trong lúc phát triển
+    python src/compare.py --seeds 1      # chạy nhanh khi trình bày trên Colab
     python src/compare.py --split test   # CHỈ chạy một lần khi đã chốt mọi cấu hình
 
 Mọi mô hình học trên train và chọn ngưỡng trên validation, kể cả khi báo cáo test.
@@ -79,7 +80,7 @@ def style(ax):
     ax.tick_params(colors=MUTED, length=0, labelsize=9)
 
 
-def plot_roc(y, results, split):
+def plot_roc(y, results, split, seeds):
     fig, axes = plt.subplots(1, 2, figsize=(10, 5), sharey=True, layout="constrained")
     grid = np.linspace(0, 1, 501)
     for ax, (input_name, title) in zip(axes, INPUTS.items()):
@@ -98,7 +99,7 @@ def plot_roc(y, results, split):
         ax.legend(loc="lower right", frameon=False, fontsize=9.5, labelcolor=INK)
         style(ax)
     axes[0].set_ylabel("Tỷ lệ tìm được người băng qua (TPR)", color=MUTED)
-    fig.suptitle(f"Đường ROC trên tập {split} (RF, GRU: trung bình 3 seed)",
+    fig.suptitle(f"Đường ROC trên tập {split} (RF, GRU: trung bình {seeds} seed)",
                  x=0.01, ha="left", fontsize=12.5, color=INK)
     fig.savefig(ROOT / "results" / f"roc_{split}.png", dpi=200, facecolor="white")
     plt.close(fig)
@@ -132,14 +133,16 @@ def plot_confusion(y, results, split):
     plt.close(fig)
 
 
-def main(split):
+def main(split, seeds=3):
     y_val, y = load_split("val")[1], load_split(split)[1]
     # GRU chạy lâu nhất nên xếp trước để các tiến trình được chia đều
     jobs = [(m, i, s, split) for m in reversed(MODELS) for i in INPUTS
-            for s in ((0,) if m == "LR" else (0, 1, 2))]
+            for s in ((0,) if m == "LR" else range(seeds))]
     results = {}
     with ProcessPoolExecutor(4) as pool:
-        for (m, i, _, _), (prob_val, prob) in zip(jobs, pool.map(fit_predict, jobs)):
+        done = zip(jobs, pool.map(fit_predict, jobs))
+        for n, ((m, i, seed, _), (prob_val, prob)) in enumerate(done, 1):
+            print(f"Xong {n}/{len(jobs)}: {MODELS[m]}, {INPUTS[i]}, seed {seed}", flush=True)
             threshold = best_threshold(y_val, prob_val)
             results.setdefault((m, i), []).append(
                 {"prob": prob, "threshold": threshold, **compute_metrics(y, prob, threshold)})
@@ -163,11 +166,13 @@ def main(split):
     print(f"Tập {split}: {len(y)} chuỗi, {y.mean():.1%} băng qua")
     for r in rows:
         print(f"{r[0]:<26}{r[1]:<11}" + "".join(f"{c:<16}" for c in r[2:]))
-    plot_roc(y, results, split)
+    plot_roc(y, results, split, seeds)
     plot_confusion(y, results, split)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", choices=["val", "test"], default="val")
-    main(parser.parse_args().split)
+    parser.add_argument("--seeds", type=int, default=3)
+    args = parser.parse_args()
+    main(args.split, args.seeds)

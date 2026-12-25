@@ -199,7 +199,8 @@ Mỗi phần của dự án có một notebook riêng, mở được ngay từ G
 | Notebook | Nội dung | GPU |
 | :-- | :-- | :-- |
 | [he_thong_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/he_thong_colab.ipynb) | Cả hệ thống, từng bước: YOLO, ByteTrack, 8 đặc trưng, GRU, TTC, chuyển động nền, mức rủi ro. Không huấn luyện | T4 |
-| [train_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/train_colab.ipynb) | Huấn luyện, tinh chỉnh và so sánh Logistic Regression, Random Forest, GRU trên PIE | T4 |
+| [train_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/train_colab.ipynb) | Huấn luyện và so sánh Logistic Regression, Random Forest, GRU trên PIE | T4 |
+| [tinh_chinh_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/tinh_chinh_colab.ipynb) | Thử lại mọi cấu hình của ba mô hình. Chạy lâu, không bắt buộc | T4 |
 | [alert_filter_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/alert_filter_colab.ipynb) | Huấn luyện bộ lọc bớt cảnh báo thừa | Không cần |
 | [gru_pie_jaad_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/gru_pie_jaad_colab.ipynb) | Thử nghiệm huấn luyện GRU trên PIE + JAAD | Không cần |
 
