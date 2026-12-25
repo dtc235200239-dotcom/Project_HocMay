@@ -1,6 +1,6 @@
 # Dự đoán ý định băng qua đường của người đi bộ
 
-Mô tả dự án và phân công: `Phan_cong_nhiem_vu_Hoc_may.docx`.
+Mô tả dự án và phân công: `Phan_cong_nhiem_vu_Hoc_may.docx`. Muốn học phần của mình, xem [Lộ trình tự học](Lo_trinh_tu_hoc.md).
 
 ## Cài đặt (chạy trong thư mục `project`, dùng Git Bash)
 

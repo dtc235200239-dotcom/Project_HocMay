@@ -3,11 +3,16 @@
 Chạy trực tiếp để tạo cache và in bảng thống kê:  python src/common.py
 """
 import csv
+import sys
 import xml.etree.ElementTree as ET
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+
+# Để in được tiếng Việt khi chạy trên Windows (notebook không có reconfigure thì bỏ qua)
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parents[1]
 PIE_DIR = ROOT / "data" / "PIE"

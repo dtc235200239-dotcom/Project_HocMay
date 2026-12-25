@@ -38,7 +38,19 @@ Các mục dưới đây đã sửa và kiểm tra lại: xem clip mẫu, đổi
 - [x] **Chữ trên video quá nhỏ** khi xem trong trang: dòng "ID 2 TRUNG BINH, p=0.99 TTC=3.4s" gần như không đọc được nếu không mở toàn màn hình. Nên phóng chữ và làm nền đặc phía sau chữ.
 - [x] Nhãn đè nhau khi đông người (clip 0112, 0331), đã có trong phân công.
 
+## Bản giao diện của Thảo (kiểm tra 25/12)
+
+Thảo chuyển phần chọn video sang thanh bên và chia trang thành các khung. Đã sửa thêm:
+
+- Bảng từng người bị cắt cột TTC ở màn hình 1366 px và khi phóng 150%.
+- Thanh xác suất luôn màu đỏ, dễ nhầm với mức CAO, nên đổi thành số.
+- Lớp tô xanh làm lệch màu nền mức rủi ro trên biểu đồ.
+- Đổi video thì ô chọn người tự về người rủi ro cao nhất.
+- Dùng font có sẵn của Streamlit, không cần mạng khi trình chiếu.
+
 ## Lưu ý khi trình bày
+
+- Thu thanh bên lại (nút «) để video lớn hơn.
 
 - Mở web và xử lý thử một video trước giờ trình bày, vì lần đầu phải nạp mô hình nên chậm hơn.
 - Dùng "Xem clip mẫu" làm phương án chính, "Tải video lên" để chứng minh hệ thống chạy thật.
