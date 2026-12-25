@@ -1,11 +1,11 @@
 # PyTorch cài riêng trước (bản CUDA 11.8):
 #   pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu118
-numpy
-scikit-learn
-matplotlib
-joblib
-ultralytics
-lap
-opencv-python
-imageio-ffmpeg
-streamlit
+numpy==2.4.6
+scikit-learn==1.9.1
+matplotlib==3.11.2
+joblib==1.6.0
+ultralytics==8.4.254
+lap==0.5.14
+opencv-python==5.1.0.95
+imageio-ffmpeg==0.8.2
+streamlit==1.69.0

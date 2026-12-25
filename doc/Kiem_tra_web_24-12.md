@@ -48,6 +48,16 @@ Thảo chuyển phần chọn video sang thanh bên và chia trang thành các k
 - Đổi video thì ô chọn người tự về người rủi ro cao nhất.
 - Dùng font có sẵn của Streamlit, không cần mạng khi trình chiếu.
 
+## Chuẩn bị máy trình bày
+
+Làm trước ít nhất một ngày, trên đúng máy sẽ dùng:
+
+1. Cài theo [Hướng dẫn chạy](Huong_dan_chay.md). `requirements.txt` đã ghi đúng phiên bản trên máy Hải.
+2. Mở web, chọn **Tải video lên**, xử lý `data/JAAD/JAAD_clips/video_0044.mp4`. Lần đầu cần mạng để tải `yolo11s.pt`.
+3. Ngắt mạng, xử lý lại clip đó. Chạy được thì hôm trình bày không phụ thuộc mạng.
+4. Cắm máy chiếu, xem cả 4 clip mẫu, thử phóng to 125% nếu chữ nhỏ.
+5. Chép video demo dự phòng (Hải giữ) vào máy và mở thử.
+
 ## Lưu ý khi trình bày
 
 - Thu thanh bên lại (nút «) để video lớn hơn.
