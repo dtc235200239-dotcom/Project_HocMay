@@ -87,6 +87,59 @@ Chưa thấy cải thiện rõ. Nhóm huấn luyện GRU (chỉ dùng box) theo 
 
 Chạy lại: `python src/train_pie_jaad.py`. Kết quả lưu ở `results/pie_jaad.csv`.
 
+## Thử trên đường Việt Nam
+
+Nhóm thu thập video camera hành trình trên mạng (phần lớn từ kênh YouTube Camera giao thông) và tự gán nhãn từng người. Video và nhãn chỉ để trên máy, không đưa lên GitHub. **Nhãn chưa được kiểm tra chéo và mẫu còn nhỏ, nên các số dưới đây chỉ để tham khảo.**
+
+### Bỏ qua người đi xe máy
+
+YOLO nhận cả người đi xe máy là "người". `rider.py` tìm thêm xe máy và bỏ qua ID có xe máy dưới người ở ít nhất 60% số lần kiểm tra.
+
+| 15 video | Trước khi có bộ lọc | Có bộ lọc |
+|---|---|---|
+| ID đi xe bị bỏ qua | 0/304 | 264/304 (87%) |
+| ID đi xe bị báo CAO | 83 | 9 |
+| Người qua đường bị bỏ nhầm | – | 0/40 |
+| Người đi bộ bị bỏ nhầm | – | 2/77 |
+
+Trên JAAD, bộ lọc không bỏ nhầm ai trong 402 ID người đi bộ có nhãn. Bộ lọc còn sót khi xe bị che hoặc ở quá xa. Hệ thống không còn cảnh báo về người đi xe máy.
+
+### Mức cảnh báo đúng bao nhiêu?
+
+Coi cảnh báo từ TRUNG BÌNH trở lên là "sẽ qua đường", đếm theo người: **khoảng 76%** (52/68), cách đo ở [Phân tích ca sai](Phan_tich_loi_va_rui_ro.md).
+
+Sau đó nhóm thử trên 5 video hoàn toàn mới: cảnh báo đủ 5/5 người qua đường, nhưng báo thừa cả 2/2 người đứng ở lề. Không ID đi xe nào bị báo CAO.
+
+### Huấn luyện tiếp GRU bằng video Việt Nam
+
+GRU được học tiếp từ bản học trên PIE, mỗi bước nửa PIE nửa Việt Nam. Mỗi lần bỏ một video ra, học các video còn lại rồi đoán video đó. Dữ liệu có 18 người thấy được trước khi băng qua và 29 người không băng qua.
+
+| Đếm theo người | GRU trên web (học PIE) | Học thêm Việt Nam (3 seed) |
+|---|---|---|
+| Đoán đúng người sắp băng qua | 12/18 | 13–14/18 |
+| Báo nhầm người không băng qua | 28/29 | 9–11/29 |
+| Đúng chung | 28% | 68–70% |
+| Đúng trên PIE validation | 85,2% | 82,7–84,7% |
+
+- Học thêm dữ liệu Việt Nam có ích, chủ yếu nhờ bớt báo nhầm.
+- **Web vẫn dùng GRU học PIE.** Bản học thêm từng cho xác suất gần 0 với một người đứng ở lề cao tốc rồi bước ra, và bỏ sót nguy hiểm hơn báo thừa. Nhóm cần thêm dữ liệu, dự kiến khoảng 100 người mỗi nhóm.
+
+Chạy lại (cần video và nhãn): `python src/vn_data.py`, `python src/finetune_vn.py`.
+
+## Khi ảnh mờ, tối hoặc có mưa
+
+Nhóm làm xấu 250 frame JAAD rồi đếm số người YOLO tìm được. "Ở gần" là box cao từ 7% chiều rộng ảnh.
+
+| Điều kiện (giả lập) | Mọi người | Người ở gần |
+|---|---|---|
+| Ảnh gốc | 70% | 87% |
+| Mờ nhẹ | 61% | 86% |
+| Mờ nặng | 41% | 75% |
+| Tối và nhiễu | 55% | 77% |
+| Mưa to | 28% | 54% |
+
+Khi YOLO không thấy người thì hệ thống không cảnh báo gì. Mưa ở đây do máy vẽ, chưa phải mưa thật.
+
 ## Nên nói và không nên nói
 
 | Nên nói | Không nên nói |
@@ -96,3 +149,4 @@ Chạy lại: `python src/train_pie_jaad.py`. Kết quả lưu ở `results/pie_
 | "Thêm tốc độ xe giúp Logistic Regression rõ rệt" | "Tốc độ xe luôn giúp mọi mô hình" |
 | "Đã thử thêm JAAD, chưa thấy cải thiện rõ" | "Thêm dữ liệu không có ích" |
 | "AUC 0,913 là trên PIE; sang JAAD chỉ còn khoảng 0,68" | "Hệ thống trên web đạt AUC 0,913" |
+| "Trên video Việt Nam, mức cảnh báo đúng khoảng 76%, mẫu 68 người" | "Hệ thống đúng 90%" |

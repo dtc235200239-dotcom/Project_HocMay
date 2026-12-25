@@ -63,7 +63,7 @@ Luật cũ báo TRUNG BÌNH cho 51% số chuỗi của người không băng qua
 | Box đang to lên | 20,0% | 25,4% | 48,9% |
 | Xác suất từ 0,2 | 20,1% | 25,4% | 48,9% |
 | Box đang to lên hoặc dịch ngang ≥ 10% chiều cao | 13,0% | 25,2% | 49,6% |
-| **Dịch ngang ≥ 10% chiều cao (đã chọn)** | **13,1%** | **25,3%** | **48,0%** |
+| **Dịch ngang ≥ 10% chiều cao (chọn ngày 24/12)** | **13,1%** | **25,3%** | **48,0%** |
 | Dịch ngang ≥ 20% chiều cao | 13,6% | 25,8% | 46,9% |
 | Bản trên nhánh `kien`: TTC 4,5 s, gần 10%, giữa 35–65% | 32,9% | 43,1% | 35,9% |
 
@@ -73,11 +73,31 @@ Luật cũ báo TRUNG BÌNH cho 51% số chuỗi của người không băng qua
 
 **An toàn:** điều kiện mới không áp dụng khi TTC ≤ 6 giây. Người đứng yên giữa đường mà xe đang tiến nhanh tới vẫn được cảnh báo.
 
+### Sửa thêm ngày 25/12 theo video Việt Nam
+
+Trên 15 video Việt Nam do nhóm gán nhãn, luật ngày 24/12 cảnh báo đủ 40/40 người qua đường nhưng cũng cảnh báo 22/28 người không qua. Nhóm thêm hai điều kiện:
+
+1. Người ở sát mép ảnh (15% mỗi bên) chỉ tính là sắp băng qua khi đang đi vào phía giữa.
+2. "Đủ gần" luôn phải kèm đang dịch ngang, kể cả khi xác suất cao.
+
+| | Luật 24/12 | Luật 25/12 |
+|---|---|---|
+| Việt Nam: người qua đường được cảnh báo | 40/40 | 40/40 |
+| Việt Nam: người không qua bị cảnh báo | 22/28 | **14/28** |
+| JAAD: chuỗi đang băng qua giữa đường bị báo THẤP | 13% | 14% |
+| JAAD: chuỗi sắp băng qua bị báo THẤP | 25% | **40%** |
+| JAAD: người không được cảnh báo lần nào trong 2 giây trước khi băng qua | 10% | 13% |
+| JAAD: chuỗi không băng qua bị cảnh báo | 60% | **45%** |
+
+**Cái giá:** cảnh báo cho người sắp băng qua đến muộn hơn và ngắt quãng hơn. Tính theo chuỗi thì bỏ sót tăng rõ (25% lên 40%); tính theo người thì tăng 3 điểm, vì phần lớn vẫn được cảnh báo ít nhất một lần trước khi bước ra.
+
+**Mức đúng nên trích dẫn là 76%** (52/68 người), không phải 79%: 76% đo bằng cách chọn luật trên các video khác rồi chấm trên video còn lại. Trước khi sửa là 68%.
+
 ## 4. Giới hạn cần nói khi trình bày
 
-- Đo trên box do người gán của JAAD. Với box của YOLO, 84% số chuỗi cho cùng mức rủi ro ([chi tiết](ly_thuyet/06_YOLO_ByteTrack.md)).
+- Đo trên box do người gán của JAAD. Với box của YOLO, 84% số chuỗi cho cùng mức rủi ro, đo với luật ngày 24/12 ([chi tiết](ly_thuyet/06_YOLO_ByteTrack.md)).
 - Báo thừa nhiều một phần vì GRU học trên PIE chuyển sang JAAD kém: AUC còn khoảng 0,68 ([chi tiết](Nhan_xet_ket_qua.md)).
 - JAAD không có nhãn va chạm. Các số trên cho biết cảnh báo **có hợp lý không**, không phải độ chính xác của mức rủi ro.
-- Ngưỡng dịch ngang được chọn trên chính các clip JAAD này, nên mức cải thiện có thể hơi lạc quan.
+- Ngưỡng dịch ngang chọn trên chính các clip JAAD này, còn điều kiện mép ảnh chọn trên 15 video Việt Nam, nên mức cải thiện có thể hơi lạc quan.
 - Dịch ngang trên ảnh gồm cả chuyển động của xe: khi xe rẽ, người đứng yên cũng bị tính là đang dịch ngang.
-- Trên 7 clip mẫu của web, luật mới **không làm đổi mức nào**, vì trong các clip đó không có ai đứng yên giữa ảnh với xác suất thấp. Muốn thấy tác dụng thì dựa vào `eval_risk.py`, không dựa vào clip demo.
+- Trên 7 clip mẫu của web, luật ngày 25/12 hạ mức của 8 người. Hai người bị hạ từ CAO đã được xem lại: một người đi trên vỉa hè (THẤP), một người qua đường thật và vẫn được cảnh báo TRUNG BÌNH.

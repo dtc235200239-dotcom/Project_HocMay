@@ -1,10 +1,12 @@
-"""Ghép toàn hệ thống: video -> YOLO + ByteTrack -> predict() -> risk() -> video + JSON.
+"""Ghép toàn hệ thống: video -> YOLO + ByteTrack -> bỏ người đi xe máy -> predict() -> risk()
+-> video + JSON.
 
 Dùng:  python src/pipeline.py video1.mp4 [video2.mp4 ...]
 Kết quả trong results/pipeline/: <tên>.mp4 (H.264, mở được trên web) và <tên>.json
 
-JSON: {"fps", "width", "height", "n_frames", "records": [...]}, mỗi record gồm
+JSON: {"fps", "width", "height", "n_frames", "riders": [...], "records": [...]}, mỗi record gồm
 frame, id, box, prob, ttc, risk. ttc = null khi người không tiến lại gần.
+riders: ID của người đi xe máy, chỉ vẽ khung xám và không có record.
 """
 import argparse
 import json
@@ -18,6 +20,7 @@ from ultralytics import YOLO
 
 from common import FPS, ROOT, SEQ_LEN
 from predict import predict
+from rider import CHECK_EVERY, find_motorcycles, is_rider
 from risk import HIGH, LOW, MEDIUM, risk
 from tracking import WEIGHTS, track_video
 
@@ -26,13 +29,16 @@ MIN_CONF = 0.4      # bỏ track có độ tin cậy trung bình thấp (thườ
 MAX_GAP = 1 / 3     # giây: mất dấu ngắn hơn mức này thì nội suy box, dài hơn thì tách đoạn
 MIN_IOU = 0.3       # box trước và sau chỗ mất dấu phải chồng nhau, nếu không là nhảy sang người khác
 SMOOTH = 1 / 3      # giây: lấy trung bình các dự đoán gần nhất để bớt nhấp nháy
+MIN_RECORDS = 2     # ID chỉ dự đoán được 1 frame thường là nhận nhầm (cái túi, bóng), không báo
 LABEL_REACH = 4     # nhãn được dời tối đa từng này lần chiều cao của nó để tránh đè nhau
 
 LEVELS = [LOW, MEDIUM, HIGH]
+RIDER = "ĐI XE MÁY"  # không phải mức rủi ro, chỉ để vẽ
 STYLE = {  # nhãn không dấu vì OpenCV không vẽ được tiếng Việt; màu BGR
     LOW: ("THAP", (80, 200, 80)),
     MEDIUM: ("TRUNG BINH", (0, 190, 255)),
     HIGH: ("CAO", (50, 50, 235)),
+    RIDER: ("XE MAY", (170, 170, 170)),
     None: ("", (170, 170, 170)),
 }
 
@@ -106,6 +112,11 @@ def place_label(x, y, w, h, taken, width, height, reach):
     return None
 
 
+def rank(level):
+    """Thứ tự ưu tiên khi vẽ: rủi ro cao trước, người đi xe và người chưa có mức sau cùng."""
+    return LEVELS.index(level) if level in LEVELS else -1
+
+
 def draw(img, people):
     """Vẽ mọi người trong một frame. people: danh sách (box, id, prob, ttc, mức)."""
     height, width = img.shape[:2]
@@ -113,7 +124,7 @@ def draw(img, people):
     scale, thick, pad = 1.0 * unit, max(1, round(2 * unit)), max(3, round(7 * unit))
     font = cv2.FONT_HERSHEY_SIMPLEX
     # Người rủi ro cao vẽ sau để không bị che, nhưng được chọn chỗ đặt nhãn trước
-    order = sorted(people, key=lambda p: -1 if p[4] is None else LEVELS.index(p[4]))
+    order = sorted(people, key=lambda p: rank(p[4]))
     for box, _, _, _, level in order:
         x1, y1, x2, y2 = (int(round(v)) for v in box)
         cv2.rectangle(img, (x1, y1), (x2, y2), STYLE[level][1],
@@ -123,21 +134,21 @@ def draw(img, people):
     big = 120 * unit
     bodies = [tuple(p[0]) for p in people if p[0][3] - p[0][1] > big]
     for box, pid, prob, ttc, level in sorted(
-            reversed(order), key=lambda p: (-1 if p[4] is None else LEVELS.index(p[4]),
-                                            p[0][3] - p[0][1]), reverse=True):
+            reversed(order), key=lambda p: (rank(p[4]), p[0][3] - p[0][1]), reverse=True):
         if level is None:                 # chưa đủ 16 frame: chỉ vẽ khung xám
             continue
         name, color = STYLE[level]
-        lines = [f"ID {pid} {name}"]
-        if level != LOW:                  # người rủi ro thấp chỉ cần một dòng cho đỡ rối
+        minor = level in (LOW, RIDER)     # chỉ cần một dòng cho đỡ rối
+        lines = [name if level == RIDER else f"ID {pid} {name}"]
+        if not minor:
             lines.append(f"p={prob:.2f}" + (f" TTC={ttc:.1f}s" if ttc is not None else ""))
         sizes = [cv2.getTextSize(line, font, scale, thick)[0] for line in lines]
         row = max(h for _, h in sizes) + 2 * pad
         w, h = max(w for w, _ in sizes) + 2 * pad, row * len(lines)
         x, y = box[0], int(box[1]) - h
         spot = place_label(x, y, w, h, taken + bodies, width, height,
-                           1 if level == LOW and box[3] - box[1] <= big else LABEL_REACH)
-        if spot is None and level != LOW:
+                           1 if minor and box[3] - box[1] <= big else LABEL_REACH)
+        if spot is None and not minor:
             spot = place_label(x, y, w, h, taken, width, height, LABEL_REACH)
         if spot is None:                  # quá đông: khung màu vẫn cho biết mức
             continue
@@ -167,32 +178,44 @@ def run_pipeline(path, out_dir=OUT_DIR, progress=None):
     if not cap.isOpened() or total <= 0 or fps <= 0:
         raise ValueError(f"Không đọc được video: {path.name}")
 
-    # Lượt 1: theo dõi người qua toàn video
-    tracks, n_frames = defaultdict(list), 0
-    for frame, _, people in track_video(path, YOLO(WEIGHTS)):
+    # Lượt 1: theo dõi người qua toàn video, cứ 0,1 giây tìm xe máy một lần
+    # Dùng mô hình riêng để không làm đổi trạng thái của bộ theo dõi người
+    tracks, bikes, n_frames = defaultdict(list), {}, 0
+    bike_model, every = YOLO(WEIGHTS), max(1, round(CHECK_EVERY * fps))
+    for frame, img, people in track_video(path, YOLO(WEIGHTS)):
         for pid, *box, conf in people:
             tracks[pid].append((frame, box, conf))
+        if people and frame % every == 0:
+            bikes[frame] = find_motorcycles(bike_model, img)
         n_frames = frame + 1
         if progress:
             progress(min(0.8 * n_frames / total, 0.8))
 
     # Dự đoán và tính rủi ro cho từng người
-    records, drawings = [], defaultdict(list)
+    records, drawings, riders = [], defaultdict(list), []
     for pid, items in tracks.items():
         if np.mean([conf for *_, conf in items]) < MIN_CONF:
             continue
         frames = np.array([f for f, *_ in items])
         boxes = np.array([b for _, b, _ in items])
-        for start, seg in split_track(frames, boxes, fps):
+        rider = is_rider(items, bikes)
+        if rider:
+            riders.append(pid)
+        done, segments = {}, split_track(frames, boxes, fps)
+        if not rider:
+            for start, seg in segments:
+                for f, box, prob, ttc, level in analyse_segment(start, seg, width, height, fps):
+                    done[f] = (box, pid, prob, ttc, level)
+        if len(done) < MIN_RECORDS:
             done = {}
-            for f, box, prob, ttc, level in analyse_segment(start, seg, width, height, fps):
-                done[f] = (box, pid, prob, ttc, level)
-                records.append({"frame": f, "id": pid, "box": [round(float(v), 1) for v in box],
-                                "prob": round(prob, 3),
-                                "ttc": None if ttc is None else round(ttc, 2), "risk": level})
-            for k, box in enumerate(seg):  # khung xám: chưa đủ 16 frame để dự đoán
+        for f, (box, _, prob, ttc, level) in done.items():
+            records.append({"frame": f, "id": pid, "box": [round(float(v), 1) for v in box],
+                            "prob": round(prob, 3),
+                            "ttc": None if ttc is None else round(ttc, 2), "risk": level})
+        for start, seg in segments:
+            for k, box in enumerate(seg):  # khung xám: đi xe máy hoặc chưa đủ dự đoán
                 f = start + k
-                drawings[f].append(done.get(f, (box, pid, None, None, None)))
+                drawings[f].append(done.get(f, (box, pid, None, None, RIDER if rider else None)))
     records.sort(key=lambda r: (r["frame"], r["id"]))
 
     # Lượt 2: vẽ kết quả và ghi video
@@ -214,7 +237,7 @@ def run_pipeline(path, out_dir=OUT_DIR, progress=None):
     writer.close()
     cap.release()
     json_out.write_text(json.dumps({"fps": fps, "width": width, "height": height,
-                                    "n_frames": n_frames, "records": records},
+                                    "n_frames": n_frames, "riders": riders, "records": records},
                                    ensure_ascii=False), encoding="utf-8")
     return video_out, json_out
 

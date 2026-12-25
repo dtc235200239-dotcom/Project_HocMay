@@ -21,6 +21,11 @@ NEAR_HEIGHT = 0.07
 PATH_LEFT, PATH_RIGHT = 0.3, 0.7  # phần giữa ảnh, xem như đường xe đi tới
 # Trong 0,5 giây, tâm box phải dịch ngang ít nhất 10% chiều cao box mới coi là đang đi ngang
 MIN_SHIFT = 0.1
+# Người ở sát hai mép ảnh thường đứng ở lề. Chỉ tin xác suất cao của họ khi họ đang dịch vào giữa
+# ảnh ít nhất 5% chiều cao box trong 0,5 giây. Hai số này chọn trên 15 video Việt Nam,
+# kiểm tra lại trên JAAD.
+EDGE = 0.15
+MIN_INWARD = 0.05
 
 
 def time_to_collision(boxes, fps):
@@ -49,10 +54,11 @@ def risk(prob, boxes, width, fps, threshold=None):
     vị trí vì GRU chỉ học các chuỗi trước lúc băng qua: khi người đã ở giữa đường,
     xác suất thường tụt xuống thấp.
 
+    Người có xác suất cao nhưng ở sát mép ảnh và không đi vào giữa thì không tính là sắp băng qua.
+
     CAO:        đáng chú ý và TTC <= 3 giây
-    TRUNG BÌNH: đáng chú ý và (đủ gần hoặc TTC <= 6 giây). Riêng người chỉ ở giữa đường
-                xe đi mà xác suất thấp thì "đủ gần" còn phải kèm đang dịch ngang, để bớt
-                cảnh báo thừa với người đứng yên (đo bằng eval_risk.py)
+    TRUNG BÌNH: đáng chú ý và (đủ gần kèm đang dịch ngang, hoặc TTC <= 6 giây). Phải dịch ngang
+                để bớt cảnh báo thừa với người đứng yên (đo bằng eval_risk.py)
     THẤP:       các trường hợp còn lại
     """
     if threshold is None:
@@ -61,11 +67,14 @@ def risk(prob, boxes, width, fps, threshold=None):
     ttc = time_to_collision(boxes, fps)
     centers = (boxes[:, 0] + boxes[:, 2]) / 2
     height = boxes[-1, 3] - boxes[-1, 1]
-    crossing = prob >= threshold
-    in_path = PATH_LEFT <= centers[-1] / width <= PATH_RIGHT
-    moving = abs(centers[-1] - centers[0]) >= MIN_SHIFT * height
+    shift = (centers[-1] - centers[0]) / height   # dương là sang phải
+    position = centers[-1] / width
+    inward = shift if position < 0.5 else -shift
+    crossing = prob >= threshold and (EDGE <= position <= 1 - EDGE or inward >= MIN_INWARD)
+    in_path = PATH_LEFT <= position <= PATH_RIGHT
+    moving = abs(shift) >= MIN_SHIFT
     relevant = crossing or in_path
-    near = height / width >= NEAR_HEIGHT and (crossing or moving)
+    near = height / width >= NEAR_HEIGHT and moving
     ttc_or_inf = float("inf") if ttc is None else ttc
 
     if relevant and ttc_or_inf <= TTC_HIGH:

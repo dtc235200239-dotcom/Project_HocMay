@@ -28,23 +28,28 @@ Trong code, nhóm khớp một đường thẳng qua cả 16 chiều cao thay v�
 
 ## 3. Luật rủi ro của nhóm
 
-Người **đáng chú ý** là người sắp băng qua (xác suất từ 0,573) *hoặc* có tâm box ở giữa ảnh (30–70% chiều rộng).
+Người **đáng chú ý** là người thuộc một trong hai nhóm:
+
+- **Sắp băng qua:** xác suất từ 0,573 và không đứng ở sát mép ảnh. Người có tâm box trong 15% ngoài cùng bên trái hoặc phải chỉ được tính khi **đang đi vào phía giữa** (tâm box dịch vào ít nhất 5% chiều cao box trong 16 frame).
+- **Ở giữa đường xe đi:** tâm box trong khoảng 30–70% chiều rộng ảnh.
 
 | Mức | Điều kiện |
 |---|---|
 | CAO | Đáng chú ý và TTC ≤ 3 giây |
-| TRUNG BÌNH | Đáng chú ý và (đủ gần* hoặc TTC ≤ 6 giây) |
+| TRUNG BÌNH | Đáng chú ý và (đủ gần kèm đang dịch ngang, hoặc TTC ≤ 6 giây) |
 | THẤP | Còn lại |
 
-"Đủ gần" là box cao từ 7% chiều rộng ảnh, khoảng 134 px với ảnh 1920 px.
+"Đủ gần" là box cao từ 7% chiều rộng ảnh, khoảng 134 px với ảnh 1920 px. "Đang dịch ngang" là tâm box dịch ít nhất 10% chiều cao box trong 16 frame.
 
-\* Người chỉ ở giữa ảnh mà xác suất dưới 0,573 thì "đủ gần" phải kèm **đang dịch ngang**: trong 16 frame, tâm box dịch ít nhất 10% chiều cao box. Nhờ vậy người đứng yên giữa ảnh ít bị cảnh báo thừa: tỷ lệ TRUNG BÌNH của người không băng qua giảm từ 51% xuống 48%, còn tỷ lệ bỏ sót gần như không đổi. Bảng so sánh các cách khác ở [Phân tích ca sai và luật rủi ro](../Phan_tich_loi_va_rui_ro.md).
+Trước khi tính rủi ro, hệ thống bỏ qua **người đi xe máy** (`rider.py`) và ID chỉ dự đoán được 1 frame.
+
+**Vì sao có hai điều kiện dịch ngang và mép ảnh?** Người đứng yên ở lề hay bị báo thừa, vì GRU cho họ xác suất cao. Số liệu và cái giá phải trả ở [Phân tích ca sai và luật rủi ro](../Phan_tich_loi_va_rui_ro.md).
 
 **Vì sao xét cả vị trí?** GRU chỉ học đoạn trước lúc băng qua, nên khi người đã ở giữa đường, xác suất thường tụt. Trên nhãn JAAD, luật cũ báo THẤP cho 32% trường hợp đang băng qua ở giữa đường; thêm điều kiện vị trí và độ gần thì còn 13%.
 
 ## 4. Điều bắt buộc phải nói khi trình bày
 
-- Các ngưỡng 3 giây, 6 giây, 30–70%, 7% và 10% do nhóm đặt, không phải học từ dữ liệu.
+- Các ngưỡng 3 giây, 6 giây, 30–70%, 15%, 7%, 5% và 10% do nhóm đặt, không phải học từ dữ liệu.
 - Không có nhãn va chạm thật nên **không thể** tính độ chính xác của điểm rủi ro.
 - Kết quả chỉ là ước lượng, không dùng để điều khiển xe.
 

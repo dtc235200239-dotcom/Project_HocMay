@@ -7,6 +7,7 @@ Che cột trả lời, tự nói trước rồi mới xem. Câu hỏi riêng c�
 | Câu hỏi | Trả lời ngắn |
 |---|---|
 | Hệ thống làm gì? | Từ 16 box liên tiếp (khoảng 0,5 giây) của một người, dự đoán người đó có băng qua sau 1–2 giây nữa không, rồi ước lượng mức rủi ro. |
+| Đầu vào và đầu ra là gì? | Cả hệ thống: vào là video từ xe, ra là video có khung, kèm xác suất, TTC và mức rủi ro của từng người. Riêng GRU: vào là 16 box liên tiếp, mỗi box 8 số; ra là xác suất từ 0 đến 1. |
 | Phần nào nhóm tự làm, phần nào có sẵn? | YOLO và ByteTrack có sẵn. Nhóm tự xử lý dữ liệu, huấn luyện và so sánh LR, RF, GRU, viết luật rủi ro, ghép hệ thống và làm web. |
 | Vì sao huấn luyện bằng PIE mà demo bằng JAAD? | PIE có đủ nhãn và tốc độ xe từng frame, chỉ cần tải annotation 41 MB. JAAD có clip ngắn, dễ demo và là dữ liệu mô hình chưa từng thấy. |
 | Vì sao chia theo set? | Mỗi người có khoảng 6 chuỗi gần giống nhau. Chia ngẫu nhiên thì một người nằm ở cả train và test, điểm cao giả. |
@@ -34,5 +35,10 @@ Che cột trả lời, tự nói trước rồi mới xem. Câu hỏi riêng c�
 | Kết quả trên web có bằng số trong bảng không? | Không, thấp hơn. Trên JAAD, AUC của GRU chỉ khoảng 0,68 dù dùng box người gán, vì cảnh quay khác PIE. |
 | Box của YOLO làm kết quả kém đi bao nhiêu? | Ít: 95% số chuỗi cho cùng kết luận. Vấn đề lớn hơn là 22% số chuỗi không có dự đoán, vì người bị che hoặc ở xa nên YOLO không thấy đủ lâu. |
 | Sao không huấn luyện thêm bằng JAAD? | Đã thử, mỗi cách 5 seed. AUC trên JAAD tăng 0,026 nhưng khoảng 95% từ −0,040 đến +0,098, vẫn chứa 0, nên chưa chắc là tốt hơn. Web giữ mô hình học trên PIE. |
-| Dùng được ở Việt Nam không? | Chưa biết. PIE và JAAD quay ở nước ngoài, đường ít xe máy và người đi bộ qua đường khác. Cần dữ liệu trong nước để đánh giá. |
+| Dùng được ở Việt Nam không? | Mới ở mức thử nghiệm. Trên 15 video nhóm tự gán nhãn, mức cảnh báo đúng khoảng 76% (68 người). Bắt tốt người qua đường nhưng còn báo thừa người đứng ở lề. |
+| Chỗ đông người thì đúng bao nhiêu? | Trước khi sửa luật, cảnh có trên 6 người và người đi xe đúng 21/31 (68%), không kém cảnh vắng (18/26, 69%). Mẫu nhỏ, chỉ 3 video, chưa đo lại với luật mới. |
+| Trời mưa hoặc ảnh mờ thì sao? | Kém đi vì YOLO không thấy người. Với ảnh giả lập, tỷ lệ tìm thấy người ở gần giảm từ 87% xuống 86% khi mờ nhẹ, 54% khi mưa to. |
+| Có dùng tốc độ xe không? | Bản trên web thì không, vì video tải lên không có. Trên PIE test, thêm tốc độ làm accuracy của LR tăng từ 83,2% lên 88,5%, GRU từ 86,8% lên 88,4%. TTC chịu ảnh hưởng gián tiếp của tốc độ qua độ to lên của box. |
+| Có xử lý người đi xe máy không? | Hệ thống nhận ra và bỏ qua họ, không cảnh báo. Trên 15 video, bỏ đúng 264/304 ID đi xe, không bỏ nhầm ai đang qua đường. |
+| Tải một video lên thì biết đúng bao nhiêu %? | Không biết được nếu chưa có người xem và ghi ai thực sự qua đường. Xác suất trên web là khả năng người đó băng qua, không phải độ chính xác. |
 | Có thêm thời gian thì làm gì? | Thêm đặc trưng tư thế và hướng nhìn, bù chuyển động của xe, thêm dữ liệu Việt Nam, thử thêm mô hình như LSTM. |

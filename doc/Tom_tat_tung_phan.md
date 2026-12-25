@@ -36,6 +36,7 @@ GRU không vượt mô hình truyền thống. Bootstrap theo người trên val
 **Cách làm.**
 - *Tìm và theo dõi người:* YOLO11s và ByteTrack có sẵn, không huấn luyện lại.
 - *Làm sạch track:* bỏ track độ tin cậy dưới 0,4, nội suy chỗ mất dấu dưới 1/3 giây, mất lâu hơn thì tách đoạn.
+- *Người đi xe máy:* `rider.py` tìm xe máy dưới người rồi bỏ qua họ, chỉ vẽ khung xám.
 - *Dự đoán:* lấy 16 thời điểm cách nhau 1/30 giây dù video có fps khác, đưa vào GRU rồi vào luật rủi ro. Lấy trung bình xác suất trong 1/3 giây để bớt nhấp nháy.
 
 **Kết quả.** Chạy trọn vẹn trên 7 clip mẫu. So với nhãn JAAD trên 35 clip chọn đều:
@@ -64,7 +65,7 @@ GRU không vượt mô hình truyền thống. Bootstrap theo người trên val
 **Cách làm.**
 - *Random Forest:* thử 36 cấu hình trên validation. Tốt nhất với box: 300 cây, không giới hạn độ sâu, mỗi lá ít nhất 100 mẫu.
 - *TTC:* chiều cao box chia cho tốc độ tăng chiều cao, khớp đường thẳng qua 16 frame cho đỡ nhiễu.
-- *Rủi ro:* người đáng chú ý là người sắp băng qua hoặc đang ở giữa ảnh. TTC ≤ 3 giây là CAO. Đủ gần hoặc TTC ≤ 6 giây là TRUNG BÌNH. Còn lại là THẤP.
+- *Rủi ro:* người đáng chú ý là người sắp băng qua hoặc đang ở giữa ảnh; người ở sát mép ảnh phải đang đi vào giữa. TTC ≤ 3 giây là CAO. Đủ gần kèm dịch ngang, hoặc TTC ≤ 6 giây, là TRUNG BÌNH. Còn lại là THẤP.
 
 **Kết quả.**
 
@@ -73,7 +74,7 @@ GRU không vượt mô hình truyền thống. Bootstrap theo người trên val
 | Box | **0,930 ± 0,000** (cao nhất khi chỉ có box) | 0,798 ± 0,002 |
 | Box + tốc độ xe | 0,902 ± 0,000 | 0,792 ± 0,001 |
 
-Đặc trưng quan trọng nhất là độ dịch ngang của tâm box, rồi đến thay đổi chiều cao. Luật rủi ro đo trên nhãn JAAD: 13% người đang băng qua giữa đường bị báo THẤP (bỏ sót), 48% người không băng qua bị báo TRUNG BÌNH (báo thừa).
+Đặc trưng quan trọng nhất là độ dịch ngang của tâm box, rồi đến thay đổi chiều cao. Luật rủi ro đo trên nhãn JAAD: 14% số chuỗi đang băng qua giữa đường và 40% số chuỗi sắp băng qua bị báo THẤP (bỏ sót), 45% số chuỗi không băng qua bị cảnh báo (báo thừa).
 
 **Hạn chế.** Không có nhãn va chạm nên không tính được độ chính xác của mức rủi ro. Các ngưỡng do nhóm đặt. TTC sai khi box bị cắt, bị che hoặc người đổi tư thế.
 

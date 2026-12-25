@@ -129,7 +129,7 @@ def show_metrics(records: pd.DataFrame, table: pd.DataFrame):
             border=True,
             height="stretch",
             help=(
-                "Số người được theo dõi đủ lâu (ít nhất 16 frame) để dự đoán. "
+                "Số người được theo dõi đủ lâu (ít nhất 17 frame) để dự đoán. "
                 "Một người bị che rồi hiện lại có thể được tính thành hai ID."
             ),
         )
@@ -263,8 +263,13 @@ def show_result(result: dict):
             )
             st.markdown(
                 "Màu khung: :red-badge[CAO] :orange-badge[TRUNG BÌNH] :green-badge[THẤP] "
-                ":gray-badge[Xám: chưa đủ 16 frame]"
+                ":gray-badge[Xám: chưa đủ 17 frame hoặc đi xe máy]"
             )
+            if data.get("riders"):
+                st.caption(
+                    f":material/two_wheeler: Đã bỏ qua {len(data['riders'])} ID là người đi xe máy "
+                    "(khung xám ghi XE MAY), không tính vào cảnh báo."
+                )
 
     if not data["records"]:
         with right:
@@ -362,16 +367,18 @@ def show_guide():
     threshold = get_threshold()
     st.markdown(
         f"""
-**Quy trình hoạt động:** YOLO và ByteTrack phát hiện và theo dõi từng người đi bộ.
+**Quy trình hoạt động:** YOLO và ByteTrack phát hiện và theo dõi từng người, rồi bỏ qua người đi xe máy.
 Mạng GRU đọc chuỗi 16 frame gần nhất (khoảng nửa giây) để ước lượng xác suất người đó sắp băng qua đường.
 
 | Chỉ số / Mức | Ý nghĩa |
 | :--- | :--- |
 | **Xác suất (p)** | Từ **{threshold:.2f}** trở lên coi là sắp băng qua |
 | **TTC** | Số giây ước lượng đến va chạm nếu vận tốc không đổi |
-| :red-badge[CAO] | Sắp băng qua hoặc ở giữa đường, và TTC ≤ **{TTC_HIGH:.0f} s** |
-| :orange-badge[TRUNG BÌNH] | Đáng chú ý như trên, nhưng ở gần hoặc TTC ≤ **{TTC_MEDIUM:.0f} s** (không tính người đứng yên giữa ảnh xác suất thấp) |
+| :red-badge[CAO] | Sắp băng qua* hoặc ở giữa đường, và TTC ≤ **{TTC_HIGH:.0f} s** |
+| :orange-badge[TRUNG BÌNH] | Đáng chú ý như trên, nhưng ở gần và đang dịch ngang, hoặc TTC ≤ **{TTC_MEDIUM:.0f} s** |
 | :green-badge[THẤP] | Các trường hợp còn lại |
+
+\\* Người ở sát mép trái, phải của ảnh chỉ tính là sắp băng qua khi đang đi vào phía giữa.
 
 Các mức rủi ro do nhóm tự xây dựng luật, chưa được kiểm chứng bằng dữ liệu va chạm thật.
 Chữ hiển thị trực tiếp trên video ở dạng không dấu.

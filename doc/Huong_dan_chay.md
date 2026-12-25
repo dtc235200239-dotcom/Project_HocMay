@@ -162,6 +162,18 @@ python src/eval_yolo.py           # chỉ tính lại chỉ số
 
 Kết quả: `results/yolo_vs_jaad.csv` và số in ra màn hình. Cách đọc: [YOLO và ByteTrack](ly_thuyet/06_YOLO_ByteTrack.md), [Nhận xét kết quả](Nhan_xet_ket_qua.md).
 
+## Huấn luyện tiếp bằng video Việt Nam
+
+Video và nhãn không có trong repo, hỏi Hải nếu cần.
+
+```bash
+python src/vn_data.py             # theo dõi video mới trong data/VN/video_hai, in số chuỗi có được
+python src/finetune_vn.py         # học tiếp GRU, đo bằng cách bỏ từng video (khoảng 5 phút)
+python src/finetune_vn.py --save  # đo rồi lưu models/gru_box_vn.pt; web vẫn dùng gru_box.pt
+```
+
+Cách thêm video và các cột nhãn ghi ở đầu file `src/vn_data.py`. Kết quả: [Nhận xét kết quả](Nhan_xet_ket_qua.md).
+
 ## Tinh chỉnh Logistic Regression và phân tích lỗi
 
 ```bash
