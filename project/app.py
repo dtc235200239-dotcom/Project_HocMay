@@ -14,6 +14,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from compare_view import show_compare  # noqa: E402
 from predict import get_threshold  # noqa: E402
 from risk import HIGH, LOW, MEDIUM, TTC_HIGH, TTC_MEDIUM  # noqa: E402
 
@@ -29,6 +30,7 @@ LEVELS = [LOW, MEDIUM, HIGH]
 BADGES = {LOW: "green", MEDIUM: "orange", HIGH: "red"}
 BANDS = {MEDIUM: "rgba(245, 158, 11, 0.16)", HIGH: "rgba(220, 38, 38, 0.16)"}
 UPLOAD, SAMPLE = "Tải video lên", "Xem clip mẫu"
+DEMO, COMPARE = "Dự đoán", "So sánh mô hình"
 
 
 @st.cache_data(show_spinner=False)
@@ -399,45 +401,61 @@ with st.sidebar:
     st.caption("Hệ thống dự đoán băng qua đường và cảnh báo rủi ro")
     st.space("small")
 
-    mode = UPLOAD
-    if samples:
-        mode = st.segmented_control(
-            "Nguồn video",
-            [UPLOAD, SAMPLE],
-            default=UPLOAD,
-            required=True,
-            key="mode",
-            width="stretch",
-            wrap=False,
-        )
+    page = st.segmented_control(
+        "Trang",
+        [DEMO, COMPARE],
+        default=DEMO,
+        required=True,
+        key="page",
+        width="stretch",
+        wrap=False,
+    )
 
-    sample_name = None
-    if mode == SAMPLE:
-        sample_name = st.selectbox(
-            "Chọn clip mẫu (JAAD)",
-            samples,
-            format_func=SAMPLES.get,
-            key="sample",
-        )
-        st.caption("Các clip đã được xử lý sẵn để demo nhanh.")
-    else:
-        st.caption(
-            "Hỗ trợ định dạng MP4, MOV, AVI. Nên dùng video quay ngang từ 5–15 giây "
-            f"(tối đa {MAX_SECONDS} giây)."
-        )
+    # Giữ lựa chọn nguồn video khi sang trang so sánh rồi quay lại
+    st.session_state.setdefault("mode", UPLOAD)
+    for key in ("mode", "sample"):
+        if key in st.session_state:
+            st.session_state[key] = st.session_state[key]
 
-    st.space("medium")
-    with st.container(border=True):
-        st.caption(":material/tune: **Ngưỡng mô hình hiện tại**")
-        st.markdown(
-            f"- Ngưỡng băng qua: **{get_threshold():.2f}**\n"
-            f"- TTC mức CAO: **≤ {TTC_HIGH:.0f} s**\n"
-            f"- TTC mức TRUNG BÌNH: **≤\u00a0{TTC_MEDIUM:.0f}\u00a0s**"
-        )
+    if page == DEMO:
+        mode = UPLOAD
+        if samples:
+            mode = st.segmented_control(
+                "Nguồn video",
+                [UPLOAD, SAMPLE],
+                required=True,
+                key="mode",
+                width="stretch",
+                wrap=False,
+            )
 
-    st.space("small")
-    with st.popover("Cách đọc kết quả", icon=":material/help:", width="stretch"):
-        show_guide()
+        sample_name = None
+        if mode == SAMPLE:
+            sample_name = st.selectbox(
+                "Chọn clip mẫu (JAAD)",
+                samples,
+                format_func=SAMPLES.get,
+                key="sample",
+            )
+            st.caption("Các clip đã được xử lý sẵn để demo nhanh.")
+        else:
+            st.caption(
+                "Hỗ trợ định dạng MP4, MOV, AVI. Nên dùng video quay ngang từ 5–15 giây "
+                f"(tối đa {MAX_SECONDS} giây)."
+            )
+
+        st.space("medium")
+        with st.container(border=True):
+            st.caption(":material/tune: **Ngưỡng mô hình hiện tại**")
+            st.markdown(
+                f"- Ngưỡng băng qua: **{get_threshold():.2f}**\n"
+                f"- TTC mức CAO: **≤ {TTC_HIGH:.0f} s**\n"
+                f"- TTC mức TRUNG BÌNH: **≤\u00a0{TTC_MEDIUM:.0f}\u00a0s**"
+            )
+
+        st.space("small")
+        with st.popover("Cách đọc kết quả", icon=":material/help:", width="stretch"):
+            show_guide()
 
 # Header vùng nội dung chính
 with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
@@ -457,8 +475,10 @@ with st.container(horizontal=True, vertical_alignment="center"):
 
 st.space("xsmall")
 
-# Nội dung chính theo chế độ đã chọn
-if mode == SAMPLE and sample_name:
+# Nội dung chính theo trang và chế độ đã chọn
+if page == COMPARE:
+    show_compare()
+elif mode == SAMPLE and sample_name:
     show_result(load_sample(sample_name))
 else:
     with st.card(
