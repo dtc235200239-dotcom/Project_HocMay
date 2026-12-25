@@ -115,12 +115,12 @@ def summarise(records: pd.DataFrame, fps: float) -> pd.DataFrame:
 
 
 def show_metrics(records: pd.DataFrame, table: pd.DataFrame):
-    """Bốn chỉ số tóm tắt cả video theo bố cục lưới responsive."""
+    """Bốn chỉ số tóm tắt cả video, xếp một hàng trên cùng."""
     high_count = int(records.groupby("id")["risk"].agg(lambda x: HIGH in set(x)).sum())
     warned = records[records["risk"] != LOW]["ttc"].min()
     max_prob = float(records["prob"].max())
 
-    with st.grid(2, min_column_width=145, gap="small"):
+    with st.grid(4, min_column_width=145, gap="small"):
         st.metric(
             "Tổng số người",
             len(table),
@@ -242,6 +242,12 @@ def show_result(result: dict):
     data = result["data"]
     duration = data["n_frames"] / data["fps"]
 
+    if data["records"]:
+        records = pd.DataFrame(data["records"])
+        records["ttc"] = pd.to_numeric(records["ttc"])  # cột toàn null vẫn là số
+        table = summarise(records, data["fps"])
+        show_metrics(records, table)
+
     left, right = st.columns([3, 2], gap="medium")
     with left:
         with st.card(
@@ -268,17 +274,12 @@ def show_result(result: dict):
                 )
         return
 
-    records = pd.DataFrame(data["records"])
-    records["ttc"] = pd.to_numeric(records["ttc"])  # cột toàn null vẫn là số
-    table = summarise(records, data["fps"])
-
     with right:
         with st.card(
-            "Tổng quan rủi ro",
+            "Từng người",
             icon=":material/analytics:",
-            caption="Sắp xếp theo mức rủi ro cao nhất và xác suất băng qua giảm dần",
+            caption="Người rủi ro cao nhất đứng đầu",
         ):
-            show_metrics(records, table)
             st.dataframe(
                 table[["ID", "Mức", "Xác suất", "TTC (s)"]].assign(
                     Mức=[[level] for level in table["Mức"]],
@@ -288,7 +289,7 @@ def show_result(result: dict):
                 width="stretch",
                 alt="Mức rủi ro, xác suất và TTC của từng người, rủi ro cao đứng đầu",
                 placeholder="–",
-                height=min(42 + 35 * len(table), 260),
+                height=min(42 + 35 * len(table), 300),
                 column_config={
                     "ID": st.column_config.NumberColumn("ID", width=38),
                     "Mức": st.column_config.MultiselectColumn(
@@ -394,7 +395,7 @@ samples = [
 
 # Sidebar: gom toàn bộ điều khiển nguồn video và thông số mô hình
 with st.sidebar:
-    st.markdown("### :material/directions_walk: Pedestrian Risk")
+    st.markdown("### :material/directions_walk: Cảnh báo người đi bộ")
     st.caption("Hệ thống dự đoán băng qua đường và cảnh báo rủi ro")
     st.space("small")
 
