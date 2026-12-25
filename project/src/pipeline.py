@@ -279,7 +279,8 @@ def run_pipeline(path, out_dir=OUT_DIR, progress=None):
     if video_out.resolve() == path.resolve():
         raise ValueError("Thư mục kết quả trùng thư mục video gốc")
     writer = imageio_ffmpeg.write_frames(str(video_out), (width, height), fps=fps,
-                                         pix_fmt_in="bgr24", macro_block_size=2)
+                                         pix_fmt_in="bgr24", macro_block_size=2,
+                                         output_params=["-preset", "veryfast"])
     writer.send(None)
     for f in range(n_frames):
         ok, img = cap.read()

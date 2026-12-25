@@ -1,0 +1,12 @@
+# Bỏ hết, chỉ đưa vào những gì web cần
+*
+!app.py
+!requirements.txt
+!.streamlit
+!src/*.py
+!models/gru_box.pt
+!models/alert_filter.joblib
+!results/*.csv
+!results/*.png
+!results/*.json
+!results/pipeline

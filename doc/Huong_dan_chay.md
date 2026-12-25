@@ -194,6 +194,20 @@ Trình duyệt mở tại `http://localhost:8501`. Trang có hai chế độ:
 - **Tải video lên:** quay ngang, nên dài 5–15 giây, tối đa 60 giây. Trên GTX 1050 Ti, clip 7 giây mất khoảng 20 giây; máy không có GPU sẽ lâu hơn nhiều.
 - **Xem clip mẫu:** phát kết quả đã xử lý sẵn, dùng làm phương án dự phòng khi trình bày. Video kết quả có sẵn trong repo, không cần tạo lại.
 
+## Chạy web bằng Docker
+
+Không cần cài Python hay thư viện, chỉ cần Docker Desktop đang mở. Trong thư mục `project`:
+
+```bash
+docker compose up -d --build   # lần đầu mất khoảng 7 phút để tải thư viện, sau đó vài giây
+docker compose logs web        # xem nhật ký nếu có lỗi
+docker compose down            # tắt web
+```
+
+Mở <http://localhost:8502>. Image khoảng 3,4 GB, chỉ có web và mô hình, không có dữ liệu huấn luyện.
+
+Bản Docker chạy bằng CPU nên chậm hơn máy có GPU: với 2 CPU, clip 7 giây mất khoảng 90 giây. Vì vậy `compose.yaml` giới hạn video tải lên 15 giây (`MAX_SECONDS`), và mỗi lúc chỉ xử lý một video. Clip mẫu vẫn mở ngay vì đã xử lý sẵn.
+
 ## Chạy trên Google Colab
 
 Mỗi phần của dự án có một notebook riêng, mở được ngay từ GitHub:

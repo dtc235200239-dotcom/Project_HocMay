@@ -3,8 +3,10 @@
 Chạy trong thư mục project:  streamlit run app.py
 """
 import json
+import os
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 import cv2
@@ -25,7 +27,8 @@ SAMPLES = {
     "video_0112": "0112: vài người, ngã tư",
     "video_0331": "0331: vỉa hè đông",
 }
-LONG_SECONDS, MAX_SECONDS = 15, 60
+LONG_SECONDS = 15
+MAX_SECONDS = int(os.environ.get("MAX_SECONDS", 60))  # máy chủ không có GPU thì đặt thấp hơn
 LEVELS = [LOW, MEDIUM, HIGH]
 BADGES = {LOW: "green", MEDIUM: "orange", HIGH: "red"}
 BANDS = {MEDIUM: "rgba(245, 158, 11, 0.16)", HIGH: "rgba(220, 38, 38, 0.16)"}
@@ -52,6 +55,12 @@ def check_video(path: Path) -> tuple[float, bool]:
     if not ok or fps <= 0 or count <= 0:
         raise ValueError("Không đọc được video. File có thể bị hỏng hoặc không phải video.")
     return count / fps, frame.shape[1] >= frame.shape[0]
+
+
+@st.cache_resource
+def processing_lock() -> threading.Lock:
+    """Khóa dùng chung cho mọi người xem: mỗi lúc chỉ xử lý một video để không hết bộ nhớ."""
+    return threading.Lock()
 
 
 def process(uploaded) -> dict:
@@ -84,7 +93,10 @@ def process(uploaded) -> dict:
                 step = "Đang tìm và theo dõi người đi bộ" if x < 0.8 else "Đang vẽ khung và mức rủi ro"
                 bar.progress(min(x, 1.0), text=f"{step}: {x:.0%}")
 
-            video, result = run_pipeline(source, Path(folder) / "out", progress=progress)
+            if processing_lock().locked():
+                bar.progress(0.0, text="Đang chờ video của người khác xử lý xong...")
+            with processing_lock():
+                video, result = run_pipeline(source, Path(folder) / "out", progress=progress)
             output = {
                 "source": uploaded.file_id,
                 "video": video.read_bytes(),

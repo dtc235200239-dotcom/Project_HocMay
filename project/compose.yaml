@@ -1,0 +1,12 @@
+# Chạy trong thư mục project:  docker compose up --build
+name: canh-bao-nguoi-di-bo
+services:
+  web:
+    build: .
+    image: canh-bao-nguoi-di-bo
+    ports:
+      - "127.0.0.1:8502:8501"   # chỉ máy này mở được; 8501 để dành khi chạy không dùng Docker
+    environment:
+      MAX_SECONDS: 15           # chạy bằng CPU mất khoảng 10-15 giây cho mỗi giây video
+    cpus: 2                     # giống một máy nhỏ trên Azure
+    mem_limit: 4g
