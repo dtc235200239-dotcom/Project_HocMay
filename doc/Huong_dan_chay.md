@@ -132,6 +132,15 @@ python src/figures.py     # đường học của GRU và biểu đồ chênh l�
 
 Kết quả: `results/gru_learning_curve.png`, `results/bootstrap_val.png`.
 
+## Biểu đồ dữ liệu
+
+```bash
+python src/data_charts.py   # vài giây, không huấn luyện gì
+```
+
+- `results/data_split.png`: số người băng qua và không băng qua ở mỗi tập.
+- `results/data_features.png`: tốc độ xe và độ dịch ngang của box theo nhãn, chỉ tính trên train.
+
 ## Đo luật rủi ro
 
 ```bash

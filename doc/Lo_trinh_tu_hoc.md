@@ -74,12 +74,14 @@ LR (Thảo) và RF (Kiên) dùng để so sánh với GRU, không chạy trên w
 | Bước | Làm gì |
 |---|---|
 | 1. Đọc | [Logistic Regression](ly_thuyet/03_Logistic_Regression.md), [Kiểm tra web](Kiem_tra_web_24-12.md) |
-| 2. Chạy | `python src/common.py`, `python src/train_lr.py`, `streamlit run app.py` |
+| 2. Chạy | `python src/common.py`, `python src/data_charts.py`, `python src/train_lr.py`, `streamlit run app.py` |
 | 3. Xem code | `make_sequences()` và `make_features()` trong `common.py`; `summarise()`, `level_bands()`, `show_result()` trong `app.py` |
 | 4. Tự nói | Trả lời các câu dưới đây, không nhìn tài liệu |
 
 - 8 đặc trưng của mỗi frame là gì? Vì sao cần cả phần thay đổi so với frame đầu?
 - Vì sao chia dữ liệu theo set, không chia ngẫu nhiên?
+- Nhìn `results/data_split.png`: luôn đoán "không băng qua" thì đúng khoảng bao nhiêu phần trăm? Vì sao điều đó không có nghĩa là mô hình tốt?
+- Nhìn `results/data_features.png`: hai nhóm khác nhau nhiều nhất ở đâu? Vì sao người băng qua lại có box dịch ngang **ít** hơn?
 - Sigmoid làm gì? Hệ số của tốc độ xe âm nghĩa là gì?
 - Vì sao phải chuẩn hóa, và chỉ tính trung bình trên train?
 - Trên web, vì sao biểu đồ có chỗ bị ngắt? Nền đỏ và vàng nghĩa là gì?
