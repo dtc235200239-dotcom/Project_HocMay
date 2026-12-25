@@ -67,9 +67,25 @@ Kém hơn rõ rệt. Cho GRU (chỉ dùng box) chạy trên JAAD, bộ dữ li�
 - Mô hình vẫn hơn đoán ngẫu nhiên (0,5), nhưng báo nhầm rất nhiều.
 - Nguyên nhân có thể: mẹo "box ít trôi ngang thì sắp băng qua" học từ PIE không đúng bằng ở JAAD, nơi góc quay, tốc độ xe và cách chọn người khác. Nhóm chưa kiểm chứng riêng từng lý do.
 - Không phải lỗi của YOLO: thay box người gán bằng box YOLO thì 95% số chuỗi vẫn cho cùng kết luận.
-- Không chỉnh mô hình theo kết quả này. Hướng cải thiện là huấn luyện trên cả hai bộ dữ liệu.
+- Không chỉnh mô hình theo kết quả này. Nhóm đã thử huấn luyện trên cả hai bộ dữ liệu, xem mục dưới.
 
 Chạy lại: `python src/eval_jaad.py`.
+
+## Huấn luyện thêm bằng JAAD có tốt hơn không?
+
+Chưa thấy cải thiện rõ. Nhóm huấn luyện GRU (chỉ dùng box) theo ba cách, cùng cấu hình, mỗi cách 5 seed. JAAD chia theo clip bằng danh sách chính thức. Thí nghiệm này không dùng tập test của PIE vì tập đó đã chốt.
+
+| Huấn luyện trên | AUC trên JAAD test | Bỏ sót / báo nhầm | AUC trên PIE validation | Bỏ sót / báo nhầm |
+|---|---|---|---|---|
+| Chỉ PIE | 0,672 ± 0,019 | 13% / 59% | **0,867** ± 0,003 | 31% / 11% |
+| PIE + JAAD | 0,710 ± 0,018 | 10% / 63% | 0,861 ± 0,006 | 30% / 12% |
+| Chỉ JAAD | **0,745** ± 0,019 | 3% / 74% | 0,796 ± 0,009 | 1% / 90% |
+
+- Thêm JAAD vào PIE làm AUC đổi +0,026 trên JAAD (khoảng 95%: −0,040 đến +0,098) và −0,010 trên PIE (−0,021 đến +0,001). Cả hai khoảng đều chứa 0 nên chưa kết luận được là tốt hơn hay kém hơn. Hai số này tính từ xác suất trung bình của 5 seed nên hơi khác hiệu của các số trong bảng.
+- Mô hình chỉ học JAAD có AUC cao nhất trên JAAD nhưng kém nhất trên PIE: học ở đâu thì hợp với nơi đó.
+- Vì vậy web vẫn dùng GRU huấn luyện trên PIE. Muốn dùng tốt ở nơi khác, có lẽ cần thêm nhiều dữ liệu đa dạng hơn; nhóm chưa kiểm chứng điều này.
+
+Chạy lại: `python src/train_pie_jaad.py`. Kết quả lưu ở `results/pie_jaad.csv`.
 
 ## Nên nói và không nên nói
 
@@ -78,4 +94,5 @@ Chạy lại: `python src/eval_jaad.py`.
 | "RF có AUC cao nhất trên test khi chỉ dùng box" | "RF tốt hơn GRU" |
 | "Ba mô hình khá sát nhau, dữ liệu chưa đủ để xếp hạng" | "Học sâu kém hơn học máy truyền thống" |
 | "Thêm tốc độ xe giúp Logistic Regression rõ rệt" | "Tốc độ xe luôn giúp mọi mô hình" |
+| "Đã thử thêm JAAD, chưa thấy cải thiện rõ" | "Thêm dữ liệu không có ích" |
 | "AUC 0,913 là trên PIE; sang JAAD chỉ còn khoảng 0,68" | "Hệ thống trên web đạt AUC 0,913" |

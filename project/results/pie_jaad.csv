@@ -1,0 +1,9 @@
+﻿Tập đo,Huấn luyện trên,AUC,F1,Bỏ sót,Báo nhầm
+JAAD test,Chỉ PIE,0.672 ± 0.019,0.680 ± 0.011,0.134 ± 0.063,0.589 ± 0.082
+JAAD test,Chỉ JAAD,0.745 ± 0.019,0.687 ± 0.007,0.029 ± 0.008,0.742 ± 0.037
+JAAD test,PIE + JAAD,0.710 ± 0.018,0.689 ± 0.007,0.097 ± 0.022,0.625 ± 0.044
+JAAD test,PIE + JAAD − Chỉ PIE,+0.026 (-0.040 đến +0.098),,,
+PIE validation,Chỉ PIE,0.867 ± 0.003,0.654 ± 0.020,0.313 ± 0.049,0.105 ± 0.013
+PIE validation,Chỉ JAAD,0.796 ± 0.009,0.360 ± 0.014,0.005 ± 0.004,0.900 ± 0.052
+PIE validation,PIE + JAAD,0.861 ± 0.006,0.644 ± 0.026,0.296 ± 0.028,0.123 ± 0.026
+PIE validation,PIE + JAAD − Chỉ PIE,-0.010 (-0.021 đến +0.001),,,

@@ -155,6 +155,7 @@ Cần bộ JAAD đầy đủ (clip và annotation), không có sẵn trong repo.
 
 ```bash
 python src/eval_jaad.py           # GRU học trên PIE, đo trên JAAD (khoảng 20 giây)
+python src/train_pie_jaad.py      # so GRU học PIE, JAAD, PIE + JAAD (khoảng 2 phút)
 python src/eval_yolo.py --build   # chạy YOLO trên 35 clip rồi so với nhãn (khoảng 5 phút, cần GPU)
 python src/eval_yolo.py           # chỉ tính lại chỉ số
 ```

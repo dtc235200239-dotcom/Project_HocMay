@@ -33,5 +33,6 @@ Che cột trả lời, tự nói trước rồi mới xem. Câu hỏi riêng c�
 | TTC sai khi nào? | Khi người bị che, box bị cắt ở mép ảnh, người đổi tư thế, hoặc tốc độ thay đổi. |
 | Kết quả trên web có bằng số trong bảng không? | Không, thấp hơn. Trên JAAD, AUC của GRU chỉ khoảng 0,68 dù dùng box người gán, vì cảnh quay khác PIE. |
 | Box của YOLO làm kết quả kém đi bao nhiêu? | Ít: 95% số chuỗi cho cùng kết luận. Vấn đề lớn hơn là 22% số chuỗi không có dự đoán, vì người bị che hoặc ở xa nên YOLO không thấy đủ lâu. |
+| Sao không huấn luyện thêm bằng JAAD? | Đã thử, mỗi cách 5 seed. AUC trên JAAD tăng 0,026 nhưng khoảng 95% từ −0,040 đến +0,098, vẫn chứa 0, nên chưa chắc là tốt hơn. Web giữ mô hình học trên PIE. |
 | Dùng được ở Việt Nam không? | Chưa biết. PIE và JAAD quay ở nước ngoài, đường ít xe máy và người đi bộ qua đường khác. Cần dữ liệu trong nước để đánh giá. |
 | Có thêm thời gian thì làm gì? | Thêm đặc trưng tư thế và hướng nhìn, bù chuyển động của xe, thêm dữ liệu Việt Nam, thử thêm mô hình như LSTM. |
