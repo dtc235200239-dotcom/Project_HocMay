@@ -90,6 +90,8 @@ Chỉ dùng box, 3 seed, đủ 20 epoch và **cố ý không dừng sớm**. Đo
 
 ![AUC train và validation của bốn cách](../../project/results/gru_overfit.png)
 
+Bảng trên chạy trên máy. Chạy lại trên Colab (27/12), chín cách không dùng dropout cho cùng số; ba cách có dropout lệch nhẹ vì GPU tắt ngẫu nhiên các nút khác đi. Ở epoch 20, bản trên web đạt 0,801, cấu hình ban đầu 0,830, dropout 0,5 đạt 0,836.
+
 **Đọc kết quả**
 
 1. **L1 0,001, L2 0,01 và mô hình nhỏ có tác dụng rõ nhất.** Không dừng sớm mà vẫn giữ được 0,847–0,853, trong khi không dùng gì chỉ còn 0,823.

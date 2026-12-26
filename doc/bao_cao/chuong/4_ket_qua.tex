@@ -248,7 +248,7 @@ Lật trái phải & 0,861\pms 0,001 & 0,942\pms 0,003 & 0,828\pms 0,005 \\ \hli
 \label{fig:overfit}
 \end{figure}
 
-Bản trong hệ thống có 128 nút và L2 yếu nên phụ thuộc nhiều vào dừng sớm: học đủ 20 epoch thì AUC validation giảm từ 0,866 xuống 0,800. Ngược lại, L2 với $\lambda = 0{,}01$, L1 với $\lambda = 0{,}001$ và mô hình 16 nút giữ được khoảng 0,85. Lật trái phải ít tác dụng, vì chỉ tạo biến thể của những người đã có trong tập train.
+Bản trong hệ thống có 128 nút và L2 yếu nên phụ thuộc nhiều vào dừng sớm: học đủ 20 epoch thì AUC validation giảm từ 0,866 xuống 0,800. Ngược lại, L2 với $\lambda = 0{,}01$, L1 với $\lambda = 0{,}001$ và mô hình 16 nút giữ được khoảng 0,85. Lật trái phải ít tác dụng, vì chỉ tạo biến thể của những người đã có trong tập train. Chạy lại trên Google Colab, các cách không dùng dropout cho cùng kết quả, bản trong hệ thống giảm từ 0,867 xuống 0,801.
 
 Chưa cách nào đạt AUC cao hơn bản có dừng sớm. Tuy vậy, L2 mạnh hơn làm đường validation ổn định hơn, nên kết quả bớt phụ thuộc vào việc chọn đúng epoch. Nếu huấn luyện lại, nhóm sẽ kết hợp dừng sớm với L2 $\lambda = 0{,}01$. Báo cáo giữ nguyên mô hình hiện tại vì kết quả test đã chốt.
 

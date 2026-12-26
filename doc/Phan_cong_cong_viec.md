@@ -23,13 +23,14 @@ Mỗi người đều làm đủ 5 bước, theo thứ tự:
 
 **Tiến độ:** ba mô hình, bảng so sánh, hệ thống và web đã xong; kết quả test chốt từ 24/12. Còn lại là các ô chưa đánh dấu bên dưới, báo cáo LaTeX và slide.
 
-**Notebook đã chạy trên Colab.** Ba bản đã có đủ kết quả trên GitHub, mở ra xem được ngay:
+**Notebook đã chạy trên Colab.** Bốn bản đã có đủ kết quả trên GitHub, mở ra xem được ngay:
 
 | Notebook | Tình trạng | Người dùng |
 |---|---|---|
 | `alert_filter_colab` | **Đã chạy**, đủ kết quả. Bảng mục 4 có trước luật khoảng cách nên lệch vài điểm so với tài liệu; chạy lại để khớp | Kiên |
 | `video_viet_nam_colab` | **Đã chạy**, đủ kết quả | Hải |
 | `train_colab` | **Đã chạy** 26/12, đủ kết quả. Dùng 1 seed nên lệch tối đa 0,008 AUC so với bảng đã chốt | Hải |
+| `chong_overfitting_colab` | **Đã chạy** 27/12, đủ kết quả, khớp với báo cáo | Hải |
 | `he_thong_colab` | Chưa có kết quả | Hiếu chạy |
 | `tinh_chinh_colab` | Chưa có kết quả, chỉ cần chạy phần của mình | Kiên, Thảo chạy |
 | `gru_pie_jaad_colab` | Chưa có kết quả, không bắt buộc | Hải |
@@ -73,7 +74,8 @@ Ai cũng phải nắm hết các phần trên. Tài liệu: [Đánh giá mô hì
 - [x] Chạy `train_colab` từ đầu đến cuối, lưu bản có kết quả lên GitHub.
 - [x] Tự thử: bỏ dropout của GRU. Đã có script `src/gru_dropout.py` và nhận xét ở [bài GRU](ly_thuyet/01_GRU.md#6-kết-quả-tinh-chỉnh). `train_colab` mục 6 chạy lại phần này.
 - [x] Phân tích: vì sao mô hình học ở đâu thì hợp với nơi đó, xem [Nhận xét kết quả](Nhan_xet_ket_qua.md#3-mô-hình-có-dùng-được-ngoài-pie-không).
-- [ ] Chạy `chong_overfitting_colab`, lưu bản có kết quả lên GitHub, rồi đọc [bài Chống overfitting](ly_thuyet/07_Chong_overfitting.md) và [câu hỏi theo giáo trình](Cau_hoi_theo_giao_trinh.md).
+- [x] Chạy `chong_overfitting_colab`, lưu bản có kết quả lên GitHub.
+- [ ] Đọc [bài Chống overfitting](ly_thuyet/07_Chong_overfitting.md) và [câu hỏi theo giáo trình](Cau_hoi_theo_giao_trinh.md).
 - [ ] **Kiểm tra nhãn 22 video Việt Nam** (79 người), vì nhãn sai thì mọi con số đo được đều sai. Khi chưa kiểm tra xong, con số 85% chỉ để tham khảo. Video và file nhãn không đưa lên GitHub.
 - [ ] Báo cáo: giới thiệu, bài toán, lý thuyết GRU (công thức hai cổng), thí nghiệm tinh chỉnh, thử trên dữ liệu mới.
 - [x] [Tóm tắt](Tom_tat_tung_phan.md#hải-gru-và-khả-năng-tổng-quát-hóa) và slide phần mình (slide Hải giữ trên máy).
