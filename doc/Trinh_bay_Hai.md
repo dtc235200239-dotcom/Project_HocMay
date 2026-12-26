@@ -64,7 +64,7 @@ Giữa slide 5 và 6 là phần của Thảo (LR, dữ liệu), Kiên (RF, rủi
 
 ## 3. Slide chung của nhóm
 
-[Slide_nhom.pptx](slide/Slide_nhom.pptx) có 17 slide, lời nói nằm trong phần ghi chú. Đây là bản nháp, mỗi người sửa lại phần mình.
+[Slide_nhom.pptx](slide/Slide_nhom.pptx) có 18 slide, lời nói nằm trong phần ghi chú. Đây là bản nháp, mỗi người sửa lại phần mình.
 
 | Slide | Nội dung | Người nói |
 |---|---|---|
@@ -77,11 +77,12 @@ Giữa slide 5 và 6 là phần của Thảo (LR, dữ liệu), Kiên (RF, rủi
 | 7 | Random Forest dựa vào chuyển động hơn là vị trí | Kiên |
 | 8 | GRU nhớ xa hơn nhờ hai cổng | Hải |
 | 9 | Dừng sớm trước khi mô hình học thuộc train | Hải |
-| 10 | Thêm tốc độ xe giúp GRU bớt báo nhầm | Hiếu |
-| 11 | Trên test, ba mô hình khá sát nhau | Hiếu |
-| 12 | Dữ liệu chưa đủ để xếp hạng ba mô hình | Kiên |
-| 13 | Ra khỏi PIE, GRU kém đi rõ rệt | Hải |
-| 14 | YOLO yếu với người bị che và người ở xa | Hiếu |
-| 15 | Random Forest thứ hai lọc bớt cảnh báo thừa | Kiên |
-| 16 | Demo: đưa video vào, xem mức rủi ro từng người | Thảo |
-| 17 | Chạy được, nhưng còn dựa vào chuyển động của xe | Hải |
+| 10 | L2 mạnh giúp GRU ít học thuộc train hơn | Hải |
+| 11 | Thêm tốc độ xe giúp GRU bớt báo nhầm | Hiếu |
+| 12 | Trên test, ba mô hình khá sát nhau | Hiếu |
+| 13 | Dữ liệu chưa đủ để xếp hạng ba mô hình | Kiên |
+| 14 | Ra khỏi PIE, GRU kém đi rõ rệt | Hải |
+| 15 | YOLO yếu với người bị che và người ở xa | Hiếu |
+| 16 | Random Forest thứ hai lọc bớt cảnh báo thừa | Kiên |
+| 17 | Demo: đưa video vào, xem mức rủi ro từng người | Thảo |
+| 18 | Chạy được, nhưng còn dựa vào chuyển động của xe | Hải |
