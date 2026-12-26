@@ -42,6 +42,30 @@ GRU & Box + tốc độ & 0,884\pms 0,019 & 0,925\pms 0,001 & 0,798\pms 0,018 & 
 \label{fig:confusion}
 \end{figure}
 
+\textbf{So với các bài báo.} Bảng~\ref{tab:papers} đặt kết quả của nhóm cạnh một số phương pháp đã công bố trên PIE. Số của các phương pháp này lấy từ bảng tổng hợp của Landry và Akhloufi~\cite{landry2026trajfusionnetplus}. Nhóm dùng cùng cách tạo mẫu với chuẩn đánh giá của Kotseruba và cộng sự~\cite{kotseruba2021benchmark}: quan sát 16 frame, dự đoán trước 30 đến 60 frame, 4.770 chuỗi để train.
+
+\begin{table}[H]
+\centering
+\caption{So với một số phương pháp đã công bố trên PIE}
+\label{tab:papers}
+\small
+\begin{tabular}{|l|p{5.9cm}|c|c|c|}
+\hline
+\textbf{Phương pháp (năm)} & \textbf{Đầu vào} & \textbf{Accuracy} & \textbf{AUC} & \textbf{F1} \\ \hline
+SF-GRU (2020) & Ảnh, tư thế, box, tốc độ xe & 0,82 & 0,79 & 0,69 \\ \hline
+PCPA (2020) & Ảnh, tư thế, box, tốc độ xe & 0,86 & 0,91 & 0,78 \\ \hline
+Pedestrian Graph+ (2022) & Tư thế, bản đồ phân vùng ảnh & 0,89 & 0,90 & 0,81 \\ \hline
+TrajFusionNet+ (2026) & Ảnh, box, tốc độ xe, đồ thị cảnh & \textbf{0,93} & 0,91 & \textbf{0,87} \\ \hline
+GRU của nhóm & Box & 0,87 & 0,91 & 0,77 \\ \hline
+RF của nhóm & Box & 0,88 & \textbf{0,93} & 0,80 \\ \hline
+LR của nhóm & Box, tốc độ xe & 0,89 & \textbf{0,93} & 0,81 \\ \hline
+\end{tabular}
+\end{table}
+
+Trong bảng này, accuracy và F1 của nhóm ngang các phương pháp năm 2020 đến 2022, nhưng thấp hơn phương pháp mới nhất: khoảng 4 đến 6 điểm phần trăm về accuracy và 6 đến 10 điểm về F1. Khác biệt lớn là đầu vào: mô hình của nhóm chỉ biết box và tốc độ xe, không nhìn thấy tư thế, hướng nhìn hay cảnh xung quanh.
+
+So sánh này chỉ để tham khảo. Nhóm không chạy lại các phương pháp trên, và cùng một phương pháp cũng được các bài ghi số khác nhau. Ví dụ, accuracy của SF-GRU là 0,82 ở bảng trên nhưng là 0,86 trong bài EfficientPIE~\cite{qu2024efficientpie}; AUC của PCPA là 0,91 ở bảng trên nhưng là 0,86 trong bài IntFormer~\cite{lorenzo2021intformer}. Vì vậy, AUC 0,93 không đủ để kết luận mô hình của nhóm tốt hơn.
+
 \section{Chênh lệch có đủ tin cậy không?}
 % Người phụ trách: Kiên
 Validation chỉ có 222 người, nên đổi vài người là điểm số đã khác. Độ lệch chuẩn giữa các seed không cho thấy điều này: AUC của Random Forest gần như không đổi giữa 3 seed (0,872\pms 0,000), nhưng khoảng 95\% theo bootstrap rộng từ 0,814 đến 0,920.
@@ -360,3 +384,40 @@ Học tiếp video Việt Nam & 13--14/18 & 9--11/29 \\ \hline
 \end{table}
 
 Video Việt Nam có ích, chủ yếu nhờ bớt báo nhầm. Tuy vậy, có trường hợp bản học tiếp cho xác suất gần 0 với một người đứng ở lề đường cao tốc rồi bước ra. Bỏ sót nguy hiểm hơn báo thừa và mẫu còn nhỏ, nên hệ thống vẫn dùng bản học trên PIE.
+
+\section{Lý do lựa chọn mô hình}\label{sec:chon}
+\subsection{Vì sao so sánh ba mô hình này?}
+Ba mô hình đại diện cho ba mức phức tạp tăng dần, nên so sánh chúng cho biết bài toán có cần đến học sâu hay không:
+\begin{itemize}
+\item \textbf{Logistic Regression} là mốc so sánh: đơn giản, hệ số dễ đọc, nhưng chỉ tạo được ranh giới tuyến tính.
+\item \textbf{Random Forest} học được quan hệ phi tuyến, hợp với đặc trưng dạng bảng và cho biết đặc trưng nào quan trọng. Mô hình không biết thứ tự thời gian của 128 số đầu vào.
+\item \textbf{GRU} đọc lần lượt 16 frame, nên dùng được thứ tự thời gian. So với LSTM, GRU có ít cổng và ít tham số hơn, phù hợp khi tập train chỉ có 795 người. Nhóm chưa chạy thử LSTM để so sánh.
+\end{itemize}
+
+\subsection{Vì sao hệ thống dùng GRU chỉ có box?}
+\textbf{Chọn đầu vào.} Logistic Regression với box và tốc độ xe có AUC validation cao nhất (0,896), nhưng video người dùng tải lên không có tốc độ xe. Vì vậy, nhóm chọn trong ba bản chỉ có box, dựa trên validation chứ không dựa trên test (Bảng~\ref{tab:chon}).
+
+\begin{table}[H]
+\centering
+\caption{So sánh ba mô hình chỉ dùng box để chọn cho hệ thống}
+\label{tab:chon}
+\small
+\begin{tabular}{|p{4.6cm}|p{2.9cm}|p{3.3cm}|p{2.9cm}|}
+\hline
+\textbf{Tiêu chí} & \textbf{LR} & \textbf{RF} & \textbf{GRU} \\ \hline
+AUC validation & 0,835 & \textbf{0,872}\pms 0,000 & 0,866\pms 0,001 \\ \hline
+F1 validation & 0,583 & \textbf{0,664}\pms 0,001 & 0,652\pms 0,013 \\ \hline
+Recall validation & 0,704 & \textbf{0,725}\pms 0,006 & 0,695\pms 0,045 \\ \hline
+Dùng thứ tự các frame & Không & Không & \textbf{Có} \\ \hline
+Học tiếp từ mô hình cũ khi có dữ liệu mới & Được & Chỉ thêm được cây mới & \textbf{Được}, đã thử với video Việt Nam \\ \hline
+Dễ giải thích & \textbf{Dễ} & Trung bình & Khó \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Chọn mô hình.} Logistic Regression có AUC và F1 thấp nhất nên không được chọn. Giữa hai mô hình còn lại, Random Forest nhỉnh hơn GRU 0,006 về AUC, nhưng khoảng 95\% từ $-$0,013 đến 0,026 chứa 0 (Bảng~\ref{tab:bootstrap}), nên chưa đủ cơ sở nói Random Forest tốt hơn. Nhóm giữ GRU, mô hình đã dự kiến từ kế hoạch ban đầu, vì hai lý do:
+\begin{itemize}
+\item GRU xử lý trực tiếp chuỗi box theo thời gian mà bước theo dõi tạo ra.
+\item GRU học tiếp được từ trọng số đã có. Học tiếp bằng video Việt Nam làm số người bị báo nhầm giảm từ 28/29 xuống 9--11/29 (Bảng~\ref{tab:vn}). Hệ thống chưa dùng bản này.
+\end{itemize}
+
+\textbf{Điểm phải đánh đổi.} GRU khó giải thích hơn và dao động nhiều hơn giữa các seed. Trên test, Random Forest cũng có AUC cao hơn (0,930 so với 0,913), nên nếu chỉ xét điểm số trên PIE thì Random Forest hợp lý không kém. Nhóm không đổi mô hình sau khi xem test, vì như vậy là dùng tập test để chọn.

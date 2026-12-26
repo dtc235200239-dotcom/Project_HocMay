@@ -19,9 +19,13 @@ Che cột trả lời, tự nói trước rồi mới xem. Câu hỏi riêng c�
 | Câu hỏi | Trả lời ngắn |
 |---|---|
 | Độ chính xác bao nhiêu %? | Trên PIE test, GRU đúng 86,8% số chuỗi, Random Forest 88,1%, còn luôn đoán "không" đã được 71,9%. Trên 22 video Việt Nam, mức cảnh báo đúng khoảng 85% số người; trên 6 video chưa từng dùng thì khoảng 66%. |
+| Sao kết quả thấp hơn mức 90–92% của nhóm khác? | Phải xem họ dùng dữ liệu gì, chỉ số gì và chia tập thế nào. Trên PIE, nhóm đạt accuracy 87–89%, AUC 0,90–0,93 khi không tính LR chỉ dùng box (83%, AUC 0,88). Mức này ngang các bài báo 2020–2021 (82–88%). Các bài từ 2022 đạt 89–93%, phần lớn dùng thêm ảnh, tư thế hoặc cảnh xung quanh. Nhóm chia theo set nên không ai có ở cả train và test. |
+| So với các bài báo thì sao? | Ngang các phương pháp 2020–2021. Thấp hơn phương pháp mới nhất 4–6 điểm phần trăm về accuracy và 6–10 điểm về F1. Bảng: [Nhận xét kết quả](Nhan_xet_ket_qua.md#so-với-các-bài-báo-trên-pie). |
 | Mô hình nào tốt nhất? | Trên test: chỉ box thì RF (AUC 0,930), có tốc độ thì LR (0,931). Chênh lệch chưa đủ rõ để xếp hạng. |
 | Vì sao học sâu không thắng? | Có thể do ít người, chuỗi ngắn, và đặc trưng "thay đổi so với frame đầu" đã chứa thông tin chuyển động. Đây là giả thuyết. |
-| Vì sao web dùng GRU? | Video tải lên không có tốc độ xe nên phải dùng bản chỉ có box. Validation không cho thấy RF hơn GRU rõ rệt, và nhóm chọn GRU từ kế hoạch ban đầu. |
+| Vì sao chọn ba mô hình này để so sánh? | Ba mức phức tạp tăng dần: LR là mốc tuyến tính, RF học được quan hệ phi tuyến, GRU đọc được thứ tự các frame. So sánh để biết bài toán có cần học sâu không. |
+| Vì sao web dùng GRU mà không dùng RF? | Video tải lên không có tốc độ xe nên phải dùng bản chỉ có box. Trên validation, RF chỉ hơn GRU 0,006 AUC và khoảng 95% chứa 0, chưa đủ để nói RF tốt hơn. Nhóm giữ GRU theo kế hoạch ban đầu vì nó xử lý trực tiếp chuỗi theo thời gian và học tiếp được từ trọng số cũ khi có thêm video. Nếu chỉ xét điểm trên PIE, RF cũng hợp lý không kém. Xem báo cáo mục 3.6. |
+| Test cho thấy RF cao hơn, sao không đổi sang RF? | Đổi mô hình sau khi xem test là dùng tập test để chọn, điểm test sẽ không còn khách quan. |
 | Vì sao test cao hơn validation? | Có vẻ tập test dễ hơn. Không phải mô hình tốt lên, vì không chỉnh gì theo test. |
 | Nhóm có nhìn tập test trước không? | Có một lần ở giai đoạn chạy thử, khi chưa tinh chỉnh. Sau đó mọi cấu hình và ngưỡng chọn trên validation, test chạy lại một lần rồi chốt. |
 | Có dùng tốc độ xe không? | GRU trên web thì không. Trên PIE test, thêm tốc độ làm accuracy của LR tăng từ 83,2% lên 88,5%, GRU từ 86,8% lên 88,4%. |

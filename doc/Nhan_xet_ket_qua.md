@@ -21,8 +21,27 @@ Dùng để trả lời câu hỏi và làm nguồn cho báo cáo.
 
 - **GRU không thắng** có thể vì ít dữ liệu (795 người để train), chuỗi ngắn, và 4 đặc trưng "thay đổi so với frame đầu" đã cho mô hình khác biết sẵn chuyển động. Nhóm chưa kiểm chứng riêng từng lý do.
 - **GRU dao động nhiều hơn:** F1 trên test lệch chuẩn 0,016–0,018 giữa các seed, RF chỉ 0,001–0,002.
-- **Web dùng GRU chỉ có box** vì video tải lên không có tốc độ xe. Validation không cho thấy RF hơn GRU rõ rệt, và nhóm đã chọn GRU từ kế hoạch ban đầu.
+- **Web dùng GRU chỉ có box** vì video tải lên không có tốc độ xe. Validation không cho thấy RF hơn GRU rõ rệt (hiệu AUC 0,006, khoảng 95% chứa 0). Nhóm giữ GRU theo kế hoạch ban đầu vì nó xử lý trực tiếp chuỗi theo thời gian và học tiếp được khi có thêm video. Đổi lại, GRU khó giải thích hơn và dao động nhiều hơn. Lý do đầy đủ: báo cáo mục 3.6.
 - **Tốc độ xe là tương quan, không phải nguyên nhân.** Người băng qua thường được quay khi xe chậm hoặc dừng, có thể vì tài xế đã thấy họ và giảm tốc trước. Khi chỉ có box, mô hình đoán gián tiếp chuyển động của xe, nên báo nhầm 67% khi xe gần dừng và bỏ sót 49% khi xe đang chạy.
+
+### So với các bài báo trên PIE
+
+| Phương pháp (năm) | Đầu vào | Accuracy | AUC | F1 |
+|---|---|---|---|---|
+| SF-GRU (2020) | Ảnh, tư thế, box, tốc độ xe | 0,82 | 0,79 | 0,69 |
+| PCPA (2020) | Ảnh, tư thế, box, tốc độ xe | 0,86 | 0,91 | 0,78 |
+| Pedestrian Graph+ (2022) | Tư thế, bản đồ phân vùng ảnh | 0,89 | 0,90 | 0,81 |
+| TrajFusionNet+ (2026) | Ảnh, box, tốc độ xe, đồ thị cảnh | **0,93** | 0,91 | **0,87** |
+| GRU của nhóm | Box | 0,87 | 0,91 | 0,77 |
+| RF của nhóm | Box | 0,88 | **0,93** | 0,80 |
+| LR của nhóm | Box, tốc độ xe | 0,89 | **0,93** | 0,81 |
+
+- **Đọc bảng:** nhóm ngang các phương pháp 2020–2022 trong bảng, thấp hơn phương pháp mới nhất 4 đến 6 điểm phần trăm về accuracy và 6 đến 10 điểm về F1. Trong bảng nguồn, các bài từ 2022 trở đi đạt accuracy 0,89–0,93.
+- **Lý do có thể:** mô hình của nhóm chỉ biết box và tốc độ xe, không thấy tư thế, hướng nhìn hay cảnh xung quanh.
+- **Giống nhau:** quan sát 16 frame, dự đoán trước 30 đến 60 frame, 4.770 chuỗi để train.
+- **Giới hạn:** nhóm không chạy lại các phương pháp này. Cùng một phương pháp, các bài ghi số lệch nhau, ví dụ accuracy của SF-GRU là 0,82 hoặc [0,86](https://ira.lib.polyu.edu.hk/bitstream/10397/118545/3/Qu_EfficientPIE_Real-time_Prediction.pdf), AUC của PCPA là 0,91 hoặc [0,86](https://arxiv.org/pdf/2105.08647). Đừng nói nhóm tốt hơn họ vì AUC 0,93.
+
+Nguồn: Bảng III của [TrajFusionNet+](https://arxiv.org/pdf/2609.10806).
 
 ## 2. Chênh lệch có đáng tin không?
 
