@@ -85,11 +85,13 @@ trong đó $\odot$ là phép nhân từng phần tử. Cổng đặt lại quy�
 Ví dụ, trí nhớ cũ là 0,8 và đề xuất mới là $-0{,}5$. Nếu $z = 0{,}9$ thì trí nhớ mới là $0{,}1\times(-0{,}5) + 0{,}9\times 0{,}8 = 0{,}67$, gần như giữ nguyên. Nếu $z = 0{,}1$ thì được $-0{,}37$, gần như thay mới. Khi $z$ gần 1, thông tin và gradient đi gần như thẳng qua nhiều bước, nên GRU giảm được triệt tiêu gradient, dù không xóa hẳn.
 
 \subsection{Chống overfitting}
-Nhóm dùng hai cách:
+Overfitting xảy ra khi mô hình học quá sát tập train, gồm cả nhiễu. Ba hướng khắc phục là đơn giản hóa mô hình, thêm dữ liệu và điều chuẩn~\cite{tran2026giaotrinh}. Với GRU, nhóm dùng ba cách:
 \begin{itemize}
 \item \textbf{Dừng sớm:} theo dõi AUC trên validation sau mỗi epoch; nếu 8 epoch liền không tăng thì dừng và lấy lại bản tốt nhất.
 \item \textbf{Dropout}~\cite{srivastava2014dropout}\textbf{:} khi huấn luyện, tắt ngẫu nhiên một phần số nút để mô hình không phụ thuộc vào vài nút. Khi dự đoán thì không tắt.
+\item \textbf{Điều chuẩn L2:} cộng vào hàm mất mát khoản phạt tỷ lệ với tổng bình phương trọng số, với hệ số $\lambda = 0{,}0001$.
 \end{itemize}
+Mục~\ref{sec:overfit} so sánh các cách này với những cách khác.
 
 \section{Phát hiện và theo dõi người đi bộ}
 % Người phụ trách: Hiếu

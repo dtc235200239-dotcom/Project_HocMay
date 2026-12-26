@@ -1,6 +1,6 @@
 # Câu hỏi vấn đáp cho cả dự án
 
-Che cột trả lời, tự nói trước rồi mới xem. Câu hỏi riêng của từng người ở [Tóm tắt từng phần](Tom_tat_tung_phan.md) và cuối mỗi bài [lý thuyết](ly_thuyet/00_Doc_truoc.md).
+Che cột trả lời, tự nói trước rồi mới xem. Câu hỏi riêng của từng người ở [Tóm tắt từng phần](Tom_tat_tung_phan.md) và cuối mỗi bài [lý thuyết](ly_thuyet/00_Doc_truoc.md). Câu hỏi lý thuyết theo giáo trình của giảng viên ở [Câu hỏi theo giáo trình](Cau_hoi_theo_giao_trinh.md).
 
 ## Bài toán và dữ liệu
 

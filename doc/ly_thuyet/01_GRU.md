@@ -75,6 +75,8 @@ Nhóm thử 24 cấu hình, mỗi cấu hình 3 seed. Với đầu vào box, AUC
 
 Bảng trên chạy trên máy; bản chạy trên Colab nằm trong `train_colab` mục 6. Chạy lại bằng `python src/gru_dropout.py`.
 
+Các cách khác ngoài dừng sớm và dropout (L2, L1, mô hình nhỏ...) ở [bài Chống overfitting](07_Chong_overfitting.md).
+
 ## 7. Câu giảng viên có thể hỏi
 
 | Câu hỏi | Ý chính |

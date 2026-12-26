@@ -73,6 +73,7 @@ Ai cũng phải nắm hết các phần trên. Tài liệu: [Đánh giá mô hì
 - [x] Chạy `train_colab` từ đầu đến cuối, lưu bản có kết quả lên GitHub.
 - [x] Tự thử: bỏ dropout của GRU. Đã có script `src/gru_dropout.py` và nhận xét ở [bài GRU](ly_thuyet/01_GRU.md#6-kết-quả-tinh-chỉnh). `train_colab` mục 6 chạy lại phần này.
 - [x] Phân tích: vì sao mô hình học ở đâu thì hợp với nơi đó, xem [Nhận xét kết quả](Nhan_xet_ket_qua.md#3-mô-hình-có-dùng-được-ngoài-pie-không).
+- [ ] Chạy `chong_overfitting_colab`, lưu bản có kết quả lên GitHub, rồi đọc [bài Chống overfitting](ly_thuyet/07_Chong_overfitting.md) và [câu hỏi theo giáo trình](Cau_hoi_theo_giao_trinh.md).
 - [ ] **Kiểm tra nhãn 22 video Việt Nam** (79 người), vì nhãn sai thì mọi con số đo được đều sai. Khi chưa kiểm tra xong, con số 85% chỉ để tham khảo. Video và file nhãn không đưa lên GitHub.
 - [ ] Báo cáo: giới thiệu, bài toán, lý thuyết GRU (công thức hai cổng), thí nghiệm tinh chỉnh, thử trên dữ liệu mới.
 - [x] [Tóm tắt](Tom_tat_tung_phan.md#hải-gru-và-khả-năng-tổng-quát-hóa) và slide phần mình (slide Hải giữ trên máy).

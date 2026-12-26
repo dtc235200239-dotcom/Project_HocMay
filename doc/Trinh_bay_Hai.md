@@ -19,6 +19,8 @@ Gồm lời nói 5 phút và nội dung slide. Hình nằm trong `project/result
 **Chống overfitting (khoảng 1 phút, mở hình `gru_learning_curve.png`)**
 
 > Đường train tăng đều, còn validation cao nhất ở epoch 3 rồi giảm và dao động. Từ đó mô hình bắt đầu thuộc lòng train. Vì vậy nhóm dừng sớm: 8 epoch không tốt hơn thì dừng và lấy lại bản ở epoch 3. Nhóm cũng dùng dropout 0,5, tức là khi huấn luyện tắt ngẫu nhiên một nửa số nút. Khi thử bỏ dropout, bản dừng sớm vẫn đạt AUC như cũ, nên dừng sớm là cách chính, dropout là lớp bảo vệ thêm.
+>
+> Nhóm cũng thử các cách khác trong giáo trình. Nếu không dừng sớm, mô hình đang dùng tụt từ 0,866 xuống 0,800, còn L2 với λ bằng 0,01 giữ được 0,849. Chưa cách nào vượt dừng sớm, nhưng L2 mạnh giúp mô hình ổn định hơn.
 
 **Đánh giá (khoảng 1 phút)**
 

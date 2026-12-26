@@ -10,6 +10,9 @@
 | [04_Random_Forest.md](04_Random_Forest.md) | Cây quyết định, Gini, bagging |
 | [05_TTC_va_rui_ro.md](05_TTC_va_rui_ro.md) | Công thức TTC, luật rủi ro |
 | [06_YOLO_ByteTrack.md](06_YOLO_ByteTrack.md) | Phát hiện và theo dõi người |
+| [07_Chong_overfitting.md](07_Chong_overfitting.md) | Các cách chống overfitting theo giáo trình, kết quả thử trên GRU |
+
+Câu hỏi soạn theo giáo trình của giảng viên: [Cau_hoi_theo_giao_trinh.md](../Cau_hoi_theo_giao_trinh.md).
 
 ## Ba điều cần nhớ nhất về dự án
 

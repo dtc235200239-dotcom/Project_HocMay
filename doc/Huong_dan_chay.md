@@ -65,6 +65,7 @@ Mở <http://localhost:8502>. Image khoảng 3,4 GB, chạy bằng CPU: clip 7 g
 | [alert_filter_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/alert_filter_colab.ipynb) | Huấn luyện bộ lọc bớt cảnh báo thừa | Không cần |
 | [video_viet_nam_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/video_viet_nam_colab.ipynb) | Thêm một video mới, rồi cho GRU học tiếp bằng video Việt Nam và người đứng bên đường ở Canada | T4 |
 | [gru_pie_jaad_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/gru_pie_jaad_colab.ipynb) | Thử huấn luyện GRU trên PIE + JAAD | Không cần |
+| [chong_overfitting_colab](https://colab.research.google.com/github/dtc235200239-dotcom/Project_HocMay/blob/main/project/notebooks/chong_overfitting_colab.ipynb) | So sánh các cách chống overfitting cho GRU theo giáo trình | T4 |
 
 1. Bảng ghi T4 thì chọn **Runtime → Change runtime type → T4 GPU**.
 2. Chọn **Runtime → Run all**. Notebook tự lấy code từ nhánh `main`.
@@ -97,6 +98,7 @@ python src/tracking.py data/JAAD/JAAD_clips/video_0206.mp4   # chỉ YOLO + Byte
 | `bootstrap.py` | Kiểm tra chênh lệch AUC có đáng tin không, khoảng 1 phút |
 | `feature_importance.py` | Độ quan trọng của đặc trưng, chạy sau `tune_rf.py` |
 | `error_analysis.py` | Các ca GRU đoán sai |
+| `gru_overfit.py` | So 12 cách chống overfitting cho GRU, khoảng 6 phút |
 | `data_charts.py`, `figures.py` | Hình cho báo cáo và slide |
 
 **Đo trên JAAD.** Cần thêm nhãn JAAD, tải một lần:
