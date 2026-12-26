@@ -43,9 +43,11 @@ Cao từ 120 px / 60--120 px / dưới 60 px & 82\% / 64\% / 27\% \\ \hline
 
 Điểm yếu là người bị che và người ở xa. Khi thay box người gán bằng box YOLO, 95\% số chuỗi vẫn cho cùng kết luận băng qua hay không. Thiệt hại lớn hơn là 22\% số chuỗi không có dự đoán vì YOLO không thấy người đủ lâu.
 
-\section{Mức rủi ro}
+\section{Mức rủi ro và bộ lọc cảnh báo thừa}
+\label{sec:risk}
 % Người phụ trách: Kiên
-Người đáng chú ý là người sắp băng qua (xác suất từ 0,573 và không đứng yên ở sát mép ảnh) hoặc đang ở giữa đường xe đi (tâm box trong khoảng 30--70\% chiều rộng ảnh). Mức rủi ro theo Bảng~\ref{tab:risk}.
+\subsection{Luật rủi ro}
+Mức rủi ro là luật do nhóm đặt ra, không phải mô hình học máy. Người đáng chú ý là người sắp băng qua (xác suất từ 0,573; nếu ở sát mép ảnh thì phải đang đi vào phía giữa) hoặc đang ở giữa đường xe đi (tâm box trong khoảng 30--70\% chiều rộng ảnh). Phải xét cả vị trí vì GRU chỉ học đoạn trước lúc băng qua: khi người đã ở giữa đường, xác suất thường tụt xuống. Mức rủi ro theo Bảng~\ref{tab:risk}, với TTC tính theo công thức~\eqref{eq:ttc}.
 
 \begin{table}[H]
 \centering
@@ -60,9 +62,29 @@ THẤP & Các trường hợp còn lại \\ \hline
 \end{tabular}
 \end{table}
 
-Luật này báo thừa với người đứng ở lề, người ở xa và khi xe gần như dừng. Vì vậy nhóm huấn luyện một Random Forest thứ hai để xem lại từng cảnh báo. Mô hình học trên các clip train của JAAD với 10 đặc trưng: xác suất của GRU, vị trí, độ lớn, TTC, dịch ngang trước và sau khi trừ chuyển động của cảnh nền, tốc độ của nền và xe đang dừng hay chạy. Trên các clip test, AUC đạt 0,82; nếu bỏ các đặc trưng về cảnh nền thì chỉ còn 0,74.
+``Đủ gần'' là box cao từ 7\% chiều rộng ảnh. ``Đang dịch ngang'' là tâm box dịch ít nhất 10\% chiều cao box trong 16 frame.
 
-Cảnh báo có xác suất dưới 0,2 bị bỏ. Sau đó là hai luật đơn giản: bỏ cảnh báo khi xe dừng và người đứng yên, hoặc khi người lệch quá 7 m sang bên mà không đi vào. Bộ lọc chỉ hạ mức, không nâng mức (Bảng~\ref{tab:filter}).
+\subsection{Bộ lọc cảnh báo thừa}
+Luật này báo thừa với người đứng ở lề, người ở xa và khi xe gần như dừng. Đây cũng là điểm yếu của mô hình dự đoán đã thấy ở phần phân tích ca sai: chuyển động của người lẫn với chuyển động của xe. Video không có tốc độ xe, nên nhóm đo chuyển động của cảnh nền (nhà, cây, vạch kẻ) để biết xe đang dừng hay chạy và người có đi thật hay chỉ trôi trên ảnh.
+
+Từ đó, nhóm huấn luyện một Random Forest thứ hai để xem lại từng cảnh báo, gồm 200 cây, độ sâu tối đa 7, mỗi lá ít nhất 30 mẫu. Mô hình học trên 188 clip train của JAAD, mỗi người có tổng trọng số như nhau dù xuất hiện lâu hay ngắn. Đầu vào là 10 đặc trưng: xác suất của GRU, vị trí, độ lớn, TTC, dịch ngang trước và sau khi trừ chuyển động của cảnh nền, tốc độ của nền và xe đang dừng hay chạy.
+
+Hình~\ref{fig:filter} là kết quả trên 126 clip test của JAAD. AUC đạt 0,82; nếu bỏ các đặc trưng về cảnh nền thì chỉ còn 0,74. Đặc trưng quan trọng nhất là mức đi vào giữa ảnh sau khi trừ chuyển động nền. Riêng xác suất của GRU chỉ đạt 0,46, vì nhãn ở đây gồm cả người \emph{đang} băng qua, còn GRU chỉ học đoạn trước đó. Con số này không so được với AUC trên PIE ở Bảng~\ref{tab:test}.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.98\textwidth]{hinh/alert_filter.png}
+\caption{Bộ lọc cảnh báo thừa: đường ROC trên clip test của JAAD và độ quan trọng của đặc trưng theo Gini}
+\label{fig:filter}
+\end{figure}
+
+Bộ lọc chỉ hạ mức, không nâng mức, theo bốn bước:
+\begin{enumerate}
+\item Random Forest cho xác suất dưới 0,2: bỏ cảnh báo.
+\item Xe đang dừng và người đứng yên: bỏ cảnh báo.
+\item Người lệch quá 7 m sang bên mà không đi vào: bỏ cảnh báo. Khoảng cách được ước lượng bằng cách coi mỗi người cao 1,65 m.
+\item Người đứng yên ở hai bên hoặc ở rất xa: mức CAO hạ xuống TRUNG BÌNH.
+\end{enumerate}
 
 \begin{table}[H]
 \centering
@@ -75,10 +97,13 @@ JAAD test: báo thừa người không băng qua & 47\% & \textbf{40\%} \\ \hlin
 JAAD test: bỏ sót người sắp băng qua & \textbf{41\%} & 47\% \\ \hline
 Việt Nam: người qua đường được cảnh báo & 48/48 & 48/48 \\ \hline
 Việt Nam: người không qua bị cảnh báo & 17/31 & \textbf{12/31} \\ \hline
+Việt Nam: người không qua bị báo CAO & 9/31 & \textbf{3/31} \\ \hline
 \end{tabular}
 \end{table}
 
-Đổi lại việc bớt báo thừa, tỷ lệ bỏ sót trên JAAD tăng từ 41\% lên 47\%. Trên 22 video Việt Nam, mức cảnh báo đúng cho 67/79 người, khoảng 85\% (khoảng 95\%: 75\% đến 92\%), coi từ TRUNG BÌNH trở lên là ``sẽ qua đường''. Một số ngưỡng được chọn trên chính các video dùng để đo và nhãn do nhóm tự gán, nên con số này có thể lạc quan. Các bộ dữ liệu không có nhãn va chạm, nên nhóm không tính được độ chính xác của mức rủi ro.
+Đổi lại việc bớt báo thừa, tỷ lệ bỏ sót trên JAAD tăng từ 41\% lên 47\% số chuỗi (Bảng~\ref{tab:filter}). Tính theo người, số người không được cảnh báo lần nào trong 2 giây trước khi băng qua tăng từ 14\% lên 21\%. Đây là cái giá đáng kể, vì bỏ sót nguy hiểm hơn báo thừa.
+
+Trên 22 video Việt Nam, mức cảnh báo đúng cho 67/79 người, khoảng 85\% (khoảng 95\%: 75\% đến 92\%), coi từ TRUNG BÌNH trở lên là ``sẽ qua đường''. Trước khi có bộ lọc, con số này là 60/79, khoảng 76\%. Một số ngưỡng được chọn trên chính các video dùng để đo và nhãn do nhóm tự gán, nên kết quả có thể lạc quan. Các bộ dữ liệu không có nhãn va chạm, nên nhóm không tính được độ chính xác của mức rủi ro.
 
 \section{Giao diện web}
 % Người phụ trách: Thảo
