@@ -91,6 +91,7 @@ python src/tracking.py data/JAAD/JAAD_clips/video_0206.mp4   # chỉ YOLO + Byte
 |---|---|
 | `train_lr.py`, `train_rf.py`, `train_gru.py` | Huấn luyện từng mô hình |
 | `tune_lr.py`, `tune_rf.py`, `tune_gru.py` | Thử các cấu hình |
+| `gru_dropout.py` | Thử bỏ dropout của GRU để thấy overfitting |
 | `save_gru.py` | Lưu GRU tốt nhất vào `models/gru_box.pt`. **Ghi đè mô hình web đang dùng** |
 | `compare.py` | Bảng chỉ số, ROC, ma trận nhầm lẫn trên validation |
 | `bootstrap.py` | Kiểm tra chênh lệch AUC có đáng tin không, khoảng 1 phút |

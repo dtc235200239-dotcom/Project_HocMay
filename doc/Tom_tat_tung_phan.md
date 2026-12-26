@@ -17,6 +17,8 @@
 
 GRU không vượt mô hình truyền thống, nhưng chênh lệch giữa ba mô hình chưa đủ rõ để xếp hạng.
 
+*Thử bỏ dropout:* ở epoch tốt nhất AUC không đổi (0,866), nhưng nếu học đến epoch 20 thì còn 0,822, có dropout 0,5 thì 0,838. Dừng sớm là cách chống overfitting chính.
+
 *Thử trên dữ liệu mới:* sang JAAD, AUC chỉ còn khoảng 0,68. Học thêm JAAD chưa tốt hơn rõ. Học thêm video Việt Nam thì báo nhầm giảm từ 28/29 xuống 9–11/29 người, nhưng mẫu còn nhỏ nên web vẫn dùng bản học trên PIE.
 
 **Hạn chế.** Mô hình dựa nhiều vào chuyển động của chính chiếc xe: trên validation, xe gần dừng thì báo nhầm 67%, xe đang chạy thì bỏ sót 49%.

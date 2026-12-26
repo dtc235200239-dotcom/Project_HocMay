@@ -59,6 +59,22 @@ Mô hình có khoảng 53.000 tham số. Bản dùng thêm tốc độ xe nhận
 
 Nhóm thử 24 cấu hình, mỗi cấu hình 3 seed. Với đầu vào box, AUC validation tốt nhất là 0,866, trong khi cấu hình ban đầu đã đạt 0,867. Tinh chỉnh không giúp thêm, nên giới hạn nhiều khả năng nằm ở dữ liệu đầu vào hơn là ở tham số.
 
+**Thử bỏ dropout** (cấu hình ban đầu, chỉ dùng box, 3 seed, cố ý không dừng sớm):
+
+| Dropout | AUC validation ở epoch tốt nhất | AUC train ở epoch 20 | AUC validation ở epoch 20 |
+|---|---|---|---|
+| 0 | 0,866 ± 0,007 | 0,965 | 0,822 ± 0,011 |
+| 0,3 | 0,867 ± 0,008 | 0,960 | 0,837 ± 0,004 |
+| 0,5 | 0,866 ± 0,007 | 0,958 | 0,838 ± 0,003 |
+
+![AUC train và validation khi không có dropout và khi dropout 0,5](../../project/results/gru_dropout.png)
+
+- **Overfitting bắt đầu sau khoảng epoch 3–4:** AUC train tiếp tục tăng, còn validation giảm dần.
+- **Ở epoch tốt nhất, bỏ dropout không làm kém đi**, vì lúc đó mô hình chưa kịp học thuộc. Dừng sớm giữ lại đúng bản này.
+- **Học tiếp đến epoch 20 thì bản không dropout giảm nhiều hơn.** Vậy dừng sớm là cách chống overfitting chính, dropout là lớp bảo vệ thêm.
+
+Chạy lại: `train_colab` mục 6, hoặc `python src/gru_dropout.py`.
+
 ## 7. Câu giảng viên có thể hỏi
 
 | Câu hỏi | Ý chính |
@@ -66,6 +82,7 @@ Nhóm thử 24 cấu hình, mỗi cấu hình 3 seed. Với đầu vào box, AUC
 | Sao không dùng LSTM? | GRU ít cổng và ít tham số hơn, chuỗi chỉ 16 bước. Nhóm chưa thử LSTM nên không nói GRU tốt hơn. |
 | GRU có hơn Random Forest không? | Không. Trên test, chỉ dùng box: AUC 0,913 so với 0,930 của Random Forest. Có tốc độ xe thì GRU cao hơn: 0,925 so với 0,902. |
 | Vì sao GRU không thắng khi chỉ dùng box? | Có thể do ít dữ liệu (795 người để train), chuỗi ngắn, và 4 số "thay đổi so với frame đầu" đã cho các mô hình khác biết sẵn chuyển động. |
+| Dropout có thực sự cần không? | Khi đã dừng sớm thì gần như không khác (0,866 so với 0,867). Dropout chỉ giúp rõ khi học quá lâu. |
 | Hạn chế lớn nhất? | Chỉ học đoạn trước lúc băng qua, nên xác suất tụt khi người đã ở giữa đường. |
 
 ## 8. Tự kiểm tra
