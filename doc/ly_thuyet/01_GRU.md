@@ -69,11 +69,11 @@ Nhóm thử 24 cấu hình, mỗi cấu hình 3 seed. Với đầu vào box, AUC
 
 ![AUC train và validation khi không có dropout và khi dropout 0,5](../../project/results/gru_dropout.png)
 
-- **Overfitting bắt đầu sau khoảng epoch 3–4:** AUC train tiếp tục tăng, còn validation giảm dần.
+- **Overfitting thường bắt đầu sau khoảng epoch 3–5, tùy seed** (có seed đến epoch 9 hoặc 15 mới đạt điểm cao nhất): AUC train tiếp tục tăng, còn validation giảm dần.
 - **Ở epoch tốt nhất, bỏ dropout không làm kém đi**, vì lúc đó mô hình chưa kịp học thuộc. Dừng sớm giữ lại đúng bản này.
-- **Học tiếp đến epoch 20 thì bản không dropout giảm nhiều hơn.** Vậy dừng sớm là cách chống overfitting chính, dropout là lớp bảo vệ thêm.
+- **Học tiếp đến epoch 20 thì bản không dropout có xu hướng giảm nhiều hơn.** Chạy lại trên Colab cũng vậy: 0,822 / 0,830 / 0,836 cho dropout 0 / 0,3 / 0,5, nhưng mức chênh chỉ nhỉnh hơn dao động giữa các seed (0,011). Vậy dừng sớm là cách chống overfitting chính, dropout là lớp bảo vệ thêm.
 
-Chạy lại: `train_colab` mục 6, hoặc `python src/gru_dropout.py`.
+Bảng trên chạy trên máy; bản chạy trên Colab nằm trong `train_colab` mục 6. Chạy lại bằng `python src/gru_dropout.py`.
 
 ## 7. Câu giảng viên có thể hỏi
 

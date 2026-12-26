@@ -23,13 +23,13 @@ Mỗi người đều làm đủ 5 bước, theo thứ tự:
 
 **Tiến độ:** ba mô hình, bảng so sánh, hệ thống và web đã xong; kết quả test chốt từ 24/12. Còn lại là các ô chưa đánh dấu bên dưới, báo cáo LaTeX và slide.
 
-**Notebook đã chạy trên Colab.** Hai bản đã có đủ kết quả trên GitHub, mở ra xem được ngay:
+**Notebook đã chạy trên Colab.** Ba bản đã có đủ kết quả trên GitHub, mở ra xem được ngay:
 
 | Notebook | Tình trạng | Người dùng |
 |---|---|---|
 | `alert_filter_colab` | **Đã chạy**, đủ kết quả. Bảng mục 4 có trước luật khoảng cách nên lệch vài điểm so với tài liệu; chạy lại để khớp | Kiên |
 | `video_viet_nam_colab` | **Đã chạy**, đủ kết quả | Hải |
-| `train_colab` | Bản trên GitHub chưa có kết quả | Hải chạy |
+| `train_colab` | **Đã chạy** 26/12, đủ kết quả. Dùng 1 seed nên lệch tối đa 0,008 AUC so với bảng đã chốt | Hải |
 | `he_thong_colab` | Chưa có kết quả | Hiếu chạy |
 | `tinh_chinh_colab` | Chưa có kết quả, chỉ cần chạy phần của mình | Kiên, Thảo chạy |
 | `gru_pie_jaad_colab` | Chưa có kết quả, không bắt buộc | Hải |
@@ -75,7 +75,7 @@ Ai cũng phải nắm hết các phần trên. Tài liệu: [Đánh giá mô hì
 
 **Còn phải làm**
 
-- [ ] Chạy `train_colab` từ đầu đến cuối, lưu bản có kết quả lên GitHub.
+- [x] Chạy `train_colab` từ đầu đến cuối, lưu bản có kết quả lên GitHub.
 - [x] Tự thử: bỏ dropout của GRU. Đã có script `src/gru_dropout.py` và nhận xét ở [bài GRU](ly_thuyet/01_GRU.md#6-kết-quả-tinh-chỉnh). `train_colab` mục 6 chạy lại phần này.
 - [x] Phân tích: vì sao mô hình học ở đâu thì hợp với nơi đó, xem [Nhận xét kết quả](Nhan_xet_ket_qua.md#3-mô-hình-có-dùng-được-ngoài-pie-không).
 - [ ] Báo cáo: giới thiệu, bài toán, lý thuyết GRU (công thức hai cổng), thí nghiệm tinh chỉnh, thử trên dữ liệu mới.
