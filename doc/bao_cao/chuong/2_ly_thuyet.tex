@@ -24,20 +24,44 @@ Mô hình này tuyến tính, nên không tự học được quy tắc kết h�
 
 \section{Random Forest}
 % Người phụ trách: Kiên
-Cây quyết định chia dữ liệu bằng các câu hỏi có/không. Ở mỗi nút, cây chọn câu hỏi làm hai nhánh thuần nhất, đo bằng chỉ số Gini:
+\subsection{Cây quyết định và chỉ số Gini}
+Cây quyết định chia dữ liệu bằng các câu hỏi có/không, ví dụ ``tâm box dịch ngang ít hơn 1\% chiều rộng ảnh không?''. Ở mỗi nút, cây chọn câu hỏi làm hai nhánh thuần nhất, đo bằng chỉ số Gini:
 \begin{equation}
-\mathrm{Gini} = 1 - \sum_{k} p_k^2,
+\mathrm{Gini}(S) = 1 - \sum_{k} p_k^2,
 \end{equation}
-với $p_k$ là tỷ lệ lớp $k$ trong nút. Nút chỉ có một lớp có Gini bằng 0; nút chia đều hai lớp có Gini bằng 0,5.
+với $p_k$ là tỷ lệ lớp $k$ trong nút $S$. Nút chỉ có một lớp có Gini bằng 0; nút chia đều hai lớp có Gini bằng 0,5. Khi tách $S$ thành hai nhánh $S_1$ và $S_2$, cây chọn đặc trưng và ngưỡng làm Gini giảm nhiều nhất:
+\begin{equation}
+\Delta = \mathrm{Gini}(S) - \frac{|S_1|}{|S|}\,\mathrm{Gini}(S_1) - \frac{|S_2|}{|S|}\,\mathrm{Gini}(S_2).
+\label{eq:gini-gain}
+\end{equation}
+Ví dụ, một nút có hai lớp bằng nhau được tách thành hai nhánh cùng cỡ, mỗi nhánh có tỷ lệ 90/10. Gini của mỗi nhánh là $1 - (0{,}9^2 + 0{,}1^2) = 0{,}18$, nên mức giảm là $0{,}5 - 0{,}18 = 0{,}32$. Khi lớp băng qua được tăng trọng số, $p_k$ và $|S|$ được tính theo tổng trọng số thay vì số chuỗi.
 
-Một cây mọc tự do dễ học thuộc dữ liệu train. Random Forest~\cite{breiman2001random} tạo nhiều cây khác nhau rồi lấy trung bình dự đoán, nhờ hai nguồn ngẫu nhiên:
+Cây tiếp tục chia đến khi nút đã thuần hoặc gặp giới hạn về độ sâu, số mẫu mỗi lá. Xác suất dự đoán là tỷ lệ lớp băng qua trong lá mà chuỗi rơi vào. Nếu không có giới hạn, cây có thể tạo lá cho từng chuỗi, tức là học thuộc dữ liệu train.
+
+\subsection{Từ một cây đến rừng cây}
+Random Forest~\cite{breiman2001random} tạo nhiều cây khác nhau rồi lấy trung bình dự đoán, nhờ hai nguồn ngẫu nhiên:
 \begin{itemize}
-\item \textbf{Bagging:} mỗi cây học trên một mẫu lấy ngẫu nhiên có hoàn lại từ tập train.
-\item \textbf{Chọn đặc trưng ngẫu nhiên:} mỗi nút chỉ xét một phần đặc trưng.
+\item \textbf{Bagging:} mỗi cây học trên một mẫu lấy ngẫu nhiên có hoàn lại từ tập train, cùng cỡ với tập train. Mỗi mẫu như vậy chứa khoảng 63\% số chuỗi khác nhau.
+\item \textbf{Chọn đặc trưng ngẫu nhiên:} mỗi nút chỉ xét khoảng $\sqrt{d}$ đặc trưng, tức 11 trong số 128 khi chỉ dùng box.
 \end{itemize}
-Vì các cây khác nhau, lỗi ngẫu nhiên của chúng bù trừ một phần khi lấy trung bình.
+Nếu mỗi cây có phương sai $\sigma^2$ và hai cây bất kỳ có tương quan $\rho$, phương sai của trung bình $B$ cây là~\cite{hastie2009elements}
+\begin{equation}
+\mathrm{Var} = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2.
+\label{eq:rf-var}
+\end{equation}
+Tăng số cây làm số hạng thứ hai tiến về 0, nên thêm cây chủ yếu giúp kết quả ổn định hơn chứ không gây overfitting. Số hạng thứ nhất chỉ giảm khi các cây ít giống nhau, và đó là lý do cần hai nguồn ngẫu nhiên. Mức overfitting phụ thuộc chủ yếu vào độ phức tạp của từng cây, tức là độ sâu và số mẫu mỗi lá.
 
-\textbf{Độ quan trọng của đặc trưng} được đo bằng hoán vị: xáo trộn một đặc trưng trên tập validation rồi xem AUC giảm bao nhiêu.
+\subsection{Độ quan trọng của đặc trưng}
+Nhóm đo theo hai cách:
+\begin{itemize}
+\item \textbf{Gini:} cộng mức giảm $\Delta$ ở công thức~\eqref{eq:gini-gain} tại mọi nút dùng đặc trưng đó, trên mọi cây. Cách này có sẵn sau khi huấn luyện nhưng tính trên train, nên cũng tính cả những gì mô hình đã học thuộc.
+\item \textbf{Hoán vị:} xáo trộn đặc trưng $j$ giữa các chuỗi của validation rồi xem AUC giảm bao nhiêu:
+\begin{equation}
+I_j = \mathrm{AUC} - \frac{1}{R}\sum_{r=1}^{R}\mathrm{AUC}_{j,r},
+\end{equation}
+với $\mathrm{AUC}_{j,r}$ là AUC sau lần xáo trộn thứ $r$. Nhóm xáo trộn cùng lúc cả 16 frame của một đặc trưng, với $R = 5$ và 3 seed.
+\end{itemize}
+Cả hai cách đều cần đọc cẩn thận khi các đặc trưng liên quan đến nhau: xáo trộn một đặc trưng thì mô hình vẫn dùng được đặc trưng khác, nên giá trị gần 0 chưa chắc là vô dụng.
 
 \section{Mạng hồi quy và GRU}
 % Người phụ trách: Hải
@@ -82,8 +106,11 @@ YOLO xử lý từng frame riêng nên không biết ai là ai. ByteTrack~\cite{
 Vật cao $H$ ở khoảng cách $Z$ có chiều cao trên ảnh $h = fH/Z$, với $f$ là tiêu cự. Nếu khoảng cách giảm với tốc độ $v$ không đổi thì chiều cao tăng với tốc độ $hv/Z$, do đó~\cite{lee1976theory}
 \begin{equation}
 \mathrm{TTC} = \frac{Z}{v} \approx \frac{h}{\Delta h/\Delta t}, \qquad \Delta h > 0.
+\label{eq:ttc}
 \end{equation}
-Tiêu cự và chiều cao thật tự triệt tiêu, nên không cần biết khoảng cách thật. Công thức sai khi người hoặc xe đổi tốc độ, khi box bị che hoặc bị cắt ở mép ảnh.
+Tiêu cự và chiều cao thật tự triệt tiêu, nên không cần biết khoảng cách thật. Ví dụ, một người có box cao 335 px và tăng khoảng 63 px mỗi giây thì TTC khoảng 5,3 giây. Để bớt nhiễu, nhóm lấy $\Delta h/\Delta t$ là độ dốc của đường thẳng khớp với cả 16 chiều cao, thay vì chỉ dùng frame đầu và cuối. Nếu box không cao lên thì không có TTC.
+
+Công thức sai khi người hoặc xe đổi tốc độ, khi box bị che hoặc bị cắt ở mép ảnh. TTC ngắn cũng chưa có nghĩa là sẽ va chạm: với người đứng ở lề, xe có thể đi ngang qua bên cạnh. Vì vậy, TTC phải được xét cùng xác suất băng qua và vị trí của người.
 
 \section{Các chỉ số đánh giá}
 Với TP, FP, FN lần lượt là số ca báo đúng, báo nhầm và bỏ sót:

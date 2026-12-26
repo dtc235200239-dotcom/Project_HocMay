@@ -43,6 +43,11 @@ GRU & Box + tốc độ & 0,884\pms 0,019 & 0,925\pms 0,001 & 0,798\pms 0,018 & 
 \end{figure}
 
 \section{Chênh lệch có đủ tin cậy không?}
+% Người phụ trách: Kiên
+Validation chỉ có 222 người, nên đổi vài người là điểm số đã khác. Độ lệch chuẩn giữa các seed không cho thấy điều này: AUC của Random Forest gần như không đổi giữa 3 seed (0,872\pms 0,000), nhưng khoảng 95\% theo bootstrap rộng từ 0,814 đến 0,920.
+
+Bootstrap được làm theo người chứ không theo chuỗi. Sáu chuỗi của một người gần giống nhau, nên nếu coi chúng là sáu quan sát độc lập thì khoảng tin cậy sẽ hẹp giả. Ở mỗi lần lấy mẫu, mọi mô hình được chấm trên cùng một nhóm người rồi mới lấy hiệu. Nhờ đó, phần dao động do gặp nhóm người dễ hay khó được trừ bớt.
+
 Bảng~\ref{tab:bootstrap} cho thấy cả sáu phép so sánh giữa các mô hình đều có khoảng 95\% chứa 0. Dữ liệu chưa đủ để xếp hạng ba mô hình.
 
 \begin{table}[H]
@@ -64,6 +69,8 @@ GRU: thêm tốc độ & 0,023 & 0,001 đến 0,043 & Có, rất sát ranh giớ
 RF: thêm tốc độ & 0,004 & $-$0,018 đến 0,026 & Không \\ \hline
 \end{tabular}
 \end{table}
+
+Khoảng chứa 0 không có nghĩa là hai mô hình bằng nhau, mà chỉ là chưa đủ bằng chứng để nói chúng khác nhau. Chẳng hạn, hiệu RF $-$ LR khi chỉ dùng box nằm sát ranh giới, nên với nhiều người hơn thì kết luận có thể thay đổi.
 
 Cấu hình được chọn trên chính validation nên các AUC này hơi lạc quan. Nhóm cũng xét chín phép so sánh cùng lúc, nên một phép có thể khác nhau do tình cờ. Vì vậy, nhóm chỉ khẳng định rằng tốc độ xe giúp Logistic Regression.
 
@@ -95,31 +102,83 @@ Không cân bằng & 0,826 & \textbf{0,677} & 0,333 & 0,447 & 0,579 \\ \hline
 
 \subsection{Random Forest}
 % Người phụ trách: Kiên
-Số mẫu tối thiểu mỗi lá ảnh hưởng mạnh nhất. Bảng~\ref{tab:leaf} cho thấy overfitting rõ khi lá quá nhỏ, và mô hình bắt đầu quá đơn giản khi lá quá lớn.
+\textbf{Tinh chỉnh.} Nhóm thử 36 cấu hình: 100, 300 hoặc 500 cây; độ sâu tối đa 6 hoặc không giới hạn; mỗi lá ít nhất 1, 5, 20, 50, 100 hoặc 200 mẫu. Khi chỉ dùng box, số mẫu mỗi lá ảnh hưởng mạnh nhất: AUC validation thay đổi từ 0,838 đến 0,872. Từ 100 lên 500 cây, AUC đổi nhiều nhất khoảng 0,005. Bảng~\ref{tab:leaf} cho thấy overfitting rõ khi lá quá nhỏ, và mô hình bắt đầu quá đơn giản khi lá quá lớn.
 
 \begin{table}[H]
 \centering
-\caption{Ảnh hưởng của số mẫu mỗi lá (500 cây, chỉ dùng box)}
+\caption{Ảnh hưởng của số mẫu mỗi lá (500 cây, không giới hạn độ sâu, trung bình 3 seed)}
 \label{tab:leaf}
-\begin{tabular}{|c|c|c|}
+\small
+\begin{tabular}{|c|c|c|c|c|}
 \hline
-\textbf{Số mẫu mỗi lá} & \textbf{AUC train} & \textbf{AUC validation} \\ \hline
-1 & 1,000 & 0,838 \\ \hline
-20 & 0,981 & 0,855 \\ \hline
-100 & 0,928 & \textbf{0,872} \\ \hline
-200 & 0,898 & 0,862 \\ \hline
+ & \multicolumn{2}{c|}{\textbf{Box}} & \multicolumn{2}{c|}{\textbf{Box + tốc độ xe}} \\ \cline{2-5}
+\textbf{Số mẫu mỗi lá} & \textbf{AUC train} & \textbf{AUC val.} & \textbf{AUC train} & \textbf{AUC val.} \\ \hline
+1 & 1,000 & 0,838 & 1,000 & 0,867 \\ \hline
+5 & 0,999 & 0,849 & 0,999 & 0,872 \\ \hline
+20 & 0,981 & 0,855 & 0,985 & 0,875 \\ \hline
+50 & 0,953 & 0,864 & 0,960 & \textbf{0,876} \\ \hline
+100 & 0,928 & \textbf{0,872} & 0,930 & 0,872 \\ \hline
+200 & 0,898 & 0,862 & 0,899 & 0,864 \\ \hline
 \end{tabular}
 \end{table}
 
-Với mỗi lá một mẫu, cây nhớ được từng chuỗi của train nên AUC train đạt 1,000, nhưng các chuỗi đó không lặp lại ở validation. Buộc mỗi lá có ít nhất 100 mẫu thì cây chỉ giữ các quy tắc đúng với nhiều chuỗi. Một người có 6 chuỗi gần giống nhau, nên mỗi lá phải chứa nhiều người mới tránh được học thuộc.
+\textbf{Thử đổi lá từ 1 lên 100 mẫu.} Để thấy rõ cơ chế, nhóm giữ nguyên 300 cây và chỉ đổi số mẫu mỗi lá (Bảng~\ref{tab:leaf-detail}). Với lá 1 mẫu, mỗi cây có trung bình 268 lá và nhớ được từng chuỗi của train, nên AUC train đạt 1,000. Các chuỗi đó không lặp lại ở validation nên AUC chỉ còn 0,839. Với lá 100 mẫu, mỗi cây chỉ còn khoảng 22 lá, tức là chỉ giữ các quy tắc đúng với nhiều chuỗi. Recall tăng rõ, precision giảm nhẹ.
 
-Đặc trưng quan trọng nhất là thay đổi tâm box theo chiều ngang (AUC giảm 0,130 khi xáo trộn), rồi đến thay đổi chiều cao box (0,086), như Hình~\ref{fig:importance}. Theo chỉ số Gini thì thứ tự hai đặc trưng này đảo lại. Nhóm ưu tiên cách xáo trộn vì nó đo trên validation, còn Gini tính trên train và dễ nghiêng theo những gì mô hình đã học thuộc.
+\begin{table}[H]
+\centering
+\caption{Random Forest với lá 1 mẫu và 100 mẫu (300 cây, chỉ dùng box, ngưỡng 0,5, 3 seed)}
+\label{tab:leaf-detail}
+\small
+\begin{tabular}{|l|c|c|}
+\hline
+ & \textbf{Lá 1 mẫu} & \textbf{Lá 100 mẫu} \\ \hline
+Số lá trung bình mỗi cây & 268 & 22 \\ \hline
+Độ sâu trung bình & 19,6 & 7,9 \\ \hline
+AUC train & 1,000 & 0,927 \\ \hline
+AUC validation & 0,839\pms 0,002 & \textbf{0,872}\pms 0,000 \\ \hline
+Precision validation & \textbf{0,576}\pms 0,001 & 0,544\pms 0,002 \\ \hline
+Recall validation & 0,610\pms 0,002 & \textbf{0,784}\pms 0,005 \\ \hline
+F1 validation & 0,592\pms 0,001 & \textbf{0,642}\pms 0,002 \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Vì sao lá phải lớn đến 100 mẫu?} Nhóm cho rằng một phần là do mỗi người có sáu chuỗi gần giống nhau: lá nhỏ có thể chỉ chứa các chuỗi của một người. Để kiểm tra, nhóm huấn luyện lại với một chuỗi ngẫu nhiên cho mỗi người, còn 795 chuỗi, chạy 5 seed. Với lá 1 mẫu, AUC validation là 0,848\pms 0,005, không kém mà còn nhỉnh hơn mức 0,839 khi dùng đủ 4.770 chuỗi. Vậy các chuỗi lặp lại của cùng một người không giúp thêm khi lá quá nhỏ, khớp với cách giải thích trên. Tuy nhiên, lá 17 mẫu vẫn nâng AUC lên 0,864\pms 0,003, nên lá đủ lớn vẫn cần thiết ngay cả khi không có chuỗi lặp.
+
+\textbf{Một cây so với nhiều cây.} Bảng~\ref{tab:trees} cho thấy lợi ích của việc lấy trung bình. Với lá 1 mẫu, từng cây riêng lẻ khá yếu (0,708) nhưng ít giống nhau: tương quan trung bình giữa dự đoán của hai cây là 0,52, nên cả rừng tăng được 0,130. Với lá 100 mẫu, từng cây đã tốt hơn (0,830) nhưng giống nhau hơn (tương quan 0,77), nên chỉ tăng 0,042. Điều này phù hợp với công thức~\eqref{eq:rf-var}. Từ 100 cây trở đi, AUC gần như không đổi.
+
+\begin{table}[H]
+\centering
+\caption{AUC validation theo số cây (chỉ dùng box, trung bình 3 seed)}
+\label{tab:trees}
+\small
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+ & \textbf{1 cây} & \textbf{10 cây} & \textbf{100 cây} & \textbf{500 cây} \\ \hline
+Lá 1 mẫu & 0,708 & 0,827 & 0,841 & 0,838 \\ \hline
+Lá 100 mẫu & 0,830 & 0,865 & 0,871 & 0,872 \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Độ quan trọng của đặc trưng.} Khi chỉ dùng box, đặc trưng quan trọng nhất là thay đổi tâm box theo chiều ngang (AUC giảm 0,130 khi xáo trộn), rồi đến thay đổi chiều cao box (0,086), như Hình~\ref{fig:importance}. Vị trí của box quan trọng ít hơn nhiều (0,022 theo chiều ngang và 0,011 theo chiều dọc), các đặc trưng còn lại gần 0. Theo chỉ số Gini thì thứ tự hai đặc trưng đầu đảo lại. Nhóm ưu tiên cách xáo trộn vì nó đo trên validation, còn Gini tính trên train và dễ nghiêng theo những gì mô hình đã học thuộc.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.78\textwidth]{hinh/rf_importance_box.png}
 \caption{Độ quan trọng của đặc trưng trong Random Forest, chỉ dùng box}
 \label{fig:importance}
+\end{figure}
+
+Không nên hiểu rằng mô hình nhận ra người đang đi ngang. Trên train, người băng qua có box dịch ngang \emph{ít} hơn: trung vị 19 px, so với 65 px ở người không băng qua. Lý do là xe thường đang chậm hoặc dừng, nên đặc trưng này chủ yếu phản ánh chuyển động của xe.
+
+\textbf{Vì sao thêm tốc độ xe không giúp Random Forest?} Khi có thêm tốc độ xe, đây là đặc trưng quan trọng nhất (0,181), còn vai trò của thay đổi tâm box theo chiều ngang giảm từ 0,130 xuống 0,032 (Hình~\ref{fig:importance-speed}). Vậy tốc độ xe phần lớn thay thế thông tin mà mô hình đã đoán được gián tiếp từ độ trôi của box, chứ không bổ sung nhiều thông tin mới. AUC validation chỉ tăng 0,004 và khoảng 95\% chứa 0 (Bảng~\ref{tab:bootstrap}).
+
+Trên test, AUC còn giảm từ 0,930 xuống 0,902. Một lý do có thể là cấu hình được chọn cho đầu vào này có lá từ 1 mẫu, với AUC train 0,967 so với 0,877 trên validation, tức là khoảng cách lớn hơn bản chỉ dùng box. Nhóm chưa kiểm chứng lý do này, vì kết quả test đã chốt và không dùng để chỉnh mô hình.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.78\textwidth]{hinh/rf_importance_box_speed.png}
+\caption{Độ quan trọng của đặc trưng trong Random Forest, box và tốc độ xe}
+\label{fig:importance-speed}
 \end{figure}
 
 \subsection{GRU}
@@ -168,23 +227,27 @@ Tuy vậy, hiệu AUC trên validation là 0,023 với khoảng 95\% từ 0,001 
 
 \section{Phân tích ca sai}
 % Người phụ trách: Kiên
-Trên 1.332 chuỗi validation, GRU chỉ dùng box bỏ sót 31\% số chuỗi băng qua và báo nhầm 11\% số chuỗi không băng qua. Lỗi không rải đều mà tập trung theo chuyển động của xe (Bảng~\ref{tab:errors}).
+\subsection{Lỗi tập trung ở đâu?}
+Nhóm phân tích GRU chỉ dùng box, vì đây là mô hình của hệ thống minh họa, rồi đối chiếu với Random Forest đã tinh chỉnh. Trên 1.332 chuỗi validation, GRU bỏ sót 31\% số chuỗi băng qua (83/270) và báo nhầm 11\% số chuỗi không băng qua (114/1.062). Lỗi không rải đều mà tập trung theo chuyển động của xe (Bảng~\ref{tab:errors}).
 
 \begin{table}[H]
 \centering
-\caption{Lỗi của GRU theo từng nhóm chuỗi (validation, chỉ dùng box)}
+\caption{Lỗi theo từng nhóm chuỗi (validation, chỉ dùng box; Random Forest: trung bình 3 seed)}
 \label{tab:errors}
-\begin{tabular}{|l|c|c|}
+\small
+\begin{tabular}{|l|c|c|c|c|c|}
 \hline
-\textbf{Nhóm} & \textbf{Bỏ sót} & \textbf{Báo nhầm} \\ \hline
-Xe gần như dừng (dưới 5 km/h) & 13\% & \textbf{67\%} \\ \hline
-Xe đang chạy (từ 5 km/h) & \textbf{49\%} & 5\% \\ \hline
-Box dịch ngang dưới 20 px & 10\% & \textbf{84\%} \\ \hline
-Box dịch ngang từ 20 px & \textbf{63\%} & 6\% \\ \hline
+ & & \multicolumn{2}{c|}{\textbf{GRU}} & \multicolumn{2}{c|}{\textbf{Random Forest}} \\ \cline{3-6}
+\textbf{Nhóm} & \textbf{Số chuỗi} & \textbf{Bỏ sót} & \textbf{Báo nhầm} & \textbf{Bỏ sót} & \textbf{Báo nhầm} \\ \hline
+Tất cả & 1.332 & 31\% & 11\% & 28\% & 12\% \\ \hline
+Xe gần như dừng (dưới 5 km/h) & 229 & 13\% & \textbf{67\%} & 7\% & \textbf{71\%} \\ \hline
+Xe đang chạy (từ 5 km/h) & 1.103 & \textbf{49\%} & 5\% & \textbf{48\%} & 6\% \\ \hline
+Box dịch ngang dưới 20 px & 236 & 10\% & \textbf{84\%} & 1\% & \textbf{83\%} \\ \hline
+Box dịch ngang từ 20 px & 1.096 & \textbf{63\%} & 6\% & \textbf{70\%} & 7\% \\ \hline
 \end{tabular}
 \end{table}
 
-Khi xe chạy, người đứng yên cũng trôi ngang trên ảnh. Khi xe dừng, mọi người gần như đứng yên trên ảnh. Trong PIE, người băng qua thường được quay khi xe chậm hoặc dừng (Hình~\ref{fig:features}), nên mô hình học được mẹo ``box ít trôi thì sẽ băng qua''. Mẹo này đúng nhiều hơn sai, nhưng yếu nhất ở tình huống cần cảnh báo nhất: xe vẫn chạy mà người sắp bước xuống đường.
+Khi xe chạy, người đứng yên cũng trôi ngang trên ảnh. Khi xe dừng, mọi người gần như đứng yên trên ảnh. Trong PIE, người băng qua thường được quay khi xe chậm hoặc dừng (Hình~\ref{fig:features}): trên validation, 59\% số chuỗi là băng qua khi xe gần như dừng, so với 12\% khi xe đang chạy. Vì vậy, mô hình học được mẹo ``box ít trôi thì sẽ băng qua''. Mẹo này đúng nhiều hơn sai, nhưng yếu nhất ở tình huống cần cảnh báo nhất: xe vẫn chạy mà người sắp bước xuống đường.
 
 \begin{figure}[!htb]
 \centering
@@ -193,25 +256,39 @@ Khi xe chạy, người đứng yên cũng trôi ngang trên ảnh. Khi xe dừn
 \label{fig:features}
 \end{figure}
 
-Bảng~\ref{tab:cases} là năm ca trong số 20 ca mà mô hình sai với xác suất tự tin nhất.
+\textbf{Random Forest sai ở cùng những chỗ đó.} Với seed 0, Random Forest sai 199 chuỗi, GRU sai 197 chuỗi, trong đó 161 chuỗi là chung. Hai mô hình rất khác nhau về cấu tạo mà sai giống nhau, nên nguyên nhân nhiều khả năng nằm ở thông tin đầu vào hơn là ở cách học. Nếu chỉ xét các chuỗi lúc xe gần như dừng, AUC của Random Forest chỉ còn 0,627, so với 0,839 lúc xe đang chạy. Thêm tốc độ xe cũng không sửa được: khi xe gần như dừng, Random Forest vẫn báo nhầm 74\%, vì tốc độ xe không cho biết ai trong số những người đang đứng sẽ bước xuống đường.
+
+Ngoài chuyển động của xe, GRU bỏ sót người đang đứng nhiều hơn người đang đi (48\% so với 18\%). Che khuất không phải nguyên nhân chính: nhóm bị che có tỷ lệ bỏ sót thấp hơn nhóm không bị che (16\% so với 36\%), nhóm chưa rõ lý do.
+
+\subsection{Năm ca sai điển hình}
+Nhóm xem 20 người mà GRU sai với xác suất tự tin nhất, gồm 10 ca báo nhầm và 10 ca bỏ sót:
+\begin{itemize}
+\item \textbf{Báo nhầm:} chín ca có xe dừng hoặc chạy chậm nên box gần như đứng yên; một ca có người và xe cùng chuyển động nên vị trí trên ảnh không đổi.
+\item \textbf{Bỏ sót:} năm ca có người còn đứng ở lề trong khi xe chạy 18--30 km/h; bốn ca có người ở rất gần hoặc đang đi, bị chuyển động của xe lấn át; một ca có người ở xa nên box quá nhỏ.
+\end{itemize}
+Bảng~\ref{tab:cases} chọn năm ca đại diện, kèm xác suất của Random Forest cho cùng chuỗi.
 
 \begin{table}[H]
 \centering
-\caption{Năm ca sai điển hình của GRU trên validation}
+\caption{Năm ca sai điển hình trên validation (chỉ dùng box)}
 \label{tab:cases}
 \small
-\begin{tabularx}{\textwidth}{|l|l|c|c|c|X|}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|l|l|c|c|c|c|X|}
 \hline
-\textbf{Người} & \textbf{Lỗi} & \textbf{Xác suất} & \textbf{Xe (km/h)} & \textbf{Dịch (px)} & \textbf{Vì sao sai} \\ \hline
-6\_9\_1980 & Báo nhầm & 0,93 & 2 & 18 & Đứng ở chỗ có vạch và đèn, xe gần dừng: box giống người đang chờ sang \\ \hline
-6\_3\_1807 & Báo nhầm & 0,93 & 24 & 1 & Người và xe cùng đi, vị trí trên ảnh không đổi \\ \hline
-6\_7\_1910 & Bỏ sót & 0,08 & 30 & 119 & Còn đứng ở lề, xe chạy nhanh nên box trôi mạnh \\ \hline
-6\_2\_1792 & Bỏ sót & 0,14 & 6 & 75 & Ở rất gần (box cao 324 px), chuyển động của xe lấn át \\ \hline
-6\_4\_1822 & Bỏ sót & 0,15 & 19 & 10 & Ở xa, box chỉ cao 56 px nên ít thông tin \\ \hline
+ & & \multicolumn{2}{c|}{\textbf{Xác suất}} & \textbf{Xe} & \textbf{Dịch} & \\ \cline{3-4}
+\textbf{Người} & \textbf{Lỗi} & \textbf{GRU} & \textbf{RF} & \textbf{(km/h)} & \textbf{(px)} & \textbf{Vì sao sai} \\ \hline
+6\_9\_1980 & Báo nhầm & 0,93 & 0,89 & 2 & 18 & Đứng ở chỗ có vạch và đèn, xe gần dừng: box giống người đang chờ sang \\ \hline
+6\_3\_1807 & Báo nhầm & 0,93 & 0,96 & 24 & 1 & Người và xe cùng đi, vị trí trên ảnh không đổi \\ \hline
+6\_7\_1910 & Bỏ sót & 0,08 & 0,21 & 30 & 119 & Còn đứng ở lề, xe chạy nhanh nên box trôi mạnh \\ \hline
+6\_2\_1792 & Bỏ sót & 0,14 & 0,34 & 6 & 75 & Ở rất gần (box cao 324 px), chuyển động của xe lấn át \\ \hline
+6\_4\_1822 & Bỏ sót & 0,15 & 0,55 & 19 & 10 & Ở xa, box chỉ cao 56 px nên ít thông tin \\ \hline
 \end{tabularx}
 \end{table}
 
-Cả năm ca đều khó phân biệt nếu chỉ nhìn box. Muốn sửa cần thông tin khác: hướng nhìn, tư thế, trạng thái đèn, hoặc chuyển động của người sau khi trừ chuyển động của xe.
+Random Forest cũng sai cả năm ca này, ở cả 3 seed (ngưỡng từ 0,573 đến 0,595). Ca 6\_4\_1822 chỉ thiếu một chút là vượt ngưỡng. Khi thêm tốc độ xe, Random Forest chỉ sửa được ca 6\_3\_1807: biết xe đang chạy 24 km/h thì việc box không trôi không còn là dấu hiệu của người đang chờ sang đường, và xác suất giảm từ 0,96 xuống 0,52.
+
+Bốn ca còn lại khó phân biệt nếu chỉ có box và tốc độ xe. Muốn sửa cần thông tin khác: hướng nhìn, tư thế, trạng thái đèn, hoặc chuyển động của người sau khi trừ chuyển động của xe. Ý cuối được dùng ở bộ lọc cảnh báo thừa trong Mục~\ref{sec:risk}.
 
 \section{Khả năng dùng trên dữ liệu khác}
 % Người phụ trách: Hải
