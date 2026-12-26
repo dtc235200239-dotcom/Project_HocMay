@@ -1,0 +1,95 @@
+\Chuong{HỆ THỐNG MINH HỌA}
+
+\section{Thiết kế tổng thể}
+Hệ thống nhận một video quay từ trước xe và xử lý qua sáu bước như Hình~\ref{fig:pipeline}. Hai bước đầu dùng công cụ có sẵn, các bước sau do nhóm xây dựng.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  buoc/.style={draw, rounded corners=2pt, align=center, minimum width=4.1cm, minimum height=1.45cm, font=\small},
+  sansang/.style={buoc, fill=gray!15}, nhom/.style={buoc, fill=blue!10},
+  mt/.style={-{Stealth[length=2.5mm]}, thick}, node distance=1cm and 0.75cm]
+\node[sansang] (a) {\textbf{1. YOLO11s}\\Tìm người trong frame};
+\node[sansang, right=of a] (b) {\textbf{2. ByteTrack}\\Gán ID từng người};
+\node[nhom, right=of b] (c) {\textbf{3. Tạo chuỗi}\\16 box gần nhất};
+\node[nhom, below=of c] (d) {\textbf{4. GRU}\\Xác suất băng qua};
+\node[nhom, left=of d] (e) {\textbf{5. Mức rủi ro}\\Xác suất, TTC, vị trí};
+\node[nhom, left=of e] (f) {\textbf{6. Web}\\Video, bảng, biểu đồ};
+\draw[mt] (a)--(b); \draw[mt] (b)--(c); \draw[mt] (c)--(d); \draw[mt] (d)--(e); \draw[mt] (e)--(f);
+\end{tikzpicture}
+\caption{Các bước xử lý video (xám: công cụ có sẵn; xanh: nhóm xây dựng)}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Phát hiện và theo dõi}
+% Người phụ trách: Hiếu
+Nhóm dùng YOLO11s~\cite{ultralytics} đã huấn luyện trên bộ COCO~\cite{lin2014coco} và chỉ giữ lớp người. Trước khi đưa vào GRU, hệ thống bỏ track có độ tin cậy trung bình dưới 0,4, nội suy chỗ mất dấu ngắn hơn 1/3 giây và bỏ qua người đang đi xe máy. Để nhận ra người đi xe, hệ thống tìm xe máy nằm dưới nửa thân của người. Trên 15 video Việt Nam, cách này bỏ đúng 264/304 ID đi xe và không bỏ nhầm ai đang qua đường; các ngưỡng cũng được chọn trên chính 15 video này.
+
+Bảng~\ref{tab:yolo} so box của YOLO với nhãn JAAD trên 35 clip chọn đều.
+
+\begin{table}[H]
+\centering
+\caption{Tỷ lệ box tìm thấy trên 35 clip JAAD (IoU từ 0,5)}
+\label{tab:yolo}
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Nhóm} & \textbf{Tỷ lệ tìm thấy} \\ \hline
+Tất cả & 63\% \\ \hline
+Người có nhãn băng qua & 81\% \\ \hline
+Không bị che / bị che & 79\% / 25\% \\ \hline
+Cao từ 120 px / 60--120 px / dưới 60 px & 82\% / 64\% / 27\% \\ \hline
+\end{tabular}
+\end{table}
+
+Điểm yếu là người bị che và người ở xa. Khi thay box người gán bằng box YOLO, 95\% số chuỗi vẫn cho cùng kết luận băng qua hay không. Thiệt hại lớn hơn là 22\% số chuỗi không có dự đoán vì YOLO không thấy người đủ lâu.
+
+\section{Mức rủi ro}
+% Người phụ trách: Kiên
+Người đáng chú ý là người sắp băng qua (xác suất từ 0,573 và không đứng yên ở sát mép ảnh) hoặc đang ở giữa đường xe đi (tâm box trong khoảng 30--70\% chiều rộng ảnh). Mức rủi ro theo Bảng~\ref{tab:risk}.
+
+\begin{table}[H]
+\centering
+\caption{Luật xác định mức rủi ro}
+\label{tab:risk}
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{Mức} & \textbf{Điều kiện} \\ \hline
+CAO & Đáng chú ý và TTC không quá 3 giây \\ \hline
+TRUNG BÌNH & Đáng chú ý, và đủ gần kèm đang dịch ngang hoặc TTC không quá 6 giây \\ \hline
+THẤP & Các trường hợp còn lại \\ \hline
+\end{tabular}
+\end{table}
+
+Luật này báo thừa với người đứng ở lề, người ở xa và khi xe gần như dừng. Vì vậy nhóm huấn luyện một Random Forest thứ hai để xem lại từng cảnh báo. Mô hình học trên các clip train của JAAD với 10 đặc trưng: xác suất của GRU, vị trí, độ lớn, TTC, dịch ngang trước và sau khi trừ chuyển động của cảnh nền, tốc độ của nền và xe đang dừng hay chạy. Trên các clip test, AUC đạt 0,82; nếu bỏ các đặc trưng về cảnh nền thì chỉ còn 0,74.
+
+Cảnh báo có xác suất dưới 0,2 bị bỏ. Sau đó là hai luật đơn giản: bỏ cảnh báo khi xe dừng và người đứng yên, hoặc khi người lệch quá 7 m sang bên mà không đi vào. Bộ lọc chỉ hạ mức, không nâng mức (Bảng~\ref{tab:filter}).
+
+\begin{table}[H]
+\centering
+\caption{Kết quả trước và sau khi thêm bộ lọc cảnh báo thừa}
+\label{tab:filter}
+\begin{tabular}{|l|c|c|}
+\hline
+ & \textbf{Chỉ có luật} & \textbf{Thêm bộ lọc} \\ \hline
+JAAD test: báo thừa người không băng qua & 47\% & \textbf{40\%} \\ \hline
+JAAD test: bỏ sót người sắp băng qua & \textbf{41\%} & 47\% \\ \hline
+Việt Nam: người qua đường được cảnh báo & 48/48 & 48/48 \\ \hline
+Việt Nam: người không qua bị cảnh báo & 17/31 & \textbf{12/31} \\ \hline
+\end{tabular}
+\end{table}
+
+Đổi lại việc bớt báo thừa, tỷ lệ bỏ sót trên JAAD tăng từ 41\% lên 47\%. Trên 22 video Việt Nam, mức cảnh báo đúng cho 67/79 người, khoảng 85\% (khoảng 95\%: 75\% đến 92\%), coi từ TRUNG BÌNH trở lên là ``sẽ qua đường''. Một số ngưỡng được chọn trên chính các video dùng để đo và nhãn do nhóm tự gán, nên con số này có thể lạc quan. Các bộ dữ liệu không có nhãn va chạm, nên nhóm không tính được độ chính xác của mức rủi ro.
+
+\section{Giao diện web}
+% Người phụ trách: Thảo
+Giao diện viết bằng Streamlit. Người dùng tải video lên hoặc chọn clip mẫu, sau đó xem video đã vẽ khung, bảng kết quả từng người và biểu đồ xác suất theo thời gian (Hình~\ref{fig:web}). Ứng dụng cũng có thể chạy bằng Docker.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{hinh/web_ket_qua.png}
+\caption{Giao diện web với clip 0044 của bộ dữ liệu JAAD}
+\label{fig:web}
+\end{figure}
+
+\section{Môi trường thực hiện}
+Nhóm dùng Python 3.11, PyTorch 2.7.1, scikit-learn 1.9.1, Ultralytics 8.4 và Streamlit 1.69. Các mô hình được huấn luyện trên máy cá nhân và chạy lại trên Google Colab với GPU T4 để đối chiếu. Mã nguồn, notebook và bảng kết quả được lưu tại \url{https://github.com/dtc235200239-dotcom/Project_HocMay}.

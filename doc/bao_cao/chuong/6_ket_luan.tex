@@ -1,0 +1,27 @@
+\clearpage
+\chapter*{KẾT LUẬN}
+\addcontentsline{toc}{chapter}{KẾT LUẬN}
+
+\section*{Kết quả đạt được}
+\begin{itemize}
+\item Nhóm đã huấn luyện và so sánh ba mô hình trên PIE. Trên test, AUC cao nhất là 0,930 khi chỉ dùng box (Random Forest) và 0,931 khi thêm tốc độ xe (Logistic Regression). Chênh lệch giữa ba mô hình chưa đủ rõ để xếp hạng.
+\item Tốc độ xe giúp Logistic Regression rõ rệt.
+\item Với Random Forest, số mẫu mỗi lá quyết định mức overfitting: AUC validation tăng từ 0,838 lên 0,872 khi mỗi lá có ít nhất 100 mẫu.
+\item Với GRU, dừng sớm là cách chống overfitting chính; tinh chỉnh tham số không giúp thêm.
+\item Mô hình được ghép thành hệ thống chạy trọn vẹn từ video đến giao diện web.
+\end{itemize}
+
+\section*{Hạn chế}
+\begin{itemize}
+\item Mô hình dựa nhiều vào chuyển động của chính chiếc xe: báo nhầm 67\% khi xe gần dừng và bỏ sót 49\% khi xe đang chạy.
+\item AUC của GRU giảm từ 0,867 trên PIE xuống 0,672 trên JAAD, nên chưa thể coi là dùng được ở mọi nơi.
+\item Mẫu Việt Nam nhỏ, nhãn do nhóm tự gán và chưa kiểm tra chéo.
+\item Mức rủi ro dựa trên các ngưỡng do nhóm đặt, không kiểm chứng được bằng dữ liệu va chạm thật.
+\end{itemize}
+
+\section*{Hướng phát triển}
+\begin{itemize}
+\item Thêm tư thế, hướng nhìn của người đi bộ và trạng thái đèn giao thông.
+\item Đưa chuyển động của cảnh nền vào GRU, thay vì chỉ dùng ở bộ lọc cảnh báo.
+\item Thu thêm video Việt Nam, nhất là người đứng ở lề mà không qua đường, và kiểm tra chéo nhãn.
+\end{itemize}

@@ -1,0 +1,252 @@
+\Chuong{KẾT QUẢ VÀ PHÂN TÍCH}
+
+\section{So sánh ba mô hình trên tập test}
+Tập test có 3.816 chuỗi của 636 người. Bảng~\ref{tab:test} ghi trung bình\pms độ lệch chuẩn của 3 seed; Logistic Regression cho cùng kết quả với mọi seed nên chỉ có một số.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả trên tập test PIE}
+\label{tab:test}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|l|c|c|c|c|c|}
+\hline
+\textbf{Mô hình} & \textbf{Đầu vào} & \textbf{Accuracy} & \textbf{AUC} & \textbf{F1} & \textbf{Precision} & \textbf{Recall} \\ \hline
+Luôn đoán ``không'' & -- & 0,719 & 0,500 & 0 & -- & 0 \\ \hline
+LR & Box & 0,832 & 0,877 & 0,738 & 0,657 & 0,844 \\ \hline
+RF & Box & 0,881\pms 0,002 & \textbf{0,930}\pms 0,000 & \textbf{0,798}\pms 0,002 & 0,763\pms 0,009 & 0,836\pms 0,007 \\ \hline
+GRU & Box & 0,868\pms 0,015 & 0,913\pms 0,007 & 0,773\pms 0,016 & 0,753\pms 0,043 & 0,798\pms 0,024 \\ \hline
+LR & Box + tốc độ & 0,885 & \textbf{0,931} & \textbf{0,806} & 0,771 & 0,845 \\ \hline
+RF & Box + tốc độ & 0,883\pms 0,001 & 0,902\pms 0,000 & 0,792\pms 0,001 & 0,790\pms 0,007 & 0,794\pms 0,007 \\ \hline
+GRU & Box + tốc độ & 0,884\pms 0,019 & 0,925\pms 0,001 & 0,798\pms 0,018 & 0,797\pms 0,066 & 0,804\pms 0,034 \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.95\textwidth]{hinh/roc_test.png}
+\caption{Đường ROC của ba mô hình trên tập test}
+\label{fig:roc}
+\end{figure}
+
+\begin{itemize}
+\item Khi chỉ dùng box, Random Forest có AUC cao nhất (0,930).
+\item Khi có thêm tốc độ xe, Logistic Regression có AUC cao nhất (0,931), dù là mô hình đơn giản nhất.
+\item GRU không đứng đầu ở kiểu đầu vào nào. Lý do có thể là dữ liệu ít (795 người để train), chuỗi ngắn, và bốn đặc trưng ``thay đổi so với frame đầu'' đã cho các mô hình khác biết sẵn chuyển động. Nhóm chưa kiểm chứng riêng từng lý do.
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\textwidth]{hinh/confusion_test.png}
+\caption{Ma trận nhầm lẫn trên tập test, seed 0}
+\label{fig:confusion}
+\end{figure}
+
+\section{Chênh lệch có đủ tin cậy không?}
+Bảng~\ref{tab:bootstrap} cho thấy cả sáu phép so sánh giữa các mô hình đều có khoảng 95\% chứa 0. Dữ liệu chưa đủ để xếp hạng ba mô hình.
+
+\begin{table}[H]
+\centering
+\caption{Hiệu AUC trên validation và khoảng 95\% theo bootstrap}
+\label{tab:bootstrap}
+\small
+\begin{tabular}{|l|r|c|l|}
+\hline
+\textbf{So sánh} & \textbf{Hiệu AUC} & \textbf{Khoảng 95\%} & \textbf{Khác nhau rõ?} \\ \hline
+RF $-$ GRU, box & 0,006 & $-$0,013 đến 0,026 & Không \\ \hline
+RF $-$ LR, box & 0,037 & $-$0,001 đến 0,078 & Không, sát ranh giới \\ \hline
+GRU $-$ LR, box & 0,031 & $-$0,007 đến 0,071 & Không \\ \hline
+LR $-$ GRU, box + tốc độ & 0,008 & $-$0,017 đến 0,034 & Không \\ \hline
+LR $-$ RF, box + tốc độ & 0,020 & $-$0,007 đến 0,047 & Không \\ \hline
+GRU $-$ RF, box + tốc độ & 0,012 & $-$0,002 đến 0,026 & Không \\ \hline
+LR: thêm tốc độ & 0,061 & 0,022 đến 0,104 & \textbf{Có} \\ \hline
+GRU: thêm tốc độ & 0,023 & 0,001 đến 0,043 & Có, rất sát ranh giới \\ \hline
+RF: thêm tốc độ & 0,004 & $-$0,018 đến 0,026 & Không \\ \hline
+\end{tabular}
+\end{table}
+
+Cấu hình được chọn trên chính validation nên các AUC này hơi lạc quan. Nhóm cũng xét chín phép so sánh cùng lúc, nên một phép có thể khác nhau do tình cờ. Vì vậy, nhóm chỉ khẳng định rằng tốc độ xe giúp Logistic Regression.
+
+\section{Phân tích từng mô hình}
+
+\subsection{Logistic Regression}
+% Người phụ trách: Thảo
+Với đầu vào box, điều chuẩn mạnh ($C = 0{,}003$) nâng AUC validation từ 0,827 lên 0,835 so với $C = 1$. Các frame liền nhau gần như trùng nhau, nên điều chuẩn mạnh giúp mô hình không bám vào khác biệt ngẫu nhiên giữa chúng.
+
+Với box và tốc độ xe, tốc độ xe có tổng hệ số lớn nhất về độ lớn ($-2{,}24$), tiếp theo là chiều cao box ($-1{,}06$) và thay đổi chiều cao ($-0{,}91$). Xe càng nhanh thì điểm ``băng qua'' càng giảm. Đây là tương quan, không phải nguyên nhân: có thể tài xế đã thấy người đi bộ nên giảm tốc trước.
+
+\textbf{Thử bỏ cân bằng lớp.} Nhóm huấn luyện lại bản dùng box ($C = 0{,}003$) mà không tăng trọng số cho lớp băng qua (Bảng~\ref{tab:balance}).
+
+\begin{table}[H]
+\centering
+\caption{Logistic Regression có và không cân bằng lớp (validation, chỉ dùng box)}
+\label{tab:balance}
+\small
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+ & & \multicolumn{3}{c|}{\textbf{Ngưỡng 0,5}} & \textbf{Ngưỡng chọn lại} \\ \cline{3-6}
+ & \textbf{AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{F1} \\ \hline
+Có cân bằng & 0,835 & 0,421 & \textbf{0,815} & \textbf{0,556} & 0,583 \\ \hline
+Không cân bằng & 0,826 & \textbf{0,677} & 0,333 & 0,447 & 0,579 \\ \hline
+\end{tabular}
+\end{table}
+
+Ở ngưỡng 0,5, bản không cân bằng bỏ sót hai phần ba số chuỗi băng qua, vì mô hình nghiêng về lớp đông hơn. Khi chọn lại ngưỡng trên validation (0,313 thay cho 0,561), F1 gần như bằng nhau. Vậy cân bằng lớp chủ yếu dời thang xác suất chứ không giúp mô hình phân biệt tốt hơn nhiều, và việc chọn ngưỡng cũng quan trọng không kém.
+
+\subsection{Random Forest}
+% Người phụ trách: Kiên
+Số mẫu tối thiểu mỗi lá ảnh hưởng mạnh nhất. Bảng~\ref{tab:leaf} cho thấy overfitting rõ khi lá quá nhỏ, và mô hình bắt đầu quá đơn giản khi lá quá lớn.
+
+\begin{table}[H]
+\centering
+\caption{Ảnh hưởng của số mẫu mỗi lá (500 cây, chỉ dùng box)}
+\label{tab:leaf}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Số mẫu mỗi lá} & \textbf{AUC train} & \textbf{AUC validation} \\ \hline
+1 & 1,000 & 0,838 \\ \hline
+20 & 0,981 & 0,855 \\ \hline
+100 & 0,928 & \textbf{0,872} \\ \hline
+200 & 0,898 & 0,862 \\ \hline
+\end{tabular}
+\end{table}
+
+Với mỗi lá một mẫu, cây nhớ được từng chuỗi của train nên AUC train đạt 1,000, nhưng các chuỗi đó không lặp lại ở validation. Buộc mỗi lá có ít nhất 100 mẫu thì cây chỉ giữ các quy tắc đúng với nhiều chuỗi. Một người có 6 chuỗi gần giống nhau, nên mỗi lá phải chứa nhiều người mới tránh được học thuộc.
+
+Đặc trưng quan trọng nhất là thay đổi tâm box theo chiều ngang (AUC giảm 0,130 khi xáo trộn), rồi đến thay đổi chiều cao box (0,086), như Hình~\ref{fig:importance}. Theo chỉ số Gini thì thứ tự hai đặc trưng này đảo lại. Nhóm ưu tiên cách xáo trộn vì nó đo trên validation, còn Gini tính trên train và dễ nghiêng theo những gì mô hình đã học thuộc.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.78\textwidth]{hinh/rf_importance_box.png}
+\caption{Độ quan trọng của đặc trưng trong Random Forest, chỉ dùng box}
+\label{fig:importance}
+\end{figure}
+
+\subsection{GRU}
+% Người phụ trách: Hải
+Mô hình dùng trong hệ thống có 128 nút ẩn, một tầng, khoảng 53.000 tham số. Hình~\ref{fig:curve} cho thấy AUC train tăng dần, còn AUC validation cao nhất ở epoch 3 rồi giảm và dao động. Đây là dấu hiệu overfitting, nên cần dừng sớm.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.72\textwidth]{hinh/gru_learning_curve.png}
+\caption{AUC của GRU sau mỗi epoch, chỉ dùng box, seed 0}
+\label{fig:curve}
+\end{figure}
+
+Trong 24 cấu hình, AUC validation tốt nhất là 0,866, trong khi cấu hình ban đầu đã đạt 0,867. Tinh chỉnh không giúp thêm, nên giới hạn nhiều khả năng nằm ở dữ liệu đầu vào hơn là ở tham số.
+
+\textbf{Thử bỏ dropout.} Để tách tác dụng của dropout và dừng sớm, nhóm huấn luyện cấu hình ban đầu đủ 20 epoch, không dừng sớm, với ba mức dropout và 3 seed (Bảng~\ref{tab:dropout}, Hình~\ref{fig:dropout}).
+
+\begin{table}[H]
+\centering
+\caption{AUC của GRU với ba mức dropout, không dừng sớm}
+\label{tab:dropout}
+\small
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Dropout} & \textbf{Validation, epoch tốt nhất} & \textbf{Train, epoch 20} & \textbf{Validation, epoch 20} \\ \hline
+0 & 0,866\pms 0,007 & 0,965\pms 0,004 & 0,822\pms 0,011 \\ \hline
+0,3 & 0,867\pms 0,008 & 0,960\pms 0,004 & 0,837\pms 0,004 \\ \hline
+0,5 & 0,866\pms 0,007 & 0,958\pms 0,002 & 0,838\pms 0,003 \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.95\textwidth]{hinh/gru_dropout.png}
+\caption{AUC train và validation khi không có dropout và khi dropout 0,5}
+\label{fig:dropout}
+\end{figure}
+
+Ở epoch tốt nhất, ba mức gần như nhau. Khi học đến epoch 20, bản không dropout có xu hướng giảm nhiều hơn. Nhóm chạy lại trên Google Colab và thấy cùng xu hướng (0,822, 0,830 và 0,836 cho dropout 0, 0,3 và 0,5), nhưng mức chênh chỉ nhỉnh hơn dao động giữa các seed. Vậy dừng sớm là cách chống overfitting chính, dropout là lớp bảo vệ thêm.
+
+\subsection{Ảnh hưởng của tốc độ xe đến GRU}
+% Người phụ trách: Hiếu
+Thêm tốc độ xe, AUC của GRU trên test tăng từ 0,913 lên 0,925 và F1 từ 0,773 lên 0,798. Phần tăng chủ yếu nhờ bớt báo nhầm: precision tăng từ 0,753 lên 0,797, còn recall gần như giữ nguyên (0,798 và 0,804). Validation cho cùng xu hướng: precision từ 0,616 lên 0,688, recall 0,695 và 0,704. Lý do có thể là khi biết tốc độ, mô hình phân biệt được box đứng yên vì xe dừng hay vì người đang chờ sang đường.
+
+Tuy vậy, hiệu AUC trên validation là 0,023 với khoảng 95\% từ 0,001 đến 0,043, tức là vừa qua ranh giới, và precision dao động khá nhiều giữa các seed (độ lệch chuẩn 0,066 trên test). Hệ thống minh họa vẫn dùng bản chỉ có box, vì video người dùng tải lên không có tốc độ xe.
+
+\section{Phân tích ca sai}
+% Người phụ trách: Kiên
+Trên 1.332 chuỗi validation, GRU chỉ dùng box bỏ sót 31\% số chuỗi băng qua và báo nhầm 11\% số chuỗi không băng qua. Lỗi không rải đều mà tập trung theo chuyển động của xe (Bảng~\ref{tab:errors}).
+
+\begin{table}[H]
+\centering
+\caption{Lỗi của GRU theo từng nhóm chuỗi (validation, chỉ dùng box)}
+\label{tab:errors}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Nhóm} & \textbf{Bỏ sót} & \textbf{Báo nhầm} \\ \hline
+Xe gần như dừng (dưới 5 km/h) & 13\% & \textbf{67\%} \\ \hline
+Xe đang chạy (từ 5 km/h) & \textbf{49\%} & 5\% \\ \hline
+Box dịch ngang dưới 20 px & 10\% & \textbf{84\%} \\ \hline
+Box dịch ngang từ 20 px & \textbf{63\%} & 6\% \\ \hline
+\end{tabular}
+\end{table}
+
+Khi xe chạy, người đứng yên cũng trôi ngang trên ảnh. Khi xe dừng, mọi người gần như đứng yên trên ảnh. Trong PIE, người băng qua thường được quay khi xe chậm hoặc dừng (Hình~\ref{fig:features}), nên mô hình học được mẹo ``box ít trôi thì sẽ băng qua''. Mẹo này đúng nhiều hơn sai, nhưng yếu nhất ở tình huống cần cảnh báo nhất: xe vẫn chạy mà người sắp bước xuống đường.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.95\textwidth]{hinh/data_features.png}
+\caption{Phân bố tốc độ xe và độ dịch ngang của box theo nhãn, tập train}
+\label{fig:features}
+\end{figure}
+
+Bảng~\ref{tab:cases} là năm ca trong số 20 ca mà mô hình sai với xác suất tự tin nhất.
+
+\begin{table}[H]
+\centering
+\caption{Năm ca sai điển hình của GRU trên validation}
+\label{tab:cases}
+\small
+\begin{tabularx}{\textwidth}{|l|l|c|c|c|X|}
+\hline
+\textbf{Người} & \textbf{Lỗi} & \textbf{Xác suất} & \textbf{Xe (km/h)} & \textbf{Dịch (px)} & \textbf{Vì sao sai} \\ \hline
+6\_9\_1980 & Báo nhầm & 0,93 & 2 & 18 & Đứng ở chỗ có vạch và đèn, xe gần dừng: box giống người đang chờ sang \\ \hline
+6\_3\_1807 & Báo nhầm & 0,93 & 24 & 1 & Người và xe cùng đi, vị trí trên ảnh không đổi \\ \hline
+6\_7\_1910 & Bỏ sót & 0,08 & 30 & 119 & Còn đứng ở lề, xe chạy nhanh nên box trôi mạnh \\ \hline
+6\_2\_1792 & Bỏ sót & 0,14 & 6 & 75 & Ở rất gần (box cao 324 px), chuyển động của xe lấn át \\ \hline
+6\_4\_1822 & Bỏ sót & 0,15 & 19 & 10 & Ở xa, box chỉ cao 56 px nên ít thông tin \\ \hline
+\end{tabularx}
+\end{table}
+
+Cả năm ca đều khó phân biệt nếu chỉ nhìn box. Muốn sửa cần thông tin khác: hướng nhìn, tư thế, trạng thái đèn, hoặc chuyển động của người sau khi trừ chuyển động của xe.
+
+\section{Khả năng dùng trên dữ liệu khác}
+% Người phụ trách: Hải
+\subsection{Trên JAAD}
+GRU học trên PIE kém đi rõ rệt khi chuyển sang JAAD, dù vẫn dùng box người gán. Bảng~\ref{tab:jaad} so sánh ba cách huấn luyện, mỗi cách 5 seed.
+
+\begin{table}[H]
+\centering
+\caption{AUC của GRU khi huấn luyện và đo trên các bộ dữ liệu khác nhau}
+\label{tab:jaad}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Huấn luyện trên} & \textbf{Đo trên JAAD test} & \textbf{Đo trên PIE validation} \\ \hline
+PIE & 0,672\pms 0,019 & \textbf{0,867}\pms 0,003 \\ \hline
+PIE + JAAD & 0,710\pms 0,018 & 0,861\pms 0,006 \\ \hline
+JAAD & \textbf{0,745}\pms 0,019 & 0,796\pms 0,009 \\ \hline
+\end{tabular}
+\end{table}
+
+Mô hình học ở đâu thì hợp với nơi đó nhất. Lý do có thể là mẹo dựa vào độ trôi của box không còn đúng bằng ở JAAD, nơi góc quay và tốc độ xe khác. Khi lấy trung bình xác suất của 5 seed, thêm JAAD làm AUC trên JAAD tăng 0,026, nhưng khoảng 95\% từ $-$0,040 đến 0,098 vẫn chứa 0, nên chưa thể kết luận là có ích.
+
+\subsection{Học tiếp bằng video Việt Nam}
+Nhóm cho GRU học tiếp bằng video Việt Nam rồi đo trên các video không dùng để học, gồm 18 người sắp băng qua và 29 người không băng qua. Mỗi lần giữ lại một video để đo, học trên các video còn lại, chạy 3 seed.
+
+\begin{table}[H]
+\centering
+\caption{GRU trước và sau khi học tiếp bằng video Việt Nam}
+\label{tab:vn}
+\small
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Mô hình} & \textbf{Đoán đúng người sắp qua} & \textbf{Báo nhầm người không qua} \\ \hline
+Chỉ học PIE & 12/18 & 28/29 \\ \hline
+Học tiếp video Việt Nam & 13--14/18 & 9--11/29 \\ \hline
+\end{tabular}
+\end{table}
+
+Video Việt Nam có ích, chủ yếu nhờ bớt báo nhầm. Tuy vậy, có trường hợp bản học tiếp cho xác suất gần 0 với một người đứng ở lề đường cao tốc rồi bước ra. Bỏ sót nguy hiểm hơn báo thừa và mẫu còn nhỏ, nên hệ thống vẫn dùng bản học trên PIE.

@@ -1,0 +1,97 @@
+\Chuong{CƠ SỞ LÝ THUYẾT}
+
+\section{Bài toán và các nghiên cứu liên quan}
+Đầu vào là chuỗi box của một người trong 16 frame liên tiếp, khoảng 0,5 giây. Đầu ra là xác suất người đó băng qua trước xe trong một đến hai giây tới. Đây là bài toán phân loại nhị phân: nhãn 1 là băng qua, nhãn 0 là không.
+
+Rasouli và cộng sự công bố bộ dữ liệu JAAD~\cite{rasouli2017jaad} để nghiên cứu hành vi của người đi bộ ở chỗ qua đường, sau đó là PIE~\cite{rasouli2019pie} có thêm tốc độ xe ở từng frame. Kotseruba và cộng sự~\cite{kotseruba2021benchmark} đề xuất cách đánh giá chung cho bài toán: quan sát 16 frame, dự đoán trước một đến hai giây. Nhóm dùng cùng cách cắt chuỗi này và cách chia tập mặc định của tác giả PIE, nhưng tự viết chương trình và chỉ dùng box với tốc độ xe, nên không so sánh trực tiếp điểm số với các nghiên cứu trên.
+
+\section{Logistic Regression}
+% Người phụ trách: Thảo
+Logistic Regression cộng các đặc trưng theo trọng số rồi dùng hàm sigmoid đổi điểm số thành xác suất:
+\begin{equation}
+p = \sigma(\mathbf{w}^{\top}\mathbf{x} + b), \qquad \sigma(s) = \frac{1}{1 + e^{-s}}.
+\end{equation}
+Hệ số dương nghĩa là đặc trưng tăng thì xác suất tăng, hệ số âm thì ngược lại. Mô hình được huấn luyện bằng cách giảm hàm mất mát BCE:
+\begin{equation}
+L = -\big[\,y\log p + (1-y)\log(1-p)\,\big].
+\label{eq:bce}
+\end{equation}
+Đoán càng sai mà càng tự tin thì mất mát càng lớn. Với một người thực sự băng qua, đoán 0,9 có mất mát 0,105, còn đoán 0,1 có mất mát 2,303.
+
+\textbf{Điều chuẩn L2} cộng thêm khoản phạt tỷ lệ với tổng bình phương hệ số để giảm overfitting. Trong thư viện scikit-learn~\cite{pedregosa2011sklearn}, tham số $C$ ngược chiều với độ mạnh của điều chuẩn: $C$ nhỏ là điều chuẩn mạnh.
+
+Mô hình này tuyến tính, nên không tự học được quy tắc kết hợp nhiều điều kiện. Nhóm dùng nó làm mốc để biết mô hình phức tạp hơn có thật sự có ích hay không.
+
+\section{Random Forest}
+% Người phụ trách: Kiên
+Cây quyết định chia dữ liệu bằng các câu hỏi có/không. Ở mỗi nút, cây chọn câu hỏi làm hai nhánh thuần nhất, đo bằng chỉ số Gini:
+\begin{equation}
+\mathrm{Gini} = 1 - \sum_{k} p_k^2,
+\end{equation}
+với $p_k$ là tỷ lệ lớp $k$ trong nút. Nút chỉ có một lớp có Gini bằng 0; nút chia đều hai lớp có Gini bằng 0,5.
+
+Một cây mọc tự do dễ học thuộc dữ liệu train. Random Forest~\cite{breiman2001random} tạo nhiều cây khác nhau rồi lấy trung bình dự đoán, nhờ hai nguồn ngẫu nhiên:
+\begin{itemize}
+\item \textbf{Bagging:} mỗi cây học trên một mẫu lấy ngẫu nhiên có hoàn lại từ tập train.
+\item \textbf{Chọn đặc trưng ngẫu nhiên:} mỗi nút chỉ xét một phần đặc trưng.
+\end{itemize}
+Vì các cây khác nhau, lỗi ngẫu nhiên của chúng bù trừ một phần khi lấy trung bình.
+
+\textbf{Độ quan trọng của đặc trưng} được đo bằng hoán vị: xáo trộn một đặc trưng trên tập validation rồi xem AUC giảm bao nhiêu.
+
+\section{Mạng hồi quy và GRU}
+% Người phụ trách: Hải
+\subsection{Điểm yếu của RNN thường}
+Hai mô hình trên nhận 16 frame trải thành một hàng số và không biết số nào đến trước. Mạng hồi quy (RNN) đọc lần lượt từng frame và giữ một trạng thái ẩn $\mathbf{h}_t$, có thể coi là trí nhớ:
+\begin{equation}
+\mathbf{h}_t = \tanh(W\mathbf{x}_t + U\mathbf{h}_{t-1}).
+\end{equation}
+Khi huấn luyện, gradient truyền ngược từ frame cuối về frame đầu và bị nhân qua từng bước. Nếu mỗi bước nhân với 0,5 thì sau 16 bước chỉ còn khoảng 0,000015, nên các frame đầu gần như không ảnh hưởng đến việc học. Hiện tượng này gọi là triệt tiêu gradient~\cite{bengio1994learning}.
+
+\subsection{Hai cổng của GRU}
+GRU~\cite{cho2014learning} thêm hai cổng nhận giá trị từ 0 đến 1, do mô hình tự học. Báo cáo dùng quy ước của PyTorch~\cite{paszke2019pytorch}, lược bỏ hệ số bias:
+\begin{align}
+\mathbf{r}_t &= \sigma(W_r\mathbf{x}_t + U_r\mathbf{h}_{t-1}) && \text{(cổng đặt lại)} \\
+\mathbf{z}_t &= \sigma(W_z\mathbf{x}_t + U_z\mathbf{h}_{t-1}) && \text{(cổng cập nhật)} \\
+\mathbf{n}_t &= \tanh\big(W\mathbf{x}_t + \mathbf{r}_t \odot (U\mathbf{h}_{t-1})\big) && \text{(trí nhớ đề xuất)} \\
+\mathbf{h}_t &= (1-\mathbf{z}_t)\odot\mathbf{n}_t + \mathbf{z}_t\odot\mathbf{h}_{t-1} && \text{(trí nhớ mới)}
+\end{align}
+trong đó $\odot$ là phép nhân từng phần tử. Cổng đặt lại quyết định dùng bao nhiêu trí nhớ cũ khi tạo đề xuất mới. Cổng cập nhật quyết định giữ bao nhiêu trí nhớ cũ.
+
+Ví dụ, trí nhớ cũ là 0,8 và đề xuất mới là $-0{,}5$. Nếu $z = 0{,}9$ thì trí nhớ mới là $0{,}1\times(-0{,}5) + 0{,}9\times 0{,}8 = 0{,}67$, gần như giữ nguyên. Nếu $z = 0{,}1$ thì được $-0{,}37$, gần như thay mới. Khi $z$ gần 1, thông tin và gradient đi gần như thẳng qua nhiều bước, nên GRU giảm được triệt tiêu gradient, dù không xóa hẳn.
+
+\subsection{Chống overfitting}
+Nhóm dùng hai cách:
+\begin{itemize}
+\item \textbf{Dừng sớm:} theo dõi AUC trên validation sau mỗi epoch; nếu 8 epoch liền không tăng thì dừng và lấy lại bản tốt nhất.
+\item \textbf{Dropout}~\cite{srivastava2014dropout}\textbf{:} khi huấn luyện, tắt ngẫu nhiên một phần số nút để mô hình không phụ thuộc vào vài nút. Khi dự đoán thì không tắt.
+\end{itemize}
+
+\section{Phát hiện và theo dõi người đi bộ}
+% Người phụ trách: Hiếu
+YOLO~\cite{redmon2016yolo} là bộ phát hiện một giai đoạn: ảnh đi qua mạng tích chập một lần, tại nhiều vị trí mạng đồng thời dự đoán box, lớp và độ tin cậy. Độ chồng nhau của hai box $A$ và $B$ đo bằng
+\begin{equation}
+\mathrm{IoU} = \frac{|A\cap B|}{|A\cup B|}.
+\end{equation}
+Khi một người có nhiều box chồng nhau, NMS giữ box có độ tin cậy cao nhất và xóa các box có IoU cao với nó.
+
+YOLO xử lý từng frame riêng nên không biết ai là ai. ByteTrack~\cite{zhang2022bytetrack} dùng bộ lọc Kalman đoán vị trí tiếp theo của mỗi người rồi ghép với box mới theo IoU. Thuật toán ghép hai lần: lần đầu với box có độ tin cậy cao, lần sau với box có độ tin cậy thấp. Người bị che một phần thường có độ tin cậy thấp, nên lần ghép thứ hai giúp giữ được ID của họ.
+
+\section{Thời gian đến va chạm}
+% Người phụ trách: Kiên
+Vật cao $H$ ở khoảng cách $Z$ có chiều cao trên ảnh $h = fH/Z$, với $f$ là tiêu cự. Nếu khoảng cách giảm với tốc độ $v$ không đổi thì chiều cao tăng với tốc độ $hv/Z$, do đó~\cite{lee1976theory}
+\begin{equation}
+\mathrm{TTC} = \frac{Z}{v} \approx \frac{h}{\Delta h/\Delta t}, \qquad \Delta h > 0.
+\end{equation}
+Tiêu cự và chiều cao thật tự triệt tiêu, nên không cần biết khoảng cách thật. Công thức sai khi người hoặc xe đổi tốc độ, khi box bị che hoặc bị cắt ở mép ảnh.
+
+\section{Các chỉ số đánh giá}
+Với TP, FP, FN lần lượt là số ca báo đúng, báo nhầm và bỏ sót:
+\begin{equation}
+\mathrm{Precision} = \frac{TP}{TP+FP}, \quad
+\mathrm{Recall} = \frac{TP}{TP+FN}, \quad
+F_1 = \frac{2\cdot\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}}.
+\end{equation}
+Accuracy chưa đủ khi dữ liệu lệch lớp: trên tập test của đề tài, luôn đoán ``không băng qua'' vẫn đúng 71,9\% nhưng không tìm được ai.
+
+Đường ROC vẽ tỷ lệ tìm được theo tỷ lệ báo nhầm khi thay đổi ngưỡng. AUC là diện tích dưới đường đó, bằng xác suất mô hình cho một người băng qua điểm cao hơn một người không băng qua, khi chọn ngẫu nhiên mỗi bên một người. AUC bằng 0,5 là đoán bừa, bằng 1 là hoàn hảo. Vì không phụ thuộc ngưỡng, AUC là chỉ số chính nhóm dùng để chọn cấu hình.

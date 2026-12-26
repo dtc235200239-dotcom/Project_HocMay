@@ -1,0 +1,74 @@
+\Chuong{DỮ LIỆU VÀ PHƯƠNG PHÁP}
+
+\section{Bộ dữ liệu}
+% Người phụ trách: Thảo
+\subsection{PIE}
+PIE~\cite{rasouli2019pie} gồm video quay từ xe ở Toronto (Canada), có box của từng người ở từng frame, nhãn băng qua và tốc độ xe. Nhóm chỉ cần phần nhãn, khoảng 41~MB, không cần tải 74~GB video.
+
+Người có nhãn \texttt{crossing = 1} (băng qua trước xe) nhận nhãn 1. Người không băng qua, hoặc băng qua nhưng không liên quan đến xe, nhận nhãn 0.
+
+\begin{table}[H]
+\centering
+\caption{Chia dữ liệu PIE theo set}
+\label{tab:data}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|l|l|r|r|r|r|r|}
+\hline
+\textbf{Tập} & \textbf{Set} & \textbf{Số người} & \textbf{Băng qua} & \textbf{Có chuỗi} & \textbf{Số chuỗi} & \textbf{Chuỗi nhãn 1} \\ \hline
+Train & 01, 02, 04 & 880 & 257 (29,2\%) & 795 & 4.770 & 25,0\% \\ \hline
+Validation & 05, 06 & 243 & 55 (22,6\%) & 222 & 1.332 & 20,3\% \\ \hline
+Test & 03 & 719 & 207 (28,8\%) & 636 & 3.816 & 28,1\% \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{hinh/data_split.png}
+\caption{Số người băng qua và không băng qua ở ba tập}
+\label{fig:split}
+\end{figure}
+
+\subsection{JAAD và video Việt Nam}
+JAAD~\cite{rasouli2017jaad} gồm 346 clip ngắn quay từ xe, không có tốc độ xe dạng số. Nhóm dùng JAAD để thử YOLO, ByteTrack, luật rủi ro và để kiểm tra mô hình trên dữ liệu lạ.
+
+Nhóm cũng thu thập 22 video đường Việt Nam trên mạng: 18 video từ YouTube\footnote{17 video: \url{https://www.youtube.com/@Cameragiaothong}; 1 video: \url{https://youtu.be/c6x8kx2tfiw}} và 4 video từ TikTok\footnote{Các tài khoản @suckhoedoisong.vn, @plxh.vn và @baodainhan78}. Nhóm tự gán nhãn cho 79 người, trong đó 48 người qua đường. Nhãn này chưa được kiểm tra chéo và mẫu còn nhỏ, nên kết quả chỉ để tham khảo.
+
+\section{Tạo chuỗi và chia tập}
+Mỗi chuỗi gồm 16 frame và kết thúc trước điểm băng qua 30 đến 60 frame, tức một đến hai giây. Nhờ đó, mô hình phải dự đoán trước chứ không chỉ nhận ra người đang băng qua. Hai chuỗi liền nhau cách 6 frame, nên mỗi người đủ dài có 6 chuỗi.
+
+\textbf{Tránh rò rỉ dữ liệu.} Các chuỗi của cùng một người gần giống nhau. Nếu chia ngẫu nhiên theo chuỗi, một người có thể nằm ở cả train và test, làm điểm số cao giả. Vì vậy nhóm chia theo set, theo cách mặc định của tác giả PIE (Bảng~\ref{tab:data}): không ai ở cả hai tập.
+
+\section{Đặc trưng}
+Mỗi frame có 8 số: tọa độ tâm box ($c_x$, $c_y$), chiều rộng $w$, chiều cao $h$, và mức thay đổi của bốn số đó so với frame đầu ($d_{cx}$, $d_{cy}$, $d_w$, $d_h$). Các giá trị được chia cho kích thước ảnh. Nhóm so sánh hai kiểu đầu vào:
+\begin{itemize}
+\item \textbf{Box:} 8 số mỗi frame.
+\item \textbf{Box + tốc độ xe:} thêm tốc độ xe, thành 9 số mỗi frame.
+\end{itemize}
+GRU nhận chuỗi 16 bước. Logistic Regression và Random Forest nhận cả chuỗi trải thành một hàng, dài $16\times 8 = 128$ hoặc $16\times 9 = 144$ số.
+
+Trung bình và độ lệch chuẩn dùng để chuẩn hóa chỉ tính trên train. Random Forest không cần chuẩn hóa vì cây chỉ so sánh từng đặc trưng với một ngưỡng.
+
+\section{Huấn luyện và chọn cấu hình}
+Tập train chỉ có 25\% chuỗi nhãn 1, nên nhóm tăng trọng số cho lớp băng qua, khoảng 3 lần so với lớp còn lại, ở cả ba mô hình. GRU được huấn luyện bằng thuật toán Adam~\cite{kingma2015adam} với hàm mất mát BCE ở công thức~\eqref{eq:bce}.
+
+Với mỗi mô hình, nhóm thử nhiều cấu hình và chọn cấu hình có AUC cao nhất trên validation (Bảng~\ref{tab:config}). Random Forest và GRU có yếu tố ngẫu nhiên nên chạy 3 seed.
+
+\begin{table}[H]
+\centering
+\caption{Cấu hình được chọn trên validation (GRU: 1 tầng, dropout 0,5, tốc độ học 0,002)}
+\label{tab:config}
+\small
+\begin{tabularx}{\textwidth}{|l|c|X|X|}
+\hline
+\textbf{Mô hình} & \textbf{Số cấu hình} & \textbf{Box} & \textbf{Box + tốc độ xe} \\ \hline
+Logistic Regression & 9 & $C = 0{,}003$ & $C = 1$ \\ \hline
+Random Forest & 36 & 300 cây, không giới hạn độ sâu, lá từ 100 mẫu & 500 cây, độ sâu 6, lá từ 1 mẫu \\ \hline
+GRU & 24 & 128 nút & 32 nút \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Quy trình đánh giá}
+Ngưỡng đổi xác suất thành ``có'' hoặc ``không'' được chọn để F1 cao nhất trên validation, sau đó giữ nguyên khi đo trên test. Kết quả test được chốt ngày 24/12/2026; từ đó nhóm không chỉnh mô hình hay ngưỡng nữa. Tập test đã được xem một lần khi chạy thử, trước khi tinh chỉnh.
+
+Độ lệch chuẩn giữa các seed chỉ cho biết dao động khi huấn luyện, không phản ánh việc có ít người trong tập đánh giá. Vì vậy nhóm dùng thêm bootstrap~\cite{efron1993bootstrap} theo người: lấy ngẫu nhiên có hoàn lại 222 người của validation, tính lại hiệu AUC, lặp 2.000 lần. Nếu khoảng 95\% của hiệu chứa 0 thì chưa đủ cơ sở nói hai mô hình khác nhau.

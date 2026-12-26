@@ -1,0 +1,56 @@
+% Overleaf: chọn pdfLaTeX. Trên máy: chạy latexmk -pdf main.tex
+% Sửa thông tin bìa ở đây, một lần cho cả hai bìa. Mỗi chương nằm trong một file ở thư mục chuong/.
+\pdfminorversion=7
+\documentclass[a4paper,12pt,oneside]{report}
+\newcommand{\LoaiBaoCao}{BÁO CÁO MÔN HỌC MÁY}
+\newcommand{\DeTai}{Dự đoán ý định băng qua đường và nguy cơ va chạm giữa người đi bộ với phương tiện bằng thị giác máy tính}
+\newcommand{\GiangVien}{TS. Trần Quang Quý}
+\newcommand{\LopHoc}{CNTT K22E}
+\newcommand{\SoNhom}{5}
+\newcommand{\NamBaoVe}{2026}
+\newcommand{\DanhSachSinhVien}{%
+  \textbf{Hoàng Văn Hải} -- DTC235200239 \\
+  & \textbf{Trần Văn Hiếu} -- DTC235200924 \\
+  & \textbf{Đỗ Trung Kiên} -- DTC235200417 \\
+  & \textbf{Lê Trần Thu Thảo} -- DTC235200695 \\}
+
+\usepackage{ictu}
+\usetikzlibrary{positioning,arrows.meta}
+\newcommand{\pms}{\,$\pm$\,}
+\addbibresource{tai_lieu.bib}
+\title{\DeTai}
+\author{Hoàng Văn Hải, Trần Văn Hiếu, Đỗ Trung Kiên, Lê Trần Thu Thảo}
+
+\emergencystretch=2em
+\begin{document}
+\InBia
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+
+\input{chuong/0_dau}
+
+\clearpage
+\tableofcontents
+\clearpage
+\addcontentsline{toc}{chapter}{DANH SÁCH BẢNG}
+\listoftables
+\clearpage
+\addcontentsline{toc}{chapter}{DANH SÁCH HÌNH VẼ}
+\listoffigures
+\input{chuong/0_viet_tat}
+
+\clearpage
+\pagenumbering{arabic}
+\input{chuong/1_mo_dau}
+\input{chuong/2_ly_thuyet}
+\input{chuong/3_du_lieu_phuong_phap}
+\input{chuong/4_ket_qua}
+\input{chuong/5_he_thong}
+\input{chuong/6_ket_luan}
+
+\clearpage
+{\emergencystretch=3em\sloppy
+\printbibliography[heading=bibintoc,title={TÀI LIỆU THAM KHẢO}]}
+
+\input{chuong/7_nhan_xet_gv}
+\end{document}

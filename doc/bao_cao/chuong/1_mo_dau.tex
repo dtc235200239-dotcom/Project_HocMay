@@ -1,0 +1,26 @@
+\mychapter{0}{MỞ ĐẦU}
+\addcontentsline{toc}{chapter}{MỞ ĐẦU}
+
+\section*{Lý do chọn đề tài}
+Người đi bộ không có gì bảo vệ khi va chạm với xe. Người lái xe có kinh nghiệm thường đoán trước ai sắp bước xuống đường để giảm tốc sớm. Nếu máy tính làm được việc tương tự từ camera trước xe, hệ thống có thể cảnh báo sớm một đến hai giây.
+
+Về mặt học máy, đây là bài toán phân loại nhị phân trên chuỗi thời gian, có dữ liệu lệch lớp và dễ bị rò rỉ dữ liệu. Vì vậy, đề tài phù hợp để so sánh học máy truyền thống với học sâu, và để thực hành đánh giá mô hình một cách cẩn thận.
+
+\section*{Mục tiêu nghiên cứu}
+\begin{itemize}
+\item Huấn luyện và so sánh ba mô hình dự đoán người đi bộ có sắp băng qua đường hay không: Logistic Regression, Random Forest và GRU.
+\item Đo ảnh hưởng của tốc độ xe đến kết quả dự đoán.
+\item Kiểm tra mô hình có dùng được trên dữ liệu khác với dữ liệu huấn luyện hay không.
+\item Ghép mô hình vào một hệ thống minh họa: nhận video, trả về xác suất băng qua và mức rủi ro của từng người.
+\end{itemize}
+
+\section*{Đối tượng và phạm vi nghiên cứu}
+Đối tượng là người đi bộ trong video quay từ camera gắn trước xe. Mô hình được huấn luyện và đánh giá trên bộ dữ liệu PIE~\cite{rasouli2019pie}, thử thêm trên JAAD~\cite{rasouli2017jaad} và 22 video đường Việt Nam.
+
+Nhóm dùng YOLO và ByteTrack có sẵn, không huấn luyện lại. Đề tài không dự đoán tai nạn thật: mức rủi ro chỉ là ước lượng theo luật, không dùng để điều khiển xe.
+
+\section*{Phương pháp nghiên cứu}
+Nhóm tạo đặc trưng từ nhãn có sẵn của PIE, chia dữ liệu sao cho một người không nằm ở hai tập, chọn tham số trên tập validation và báo cáo kết quả trên tập test. Độ tin cậy của chênh lệch giữa các mô hình được kiểm tra bằng bootstrap.
+
+\section*{Cấu trúc báo cáo}
+Chương 1 trình bày cơ sở lý thuyết. Chương 2 mô tả dữ liệu và phương pháp thực nghiệm. Chương 3 là kết quả và phân tích ba mô hình. Chương 4 mô tả hệ thống minh họa và kết quả thử trên video. Cuối cùng là kết luận và hướng phát triển.
