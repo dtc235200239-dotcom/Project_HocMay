@@ -47,11 +47,6 @@ Mỗi người nhận một phần để giải thích và viết vào mục so 
 
 - [ ] Họp một buổi: cùng đọc `results/compare_test.csv`, mỗi người giải thích phần đã nhận.
 - [ ] Thống nhất phần hạn chế và kết luận. Mỗi người viết một đoạn về phần mình.
-- [ ] **Soát nhãn 22 video Việt Nam**, vì nhãn sai thì mọi con số đo được đều sai. Nhãn hiện tại chưa ai soát lại, nên con số 85% chỉ để tham khảo. Hải gửi riêng video và file nhãn, không đưa lên GitHub:
-
-  | Hải | Hiếu | Kiên | Thảo |
-  |---|---|---|---|
-  | `video_hieu1` đến `video_hieu5` | `video_01` đến `video_05`, `test` | `video_06` đến `video_10`, `test2` | `video_11` đến `video_15` |
 
 Ai cũng phải nắm hết các phần trên. Tài liệu: [Đánh giá mô hình](ly_thuyet/02_Danh_gia_mo_hinh.md), [Câu hỏi vấn đáp](Cau_hoi_van_dap.md).
 
@@ -78,6 +73,7 @@ Ai cũng phải nắm hết các phần trên. Tài liệu: [Đánh giá mô hì
 - [x] Chạy `train_colab` từ đầu đến cuối, lưu bản có kết quả lên GitHub.
 - [x] Tự thử: bỏ dropout của GRU. Đã có script `src/gru_dropout.py` và nhận xét ở [bài GRU](ly_thuyet/01_GRU.md#6-kết-quả-tinh-chỉnh). `train_colab` mục 6 chạy lại phần này.
 - [x] Phân tích: vì sao mô hình học ở đâu thì hợp với nơi đó, xem [Nhận xét kết quả](Nhan_xet_ket_qua.md#3-mô-hình-có-dùng-được-ngoài-pie-không).
+- [ ] **Kiểm tra nhãn 22 video Việt Nam** (79 người), vì nhãn sai thì mọi con số đo được đều sai. Khi chưa kiểm tra xong, con số 85% chỉ để tham khảo. Video và file nhãn không đưa lên GitHub.
 - [ ] Báo cáo: giới thiệu, bài toán, lý thuyết GRU (công thức hai cổng), thí nghiệm tinh chỉnh, thử trên dữ liệu mới.
 - [x] [Tóm tắt](Tom_tat_tung_phan.md#hải-gru-và-khả-năng-tổng-quát-hóa) và slide phần mình (slide Hải giữ trên máy).
 
@@ -168,7 +164,7 @@ Không phải trọng tâm của môn học. Làm sau phần học máy, mỗi n
 
 | Người | Việc |
 |---|---|
-| Hải | Ghép báo cáo, xuất và nộp PDF |
+| Hải | Kiểm tra nhãn 22 video Việt Nam; ghép báo cáo, xuất và nộp PDF |
 | Hiếu | Kiểm tra demo trên máy trình bày theo [danh sách chuẩn bị](Kiem_tra_web_24-12.md#chuẩn-bị-máy-trình-bày) |
 | Kiên | Đối chiếu số liệu giữa báo cáo, slide và kết quả code |
 | Thảo | Ghép slide cả nhóm, quay lại video demo dự phòng |
