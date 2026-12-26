@@ -16,6 +16,7 @@
 \begin{itemize}
 \item Mô hình dựa nhiều vào chuyển động của chính chiếc xe: GRU báo nhầm 67\% khi xe gần dừng và bỏ sót 49\% khi xe đang chạy. Random Forest sai ở phần lớn các chuỗi giống GRU, nên đổi mô hình mà giữ nguyên đầu vào thì khó khắc phục.
 \item AUC của GRU giảm từ 0,867 trên PIE xuống 0,672 trên JAAD, nên chưa thể coi là dùng được ở mọi nơi.
+\item Trên 6 video Việt Nam giữ riêng, mức cảnh báo chỉ đúng khoảng 66\% số người, so với 85\% trên 22 video đã dùng khi xây dựng hệ thống. Hệ thống còn báo thừa nhiều với người đứng ở lề.
 \item Mẫu Việt Nam nhỏ, nhãn do nhóm tự gán và chưa kiểm tra chéo.
 \item Mức rủi ro dựa trên các ngưỡng do nhóm đặt, không kiểm chứng được bằng dữ liệu va chạm thật.
 \end{itemize}
@@ -25,4 +26,5 @@
 \item Thêm tư thế, hướng nhìn của người đi bộ và trạng thái đèn giao thông.
 \item Đưa chuyển động của cảnh nền vào GRU, thay vì chỉ dùng ở bộ lọc cảnh báo.
 \item Thu thêm video Việt Nam, nhất là người đứng ở lề mà không qua đường, và kiểm tra chéo nhãn.
+\item Bổ sung dữ liệu quay từ xe máy, giảm việc đứt ID khi người xuất hiện đột ngột và loại phần tay người lái khỏi kết quả phát hiện.
 \end{itemize}

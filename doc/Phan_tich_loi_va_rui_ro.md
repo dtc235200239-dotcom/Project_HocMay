@@ -89,7 +89,7 @@ Luật trên vẫn báo thừa với người đứng ở lề, người ở xa 
 
 ![ROC và độ quan trọng của đặc trưng](../project/results/alert_filter.png)
 
-**Mức đúng nên trích dẫn cho video Việt Nam: khoảng 85%** (67/79 người). Chọn ngưỡng trên các video khác rồi chấm trên video còn lại cũng được 67/79; trước khi có bộ lọc, đo cùng cách là 60/79 (76%). Mẫu nhỏ nên khoảng 95% là 75% đến 92%.
+**Mức đúng trên 22 video Việt Nam: khoảng 85%** (67/79 người). Luôn nói kèm con số trên 6 video giữ riêng: khoảng 66% (35/53), xem [Nhận xét kết quả](Nhan_xet_ket_qua.md#kiểm-tra-trên-6-video-giữ-riêng). Chọn ngưỡng trên các video khác rồi chấm trên video còn lại cũng được 67/79; trước khi có bộ lọc, đo cùng cách là 60/79 (76%). Mẫu nhỏ nên khoảng 95% là 75% đến 92%.
 
 **Cái giá:** trên JAAD test, số người không được cảnh báo lần nào trong 2 giây trước khi băng qua tăng từ 14% lên 21%.
 

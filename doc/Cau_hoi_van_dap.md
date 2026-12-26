@@ -18,7 +18,7 @@ Che cột trả lời, tự nói trước rồi mới xem. Câu hỏi riêng c�
 
 | Câu hỏi | Trả lời ngắn |
 |---|---|
-| Độ chính xác bao nhiêu %? | Trên PIE test, GRU đúng 86,8% số chuỗi, Random Forest 88,1%, còn luôn đoán "không" đã được 71,9%. Trên 22 video Việt Nam, mức cảnh báo đúng khoảng 85% số người. |
+| Độ chính xác bao nhiêu %? | Trên PIE test, GRU đúng 86,8% số chuỗi, Random Forest 88,1%, còn luôn đoán "không" đã được 71,9%. Trên 22 video Việt Nam, mức cảnh báo đúng khoảng 85% số người; trên 6 video chưa từng dùng thì khoảng 66%. |
 | Mô hình nào tốt nhất? | Trên test: chỉ box thì RF (AUC 0,930), có tốc độ thì LR (0,931). Chênh lệch chưa đủ rõ để xếp hạng. |
 | Vì sao học sâu không thắng? | Có thể do ít người, chuỗi ngắn, và đặc trưng "thay đổi so với frame đầu" đã chứa thông tin chuyển động. Đây là giả thuyết. |
 | Vì sao web dùng GRU? | Video tải lên không có tốc độ xe nên phải dùng bản chỉ có box. Validation không cho thấy RF hơn GRU rõ rệt, và nhóm chọn GRU từ kế hoạch ban đầu. |
@@ -30,7 +30,8 @@ Che cột trả lời, tự nói trước rồi mới xem. Câu hỏi riêng c�
 
 | Câu hỏi | Trả lời ngắn |
 |---|---|
-| Dùng được ở Việt Nam không? | Mới ở mức thử nghiệm. Trên 22 video nhóm tự gán nhãn, cảnh báo đủ 48/48 người qua đường, còn báo thừa 12/31 người không qua. |
+| Dùng được ở Việt Nam không? | Mới ở mức thử nghiệm. Trên 22 video nhóm tự gán nhãn, cảnh báo đủ 48/48 người qua đường, còn báo thừa 12/31 người không qua. Trên 6 video giữ riêng: cảnh báo được 21/25 người qua đường, báo thừa 14/28 người không qua. |
+| Vì sao video mới chỉ đúng 66% mà video cũ đúng 85%? | Một số ngưỡng được chọn trên chính video cũ nên số cũ có thể lạc quan. Video mới lại có 4 trong 6 video quay từ xe máy, khác góc quay của PIE. Nhóm giữ riêng 6 video này, không huấn luyện, để biết hệ thống làm được bao nhiêu khi gặp video lạ. |
 | Tải một video lên thì biết đúng bao nhiêu %? | Không biết được nếu chưa có người xem và ghi ai thực sự qua đường. Xác suất trên web là khả năng người đó băng qua, không phải độ chính xác. |
 | Có xử lý người đi xe máy không? | Hệ thống nhận ra và bỏ qua họ, không cảnh báo. Trên 15 video, bỏ đúng 264/304 ID đi xe, không bỏ nhầm ai đang qua đường. |
 | Chỗ đông người thì sao? | Chưa đo riêng với luật hiện tại. Với luật cũ, cảnh đông đúng 21/31 (68%), cảnh vắng 18/26 (69%), nhưng mẫu chỉ có 3 video đông. |

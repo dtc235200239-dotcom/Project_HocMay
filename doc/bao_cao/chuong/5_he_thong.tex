@@ -103,7 +103,31 @@ Việt Nam: người không qua bị báo CAO & 9/31 & \textbf{3/31} \\ \hline
 
 Đổi lại việc bớt báo thừa, tỷ lệ bỏ sót trên JAAD tăng từ 41\% lên 47\% số chuỗi (Bảng~\ref{tab:filter}). Tính theo người, số người không được cảnh báo lần nào trong 2 giây trước khi băng qua tăng từ 14\% lên 21\%. Đây là cái giá đáng kể, vì bỏ sót nguy hiểm hơn báo thừa.
 
-Trên 22 video Việt Nam, mức cảnh báo đúng cho 67/79 người, khoảng 85\% (khoảng 95\%: 75\% đến 92\%), coi từ TRUNG BÌNH trở lên là ``sẽ qua đường''. Khi chọn ngưỡng trên các video khác rồi chấm trên video còn lại, kết quả vẫn là 67/79; cũng đo theo cách này, trước khi có bộ lọc chỉ đúng 60/79, khoảng 76\%. Con số 60/79 thấp hơn mức 62/79 suy ra từ Bảng~\ref{tab:filter} (48 người qua đường và 14 người không qua) vì bảng dùng luật với ngưỡng cố định. Một số ngưỡng được chọn trên chính các video dùng để đo và nhãn do nhóm tự gán, nên kết quả có thể lạc quan. Các bộ dữ liệu không có nhãn va chạm, nên nhóm không tính được độ chính xác của mức rủi ro.
+Trên 22 video Việt Nam, mức cảnh báo đúng cho 67/79 người, khoảng 85\% (khoảng 95\%: 75\% đến 92\%), coi từ TRUNG BÌNH trở lên là ``sẽ qua đường''. Khi chọn ngưỡng trên các video khác rồi chấm trên video còn lại, kết quả vẫn là 67/79; cũng đo theo cách này, trước khi có bộ lọc chỉ đúng 60/79, khoảng 76\%. Con số 60/79 thấp hơn mức 62/79 suy ra từ Bảng~\ref{tab:filter} (48 người qua đường và 14 người không qua) vì bảng dùng luật với ngưỡng cố định. Một số ngưỡng được chọn trên chính các video dùng để đo và nhãn do nhóm tự gán, nên kết quả có thể lạc quan.
+
+\textbf{Kiểm tra trên 6 video giữ riêng.} Nhóm chạy nguyên hệ thống trên 6 video Việt Nam chưa từng dùng (Bảng~\ref{tab:vnmoi}). Mức cảnh báo chỉ đúng cho 35/53 người, khoảng 66\% (khoảng 95\%: 53\% đến 77\%), thấp hơn mức 85\% ở trên. Vì vậy, không nên coi 85\% là độ chính xác khi gặp video mới.
+
+\begin{table}[H]
+\centering
+\caption{Mức cảnh báo trên 22 video đã dùng khi xây dựng và 6 video giữ riêng}
+\label{tab:vnmoi}
+\begin{tabular}{|l|c|c|}
+\hline
+ & \textbf{22 video} & \textbf{6 video giữ riêng} \\ \hline
+Mức cảnh báo đúng & 67/79 (85\%) & 35/53 (66\%) \\ \hline
+Người qua đường được cảnh báo & 48/48 & 21/25 \\ \hline
+Người không qua bị cảnh báo & 12/31 & 14/28 \\ \hline
+\end{tabular}
+\end{table}
+
+Phần lớn lỗi là báo thừa với người đứng trên vỉa hè hoặc sát mép đường. Một nguyên nhân có thể là góc quay: 4 trong 6 video quay từ xe máy (đúng 32/49 người), còn PIE quay từ ô tô. Hai video quay từ ô tô chỉ có 4 người nên chưa đủ để so sánh. Có hai lỗi đáng chú ý:
+\begin{itemize}
+\item Một người bước từ dải cây ra đường nhưng hệ thống không báo. YOLO có phát hiện người này, nhưng ID bị đứt, đoạn cuối chỉ liền 9 frame trong khi GRU cần 16 frame.
+\item Bàn tay của người lái xe máy bị nhận nhầm thành người đi bộ.
+\end{itemize}
+Người được đếm theo ID nên một người có thể được tính hơn một lần khi ID bị nhảy. Người bị bỏ sót ở trên được tính là một lần cảnh báo sai.
+
+Các bộ dữ liệu không có nhãn va chạm, nên nhóm không tính được độ chính xác của mức rủi ro.
 
 \section{Giao diện web}
 % Người phụ trách: Thảo

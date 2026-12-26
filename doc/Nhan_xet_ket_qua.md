@@ -7,7 +7,7 @@ Dùng để trả lời câu hỏi và làm nguồn cho báo cáo.
 1. **Chưa mô hình nào chứng tỏ được là tốt nhất.** Trên test, Random Forest cao nhất khi chỉ dùng box, Logistic Regression cao nhất khi có thêm tốc độ xe, nhưng chênh lệch còn trong mức dao động do ít người.
 2. **Tốc độ xe giúp Logistic Regression rõ rệt.** GRU tăng ít hơn, Random Forest không tăng rõ.
 3. **Ra khỏi PIE thì kém hơn hẳn:** AUC của GRU trên JAAD chỉ khoảng 0,68.
-4. **Trên 22 video Việt Nam, mức cảnh báo đúng khoảng 85%** (67/79 người, nhãn do nhóm tự gán).
+4. **Trên 22 video Việt Nam, mức cảnh báo đúng khoảng 85%** (67/79 người, nhãn do nhóm tự gán). **Trên 6 video giữ riêng, chưa từng dùng, chỉ còn khoảng 66%** (35/53 người).
 
 ## 1. So sánh ba mô hình (test, đã chốt)
 
@@ -69,6 +69,24 @@ Video camera hành trình lấy trên mạng, phần lớn từ kênh YouTube Ca
 
 **Mức cảnh báo đúng khoảng 85%** (67/79 người, 22 video), coi từ TRUNG BÌNH trở lên là "sẽ qua đường". Cảnh báo đủ 48/48 người qua đường, báo thừa 12/31 người không qua. Trước khi có bộ lọc cảnh báo thừa là 76%. Cách đo: [Phân tích ca sai](Phan_tich_loi_va_rui_ro.md#4-bộ-lọc-cảnh-báo-thừa).
 
+### Kiểm tra trên 6 video giữ riêng
+
+Hải cung cấp ngày 27/12. **Sáu video này chỉ để kiểm tra: không huấn luyện, không chọn ngưỡng, không sửa luật theo chúng.** Khi sửa hệ thống theo lỗi tìm thấy ở đây thì phải có video mới khác để đo lại.
+
+| | 22 video đã dùng khi xây dựng | 6 video giữ riêng |
+|---|---|---|
+| Mức cảnh báo đúng | 67/79 (85%) | **35/53 (66%)**, khoảng 95%: 53% đến 77% |
+| Người qua đường được cảnh báo | 48/48 | 21/25 |
+| Người không qua bị cảnh báo | 12/31 | 14/28 |
+
+- **Vì sao thấp hơn:** một số ngưỡng của luật được chọn trên chính 22 video cũ. Ngoài ra 4 trong 6 video mới quay từ xe máy (đúng 32/49), còn PIE quay từ ô tô. Hai video ô tô chỉ có 4 người nên chưa kết luận được là do góc quay.
+- **Báo thừa** chủ yếu với người đứng trên vỉa hè hoặc sát mép đường.
+- **Bỏ sót đáng lo nhất:** một phụ nữ bước từ dải cây ra đường (video 3, giây 5,3 đến 6,5) mà hệ thống không báo. YOLO có thấy, nhưng ID bị đứt, đoạn cuối chỉ liền 9 frame, GRU cần 16.
+- **Lỗi mới:** tay người lái xe máy bị nhận thành người đi bộ (video 2), không tính vào 53 người.
+- **Cách đếm:** theo ID, nên một người có thể được tính hơn một lần. Người ở quá xa hoặc không rõ có qua không thì không tính. Nhãn gán từ ảnh, chưa ai kiểm tra lại, nên 66% là số tạm.
+
+Nguồn: 2 video từ [Camera giao thông](https://youtu.be/yIdoFH1vltA), 4 video từ các tài khoản TikTok @thanhotaybac, @admin66367 (2 đoạn) và @cauhaile.
+
 **Bỏ qua người đi xe máy.** YOLO nhận cả người đi xe máy là "người". `rider.py` tìm thêm xe máy và bỏ qua ID có xe máy dưới người ở ít nhất 60% số lần kiểm tra:
 
 | 15 video | Chưa lọc | Có lọc |
@@ -117,6 +135,6 @@ YOLO không thấy người thì hệ thống không cảnh báo gì.
 | "Thêm tốc độ xe giúp Logistic Regression rõ rệt" | "Tốc độ xe luôn giúp mọi mô hình" |
 | "Đã thử thêm JAAD, chưa thấy cải thiện rõ" | "Thêm dữ liệu không có ích" |
 | "AUC 0,913 là trên PIE; sang JAAD chỉ còn khoảng 0,68" | "Hệ thống trên web đạt AUC 0,913" |
-| "Trên video Việt Nam, mức cảnh báo đúng khoảng 85%, mẫu 79 người, nhóm tự gán nhãn" | "Hệ thống đúng 90%" |
+| "Trên 22 video Việt Nam đã dùng khi xây dựng, mức cảnh báo đúng khoảng 85%; trên 6 video chưa từng dùng thì khoảng 66%. Nhãn chưa kiểm tra chéo" | "Hệ thống đúng 85%", "Hệ thống đúng 90%" |
 
 Lệnh chạy lại từng phần: [Hướng dẫn chạy](Huong_dan_chay.md#các-lệnh).

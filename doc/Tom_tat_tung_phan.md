@@ -85,6 +85,7 @@ GRU không vượt mô hình truyền thống, nhưng chênh lệch giữa ba m�
 | JAAD test, báo thừa người không băng qua | 47% | 40% |
 | JAAD test, bỏ sót người sắp băng qua | 41% | 47% |
 | 22 video Việt Nam, mức cảnh báo đúng | 76% | khoảng 85% |
+| 6 video Việt Nam giữ riêng, mức cảnh báo đúng | chưa đo | khoảng 66% |
 
 **Hạn chế.** Không có nhãn va chạm nên không tính được độ chính xác của mức rủi ro. Các ngưỡng do nhóm đặt. TTC sai khi box bị cắt, bị che hoặc người đổi tư thế.
 
