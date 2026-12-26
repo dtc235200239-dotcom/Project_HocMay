@@ -1,8 +1,8 @@
 # Phần trình bày của Hải
 
-Gồm hai phần: lời nói 5 phút tối 24/12 và nội dung slide cho buổi báo cáo. Hình nằm trong `project/results/`.
+Gồm lời nói 5 phút và nội dung slide. Hình nằm trong `project/results/`.
 
-## 1. Nói 5 phút tối nay: GRU và đánh giá mô hình
+## 1. Nói 5 phút: GRU và đánh giá mô hình
 
 Đọc thành tiếng 2–3 lần, rồi nói lại bằng lời của mình.
 
@@ -18,7 +18,7 @@ Gồm hai phần: lời nói 5 phút tối 24/12 và nội dung slide cho buổi
 
 **Chống overfitting (khoảng 1 phút, mở hình `gru_learning_curve.png`)**
 
-> Đường train tăng đều, còn validation cao nhất ở epoch 3 rồi giảm và dao động. Từ đó mô hình bắt đầu thuộc lòng train. Vì vậy nhóm dừng sớm: 8 epoch không tốt hơn thì dừng và lấy lại bản ở epoch 3. Nhóm cũng dùng dropout 0,5, tức là khi huấn luyện tắt ngẫu nhiên một nửa số nút.
+> Đường train tăng đều, còn validation cao nhất ở epoch 3 rồi giảm và dao động. Từ đó mô hình bắt đầu thuộc lòng train. Vì vậy nhóm dừng sớm: 8 epoch không tốt hơn thì dừng và lấy lại bản ở epoch 3. Nhóm cũng dùng dropout 0,5, tức là khi huấn luyện tắt ngẫu nhiên một nửa số nút. Khi thử bỏ dropout, bản dừng sớm vẫn đạt AUC như cũ, nên dừng sớm là cách chính, dropout là lớp bảo vệ thêm.
 
 **Đánh giá (khoảng 1 phút)**
 
@@ -32,7 +32,7 @@ Gồm hai phần: lời nói 5 phút tối 24/12 và nội dung slide cho buổi
 
 ## 2. Nội dung slide
 
-Tám slide. Thảo thống nhất thiết kế cho cả nhóm, nên ở đây chỉ có nội dung.
+Chín slide đã dựng sẵn theo mẫu PowerPoint của ICTU: [Slide_Hai.pptx](slide/Slide_Hai.pptx) (sửa được, có lời nói trong phần ghi chú của từng slide) và [bản PDF](slide/Slide_Hai.pdf) để xem nhanh. Các bạn khác dùng cùng mẫu để Thảo ghép lại thành một bộ. Máy không có PowerPoint thì mở bằng Google Slides.
 
 **Mở đầu**
 
@@ -47,7 +47,7 @@ Tám slide. Thảo thống nhất thiết kế cho cả nhóm, nên ở đây ch
 | # | Tiêu đề slide | Nội dung trên slide | Hình |
 |---|---|---|---|
 | 4 | GRU nhớ xa hơn nhờ hai cổng | 16 frame × 8 số → GRU 128 nút → dropout 0,5 → xác suất | Bốn công thức GRU |
-| 5 | Dừng sớm vì mô hình bắt đầu thuộc lòng train | Thử 24 cấu hình, mỗi cấu hình 3 seed. Giữ epoch 3 | `gru_learning_curve.png` |
+| 5 | Dừng sớm trước khi mô hình học thuộc train | Giữ epoch 3. Thử bỏ dropout: dừng sớm thì vẫn 0,866, học tiếp đến epoch 20 thì còn 0,822. Tinh chỉnh 24 cấu hình, mỗi cấu hình 3 seed | `gru_learning_curve.png` |
 
 **So sánh và kết luận**
 
@@ -55,6 +55,31 @@ Tám slide. Thảo thống nhất thiết kế cho cả nhóm, nên ở đây ch
 |---|---|---|---|
 | 6 | Ba mô hình khá sát nhau trên test | Chỉ box: RF 0,930. Có tốc độ: LR 0,931 | `roc_test.png` hoặc bảng AUC |
 | 7 | Dữ liệu chưa đủ để xếp hạng | Bootstrap theo 222 người. Chỉ tốc độ xe giúp LR là rõ rệt | `bootstrap_val.png` |
-| 8 | Hệ thống chạy được, nhưng còn dựa vào chuyển động của xe | Xe gần dừng: báo nhầm 67%. Xe đang chạy: bỏ sót 49%. Hướng tiếp: tư thế người, bù chuyển động xe, dữ liệu Việt Nam | Không |
+| 8 | Ra khỏi PIE, GRU kém đi rõ rệt | Học trên PIE: AUC 0,867 trên PIE, chỉ 0,672 trên JAAD. Học tiếp video Việt Nam: báo nhầm từ 28 còn 9 đến 11, trong 29 người | Biểu đồ cột PIE và JAAD |
+| 9 | Chạy được, nhưng còn dựa vào chuyển động của xe | Xe gần dừng: báo nhầm 67%. Xe đang chạy: bỏ sót 49%. Hướng tiếp: tư thế người, đưa chuyển động nền vào GRU, thêm video Việt Nam | Không |
 
-Giữa slide 5 và 6 là phần của Thảo (LR, dữ liệu), Kiên (RF, rủi ro) và Hiếu (YOLO, ByteTrack, ghép hệ thống). Demo web nên đặt ngay trước slide 8.
+Giữa slide 5 và 6 là phần của Thảo (LR, dữ liệu), Kiên (RF, rủi ro) và Hiếu (YOLO, ByteTrack, ghép hệ thống). Demo web nên đặt ngay trước slide 9.
+
+## 3. Slide chung của nhóm
+
+[Slide_nhom.pptx](slide/Slide_nhom.pptx) có 17 slide, lời nói nằm trong phần ghi chú. Đây là bản nháp, mỗi người sửa lại phần mình.
+
+| Slide | Nội dung | Người nói |
+|---|---|---|
+| 1 | Dự đoán người đi bộ sắp băng qua đường | Hải |
+| 2 | Từ video đến mức rủi ro của từng người | Hải |
+| 3 | Chia dữ liệu theo set để không rò rỉ | Thảo |
+| 4 | Tốc độ xe là tín hiệu mạnh nhất của Logistic Regression | Thảo |
+| 5 | Ở ngưỡng 0,5, không cân bằng lớp thì sót 2/3 | Thảo |
+| 6 | Lá quá nhỏ làm Random Forest học thuộc train | Kiên |
+| 7 | Random Forest dựa vào chuyển động hơn là vị trí | Kiên |
+| 8 | GRU nhớ xa hơn nhờ hai cổng | Hải |
+| 9 | Dừng sớm trước khi mô hình học thuộc train | Hải |
+| 10 | Thêm tốc độ xe giúp GRU bớt báo nhầm | Hiếu |
+| 11 | Trên test, ba mô hình khá sát nhau | Hiếu |
+| 12 | Dữ liệu chưa đủ để xếp hạng ba mô hình | Kiên |
+| 13 | Ra khỏi PIE, GRU kém đi rõ rệt | Hải |
+| 14 | YOLO yếu với người bị che và người ở xa | Hiếu |
+| 15 | Random Forest thứ hai lọc bớt cảnh báo thừa | Kiên |
+| 16 | Demo: đưa video vào, xem mức rủi ro từng người | Thảo |
+| 17 | Chạy được, nhưng còn dựa vào chuyển động của xe | Hải |
