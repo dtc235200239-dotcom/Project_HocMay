@@ -21,26 +21,7 @@ Hệ thống nhận một video quay từ trước xe và xử lý qua sáu bư�
 \label{fig:pipeline}
 \end{figure}
 
-Các bước được tách thành từng file riêng, nhận và trả về dữ liệu rõ ràng (Bảng~\ref{tab:modules}), nên có thể thay một bước mà không phải sửa các bước khác.
-
-\begin{table}[H]
-\centering
-\caption{Các thành phần của hệ thống}
-\label{tab:modules}
-\small
-\begin{tabularx}{\textwidth}{|l|X|X|}
-\hline
-\textbf{File} & \textbf{Đầu vào} & \textbf{Đầu ra} \\ \hline
-\texttt{tracking.py} & Video & Box, ID và độ tin cậy ở từng frame \\ \hline
-\texttt{rider.py} & Box của người và của xe máy & ID nào đang đi xe máy \\ \hline
-\texttt{motion.py} & Hai ảnh cách nhau 0,1 giây & Mức dịch của cảnh nền, xe dừng hay chạy \\ \hline
-\texttt{predict.py} & 16 box của một người & Xác suất băng qua \\ \hline
-\texttt{risk.py} & Xác suất, 16 box & TTC và mức rủi ro \\ \hline
-\texttt{alert\_filter.py} & Mức rủi ro, chuyển động & Mức rủi ro sau khi bớt báo thừa \\ \hline
-\texttt{pipeline.py} & Video & Video đã vẽ và file JSON kết quả \\ \hline
-\texttt{app.py} & Video người dùng tải lên & Giao diện web \\ \hline
-\end{tabularx}
-\end{table}
+Các bước được tách thành từng file riêng, nhận và trả về dữ liệu rõ ràng, nên có thể thay một bước mà không phải sửa các bước khác.
 
 \section{Phát hiện và theo dõi}
 % Người phụ trách: Hiếu
@@ -88,12 +69,12 @@ Người đi bộ bị bỏ nhầm & -- & 2/77 \\ \hline
 \end{tabular}
 \end{table}
 
-Phần còn sót chủ yếu là khi xe bị che hoặc ở quá xa. Các ngưỡng được chọn trên chính 15 video này nên kết quả có thể lạc quan.
+Bảng~\ref{tab:rider} cho thấy cách này bỏ qua đúng 87\% số ID đi xe. Phần còn sót chủ yếu là khi xe bị che hoặc ở quá xa. Các ngưỡng được chọn trên chính 15 video này nên kết quả có thể lạc quan.
 
 \subsection{Chất lượng phát hiện và theo dõi}
 Bảng~\ref{tab:yolo} so box của YOLO với nhãn JAAD trên 35 clip chọn đều (cứ 10 clip lấy 1), gồm 352 người và 43.366 box người gán.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Tỷ lệ box tìm thấy trên 35 clip JAAD (IoU từ 0,5)}
 \label{tab:yolo}
@@ -159,7 +140,7 @@ THẤP & Các trường hợp còn lại \\ \hline
 
 \textbf{Luật được sửa thế nào?} Bản đầu tiên báo thừa nhiều với người đứng yên. Nhóm sửa hai lần, đo trên 24.638 chuỗi của 320 clip JAAD và 15 video Việt Nam (Bảng~\ref{tab:rules}). Lần thứ hai yêu cầu người ở sát mép ảnh phải đang đi vào giữa, và ``đủ gần'' luôn kèm dịch ngang.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Kết quả của luật rủi ro qua các lần sửa}
 \label{tab:rules}
@@ -211,7 +192,7 @@ Z = \frac{0{,}57\times 1{,}65}{h}, \qquad X = |x - 0{,}5|\cdot\frac{1{,}65}{h},
 \end{equation}
 với $Z$ là khoảng cách phía trước, $X$ là độ lệch sang bên, tính bằng mét, và 0,57 là tiêu cự chia cho chiều rộng ảnh, đo từ PIE. Với ví dụ ở trên, $h = 0{,}174$ và $x = 0{,}62$ nên người đó cách khoảng 5,4 m và lệch 1,1 m. Độ lệch sang bên không phụ thuộc tiêu cự nên đáng tin hơn; khoảng cách phía trước chỉ gần đúng khi đổi camera. Trên video Việt Nam, người qua đường lệch 1,9 m, còn người bị báo thừa lệch 5,5 m (trung vị), nên độ lệch này có ích cho việc lọc.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Kết quả trước và sau khi thêm bộ lọc cảnh báo thừa}
 \label{tab:filter}
@@ -228,11 +209,11 @@ Việt Nam: người không qua bị báo CAO & 9/31 & \textbf{3/31} \\ \hline
 
 Đổi lại việc bớt báo thừa, tỷ lệ bỏ sót trên JAAD tăng từ 41\% lên 47\% số chuỗi (Bảng~\ref{tab:filter}). Tính theo người, số người không được cảnh báo lần nào trong 2 giây trước khi băng qua tăng từ 14\% lên 21\%. Đây là cái giá đáng kể, vì bỏ sót nguy hiểm hơn báo thừa.
 
-Trên 22 video Việt Nam, mức cảnh báo đúng cho 67/79 người, khoảng 85\% (khoảng 95\%: 75\% đến 92\%), coi từ TRUNG BÌNH trở lên là ``sẽ qua đường''. Khi chọn ngưỡng trên các video khác rồi chấm trên video còn lại, kết quả vẫn là 67/79; cũng đo theo cách này, trước khi có bộ lọc chỉ đúng 60/79, khoảng 76\%. Con số 60/79 thấp hơn mức 62/79 suy ra từ Bảng~\ref{tab:filter} (48 người qua đường và 14 người không qua) vì bảng dùng luật với ngưỡng cố định. Một số ngưỡng được chọn trên chính các video dùng để đo và nhãn do nhóm tự gán, nên kết quả có thể lạc quan.
+Trên 22 video Việt Nam, mức cảnh báo đúng cho 67/79 người, khoảng 85\% (khoảng 95\%: 75\% đến 92\%), coi từ TRUNG BÌNH trở lên là ``sẽ qua đường''. Khi chọn ngưỡng trên các video khác rồi chấm trên video còn lại, kết quả vẫn là 67/79; cũng đo theo cách này, trước khi có bộ lọc chỉ đúng 60/79, khoảng 76\%. Một số ngưỡng được chọn trên chính các video dùng để đo và nhãn do nhóm tự gán, nên kết quả có thể lạc quan.
 
 \textbf{Kiểm tra trên 6 video giữ riêng.} Nhóm chạy nguyên hệ thống trên 6 video Việt Nam chưa từng dùng (Bảng~\ref{tab:vnmoi}). Mức cảnh báo chỉ đúng cho 35/53 người, khoảng 66\% (khoảng 95\%: 53\% đến 77\%), thấp hơn mức 85\% ở trên. Vì vậy, không nên coi 85\% là độ chính xác khi gặp video mới.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Mức cảnh báo trên 22 video đã dùng khi xây dựng và 6 video giữ riêng}
 \label{tab:vnmoi}
@@ -266,54 +247,20 @@ Giao diện viết bằng Streamlit, gồm hai trang. Trang ``Dự đoán \& c�
 \label{fig:web}
 \end{figure}
 
-Bên dưới là diễn biến theo thời gian của người được chọn: xác suất băng qua kèm ngưỡng 0,57 và TTC kèm hai ngưỡng 3 giây, 6 giây (Hình~\ref{fig:web-time}). Ở clip này, xác suất giảm vào cuối đoạn, khi người đã đi qua gần hết phía trước xe.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.85\textwidth]{hinh/web_dien_bien.png}
-\caption{Xác suất băng qua và TTC theo thời gian của người ID 2 trong clip 0044}
-\label{fig:web-time}
-\end{figure}
+Bên dưới là diễn biến theo thời gian của người được chọn: xác suất băng qua kèm ngưỡng 0,57 và TTC kèm hai ngưỡng 3 giây, 6 giây. Ở clip này, xác suất giảm vào cuối đoạn, khi người đã đi qua gần hết phía trước xe.
 
 Trang ``So sánh mô hình'' hiển thị kết quả của ba mô hình trên tập validation hoặc test, với hai kiểu đầu vào (Hình~\ref{fig:web-compare}). Các số trên trang được đọc từ file kết quả đã lưu, không tính lại.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.75\textwidth]{hinh/web_so_sanh.png}
+\includegraphics[width=0.6\textwidth]{hinh/web_so_sanh.png}
 \caption{Trang so sánh ba mô hình trên giao diện web}
 \label{fig:web-compare}
 \end{figure}
 
-Phần xử lý và phần hiển thị nối với nhau qua một file JSON, nên hai phần được làm song song. Các trường chính như sau:
+Phần xử lý và phần hiển thị nối với nhau qua một file JSON, nên hai phần được làm song song. File này ghi box, xác suất, TTC và mức rủi ro của từng người ở từng frame.
 
-\begin{Verbatim}[fontsize=\small, frame=single]
-{"fps": 29.97, "width": 1920, "height": 1080, "n_frames": 210,
- "records": [{"frame": 26, "id": 2,
-              "box": [1266.8, 624.1, 1293.4, 688.8],
-              "prob": 0.991, "ttc": 4.79, "risk": "TRUNG BÌNH"}]}
-\end{Verbatim}
-
-Dòng đầu tiên thường không phải frame 0, vì phải có đủ 0,5 giây lịch sử mới dự đoán được. Trường \texttt{ttc} để trống khi người không tiến lại gần.
-
-Bảng~\ref{tab:webtest} là các tình huống đã kiểm tra trên giao diện.
-
-\begin{table}[H]
-\centering
-\caption{Các tình huống đã kiểm tra trên giao diện web}
-\label{tab:webtest}
-\small
-\begin{tabularx}{\textwidth}{|p{6cm}|X|}
-\hline
-\textbf{Tình huống} & \textbf{Kết quả} \\ \hline
-Xem video mẫu, đổi video, đổi người & Không lỗi \\ \hline
-Tải clip lên và xử lý & Chạy được trên máy có GPU và trong Docker \\ \hline
-File hỏng & Báo ``Không đọc được video'' \\ \hline
-Video quá dài & Báo quá giới hạn, yêu cầu cắt ngắn \\ \hline
-Video quay dọc & Cảnh báo kết quả kém tin cậy \\ \hline
-Video không có người & Báo ``Không tìm thấy người đi bộ'' \\ \hline
-Màn hình 1366 px và phóng to 150\% & Không vỡ bố cục \\ \hline
-\end{tabularx}
-\end{table}
+Nhóm đã kiểm tra giao diện với file hỏng, video quá dài, video quay dọc và video không có người: web đều báo đúng lỗi hoặc cảnh báo thay vì dừng đột ngột. Bố cục không vỡ ở màn hình 1366 px và khi phóng to 150\%.
 
 \subsection{Triển khai}
 Ứng dụng được đóng gói bằng Docker cùng đủ thư viện và trọng số mô hình, nên chạy giống nhau trên mọi máy và không cần mạng khi xử lý. Ảnh Docker dùng bản PyTorch chỉ có CPU để nhẹ hơn. GitHub Actions tự tạo ảnh này, sau đó nhóm triển khai thử trên Azure Container Apps. Trên máy chủ không có GPU, xử lý một video chậm hơn nhiều so với máy có GPU, nên bản hiện tại chỉ phù hợp để minh họa, chưa chạy được theo thời gian thực.
@@ -322,4 +269,4 @@ Màn hình 1366 px và phóng to 150\% & Không vỡ bố cục \\ \hline
 Nhóm dùng Python 3.11, PyTorch 2.7.1, scikit-learn 1.9.1, Ultralytics 8.4 và Streamlit 1.69. Các mô hình được huấn luyện trên máy cá nhân và chạy lại trên Google Colab với GPU T4 để đối chiếu. Mã nguồn, notebook và bảng kết quả được lưu tại \url{https://github.com/dtc235200239-dotcom/Project_HocMay}.
 
 \section{Tóm tắt chương}
-Hệ thống chạy trọn vẹn từ video đến giao diện web. Mô hình học máy chỉ là một trong sáu bước, và kết quả cuối phụ thuộc vào cả chuỗi: YOLO không thấy người hoặc ID bị đứt thì GRU không có gì để dự đoán. Hai lần dùng học máy có vai trò khác nhau: GRU dự đoán trước khi người băng qua, còn Random Forest thứ hai loại bớt cảnh báo thừa. Khoảng cách giữa 85\% trên video đã dùng khi xây dựng và 66\% trên video giữ riêng cho thấy cần luôn đánh giá trên dữ liệu chưa từng dùng.
+Hệ thống chạy trọn vẹn từ video đến giao diện web. Mô hình học máy chỉ là một trong sáu bước, và kết quả cuối phụ thuộc vào cả chuỗi: YOLO không thấy người hoặc ID bị đứt thì GRU không có gì để dự đoán. Khoảng cách giữa 85\% trên video đã dùng khi xây dựng và 66\% trên video giữ riêng cho thấy cần luôn đánh giá trên dữ liệu chưa từng dùng.

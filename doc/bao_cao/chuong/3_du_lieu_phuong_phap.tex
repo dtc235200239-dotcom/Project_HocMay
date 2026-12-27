@@ -1,12 +1,12 @@
 \Chuong{DỮ LIỆU VÀ PHƯƠNG PHÁP}
 
 \section{Quy trình thực nghiệm}
-Hình~\ref{fig:method} tóm tắt các bước của phần học máy. Mọi lựa chọn về cấu hình và ngưỡng đều dựa trên train và validation; kết quả báo cáo trên tập test chỉ được đo sau khi đã chọn xong.
+Hình~\ref{fig:method} tóm tắt các bước của phần học máy.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[font=\small, node distance=0.75cm and 0.55cm,
-  b/.style={draw, rounded corners=2pt, align=center, minimum width=4.5cm, minimum height=1.25cm, fill=blue!8},
+\begin{tikzpicture}[font=\small, node distance=0.45cm and 0.55cm,
+  b/.style={draw, rounded corners=2pt, align=center, minimum width=4.5cm, minimum height=1.05cm, fill=blue!8},
   k/.style={b, fill=orange!15}, mt/.style={-{Stealth}, thick}]
 \node[b] (a) {\textbf{1. Nhãn PIE}\\Box, băng qua, tốc độ xe};
 \node[b, right=of a] (b) {\textbf{2. Cắt chuỗi}\\16 frame, trước 1--2 giây};
@@ -26,23 +26,7 @@ Hình~\ref{fig:method} tóm tắt các bước của phần học máy. Mọi l�
 \section{Bộ dữ liệu}
 % Người phụ trách: Thảo
 \subsection{PIE}
-PIE~\cite{rasouli2019pie} gồm video quay từ xe ở Toronto (Canada), có box của từng người ở từng frame, nhãn băng qua và tốc độ xe. Nhóm chỉ cần phần nhãn, khoảng 41~MB, không cần tải 74~GB video.
-
-Nhãn của mỗi video nằm trong ba file XML, được ghép lại theo số thứ tự frame và mã người (Bảng~\ref{tab:xml}).
-
-\begin{table}[H]
-\centering
-\caption{Ba file nhãn của mỗi video PIE}
-\label{tab:xml}
-\small
-\begin{tabularx}{\textwidth}{|p{4.8cm}|X|p{3cm}|}
-\hline
-\textbf{Thư mục} & \textbf{Nội dung dùng đến} & \textbf{Ghép bằng} \\ \hline
-\texttt{annotations} & Box của từng người ở từng frame & Mã người, frame \\ \hline
-\texttt{annotations\_attributes} & Có băng qua hay không, frame bắt đầu băng qua & Mã người \\ \hline
-\texttt{annotations\_vehicle} & Tốc độ xe (km/h) đọc từ cổng chẩn đoán của xe & Frame \\ \hline
-\end{tabularx}
-\end{table}
+PIE~\cite{rasouli2019pie} gồm video quay từ xe ở Toronto (Canada), có box của từng người ở từng frame, nhãn băng qua và tốc độ xe. Nhóm chỉ cần phần nhãn, khoảng 41~MB, không cần tải 74~GB video. Nhãn của mỗi video nằm trong ba file XML, được ghép lại theo số thứ tự frame và mã người: box của từng người, nhãn băng qua, và tốc độ xe (km/h) đọc từ cổng chẩn đoán của xe.
 
 Người có nhãn \texttt{crossing = 1} (băng qua trước xe) nhận nhãn 1. Người không băng qua, hoặc băng qua nhưng không liên quan đến xe, nhận nhãn 0.
 
@@ -61,14 +45,7 @@ Test & 03 & 719 & 207 (28,8\%) & 636 & 3.816 & 28,1\% \\ \hline
 \end{tabular}
 \end{table}
 
-Cần phân biệt hai tỷ lệ trong bảng: 29,2\% / 22,6\% / 28,8\% là tỷ lệ \emph{người} băng qua, còn 25,0\% / 20,3\% / 28,1\% là tỷ lệ \emph{chuỗi} có nhãn 1. Hai tỷ lệ khác nhau vì người xuất hiện quá ngắn thì không cắt được chuỗi nào. Tập validation có ít người băng qua nhất (55 người), nên các chỉ số đo trên tập này dao động nhiều. Đây là lý do nhóm cần thêm khoảng tin cậy.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.48\textwidth]{hinh/data_split.png}
-\caption{Số người băng qua và không băng qua ở ba tập}
-\label{fig:split}
-\end{figure}
+Tỷ lệ người băng qua khác tỷ lệ chuỗi nhãn 1 vì người xuất hiện quá ngắn thì không cắt được chuỗi nào. Tập validation có ít người băng qua nhất (55 người), nên các chỉ số đo trên tập này dao động nhiều.
 
 \subsection{JAAD và video Việt Nam}
 JAAD~\cite{rasouli2017jaad} gồm 346 clip ngắn quay từ xe, không có tốc độ xe dạng số. Nhóm dùng JAAD để thử YOLO, ByteTrack, luật rủi ro và để kiểm tra mô hình trên dữ liệu lạ.
@@ -95,7 +72,7 @@ Mỗi chuỗi gồm 16 frame và kết thúc trước điểm băng qua 30 đế
 \label{fig:timeline}
 \end{figure}
 
-\textbf{Tránh rò rỉ dữ liệu.} Các chuỗi của cùng một người gần giống nhau. Nếu chia ngẫu nhiên theo chuỗi, một người có thể nằm ở cả train và test, làm điểm số cao giả. Vì vậy nhóm chia theo set, theo cách mặc định của tác giả PIE (Bảng~\ref{tab:data}): không ai ở cả hai tập. Mục~\ref{sec:leak} đo xem nếu chia sai thì điểm số tăng giả bao nhiêu.
+\textbf{Tránh rò rỉ dữ liệu.} Nhóm chia theo set, theo cách mặc định của tác giả PIE (Bảng~\ref{tab:data}), nên không ai ở cả hai tập. Mục~\ref{sec:leak} đo xem nếu chia ngẫu nhiên theo chuỗi thì điểm số tăng giả bao nhiêu.
 
 \section{Đặc trưng}
 % Người phụ trách: Thảo (thống kê dữ liệu), Hải (đặc trưng cho GRU)
@@ -123,42 +100,30 @@ và bốn số cho biết mức thay đổi so với frame đầu của chuỗi,
 
 Đọc bảng: trong nửa giây, tâm box dịch sang phải 0,013 chiều rộng ảnh, tức khoảng 24 px, và box cao thêm khoảng 17\%, cho thấy xe đang tiến lại gần trong khi giảm tốc.
 
-Nhóm so sánh hai kiểu đầu vào:
-\begin{itemize}
-\item \textbf{Box:} 8 số mỗi frame.
-\item \textbf{Box + tốc độ xe:} thêm tốc độ xe, thành 9 số mỗi frame.
-\end{itemize}
-GRU nhận chuỗi 16 bước. Logistic Regression và Random Forest nhận cả chuỗi trải thành một hàng, dài $16\times 8 = 128$ hoặc $16\times 9 = 144$ số.
+Nhóm so sánh hai kiểu đầu vào: \textbf{box} (8 số mỗi frame) và \textbf{box + tốc độ xe} (9 số). GRU nhận chuỗi 16 bước. Logistic Regression và Random Forest nhận cả chuỗi trải thành một hàng, dài 128 hoặc 144 số.
 
-Trung bình và độ lệch chuẩn dùng để chuẩn hóa chỉ tính trên train. Random Forest không cần chuẩn hóa vì cây chỉ so sánh từng đặc trưng với một ngưỡng.
+Trung bình và độ lệch chuẩn dùng để chuẩn hóa chỉ tính trên train.
 
 \subsection{Khảo sát đặc trưng trên tập train}
 Hình~\ref{fig:feature-time} vẽ hai đặc trưng khác nhau rõ nhất giữa hai nhãn. Sau 16 frame, box của người không băng qua dịch ngang 65 px (trung vị), còn của người băng qua chỉ 19 px. Tốc độ xe ở frame cuối có trung vị 16 km/h với người không băng qua và 2 km/h với người băng qua.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.95\textwidth]{hinh/feature_time.png}
+\includegraphics[width=0.74\textwidth]{hinh/feature_time.png}
 \caption{Độ dịch ngang của box và tốc độ xe theo thời gian, tập train (đường: trung vị; vùng mờ: từ phân vị 25\% đến 75\%)}
 \label{fig:feature-time}
 \end{figure}
 
 Điều này thoạt nhìn ngược với trực giác, vì người băng qua phải dịch chuyển nhiều hơn. Lý do là chuỗi dừng lại 1--2 giây \emph{trước} khi băng qua, lúc đó nhiều người còn đứng chờ và xe đang chậm lại. Người không băng qua thường được quay khi xe chạy ngang qua, nên box trôi nhanh trên ảnh. Nhận xét này giải thích nhiều kết quả ở Chương 3.
 
-Hình~\ref{fig:feature-corr} cho thấy các đặc trưng không độc lập. Chiều rộng và chiều cao box có tương quan 0,90, vì cả hai đều lớn khi người ở gần. Tốc độ xe tương quan âm với chiều cao box ($-0{,}55$): khi xe chậm, người thường ở gần. Ngoài ra, cùng một đặc trưng ở hai frame cuối có tương quan từ 0,989 trở lên. Đây là đa cộng tuyến đã nêu ở Chương 1, và là lý do Logistic Regression cần điều chuẩn mạnh.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.68\textwidth]{hinh/feature_corr.png}
-\caption{Tương quan giữa các đặc trưng ở frame cuối, tập train}
-\label{fig:feature-corr}
-\end{figure}
+Các đặc trưng cũng không độc lập. Chiều rộng và chiều cao box có tương quan 0,90, vì cả hai đều lớn khi người ở gần. Tốc độ xe tương quan âm với chiều cao box ($-0{,}55$): khi xe chậm, người thường ở gần. Cùng một đặc trưng ở hai frame cuối có tương quan từ 0,989 trở lên, nên Logistic Regression cần điều chuẩn mạnh.
 
 \section{Huấn luyện và chọn cấu hình}
-Tập train chỉ có 25\% chuỗi nhãn 1, nên nhóm tăng trọng số cho lớp băng qua theo công thức~\eqref{eq:class-weight}, khoảng 3 lần so với lớp còn lại, ở cả ba mô hình. GRU được huấn luyện bằng thuật toán Adam~\cite{kingma2015adam} với hàm mất mát BCE ở công thức~\eqref{eq:bce}.
+Tập train chỉ có 25\% chuỗi nhãn 1, nên nhóm tăng trọng số cho lớp băng qua theo công thức~\eqref{eq:class-weight}, khoảng 3 lần so với lớp còn lại, ở cả ba mô hình.
 
-Với mỗi mô hình, nhóm thử mọi tổ hợp trong Bảng~\ref{tab:grid} và chọn cấu hình có AUC cao nhất trên validation (Bảng~\ref{tab:config}). Random Forest và GRU có yếu tố ngẫu nhiên nên mỗi cấu hình chạy 3 seed rồi lấy trung bình.
+Với mỗi mô hình, nhóm thử mọi tổ hợp trong Bảng~\ref{tab:grid} và chọn cấu hình có AUC cao nhất trên validation. Random Forest và GRU có yếu tố ngẫu nhiên nên mỗi cấu hình chạy 3 seed rồi lấy trung bình.
 
-\begin{table}[H]
+\begin{table}[!htb]
 \centering
 \caption{Các giá trị siêu tham số đã thử}
 \label{tab:grid}
@@ -177,43 +142,11 @@ Logistic Regression & $C$ & $10^{-5}$; $10^{-4}$; $3\cdot10^{-4}$; $10^{-3}$; $3
 \end{tabularx}
 \end{table}
 
-GRU học tối đa 40 epoch, mỗi lần cập nhật dùng 64 chuỗi, dừng sớm nếu 8 epoch liền không tăng AUC validation, và luôn có L2 với $\lambda = 0{,}0001$.
+GRU được huấn luyện bằng Adam với hàm mất mát BCE, tối đa 40 epoch, mỗi lần cập nhật dùng 64 chuỗi, dừng sớm nếu 8 epoch liền không tăng AUC validation, và luôn có L2 với $\lambda = 0{,}0001$.
 
-\begin{table}[H]
-\centering
-\caption{Cấu hình được chọn trên validation (GRU: 1 tầng, dropout 0,5, tốc độ học 0,002)}
-\label{tab:config}
-\small
-\begin{tabularx}{\textwidth}{|l|c|X|X|}
-\hline
-\textbf{Mô hình} & \textbf{Số cấu hình} & \textbf{Box} & \textbf{Box + tốc độ xe} \\ \hline
-Logistic Regression & 9 & $C = 0{,}003$ & $C = 1$ \\ \hline
-Random Forest & 36 & 300 cây, không giới hạn độ sâu, lá từ 100 mẫu & 500 cây, độ sâu 6, lá từ 1 mẫu \\ \hline
-GRU & 24 & 128 nút & 32 nút \\ \hline
-\end{tabularx}
-\end{table}
+Cấu hình được chọn khi chỉ dùng box là $C = 0{,}003$ cho Logistic Regression, 300 cây với lá từ 100 mẫu cho Random Forest, và 128 nút cho GRU. Khi có thêm tốc độ xe, cấu hình lần lượt là $C = 1$; 500 cây, độ sâu 6, lá từ 1 mẫu; và 32 nút. Cả hai bản GRU có 1 tầng, dropout 0,5, tốc độ học 0,002.
 
 \section{Quy trình đánh giá}
 Ngưỡng đổi xác suất thành ``có'' hoặc ``không'' được chọn để F1 cao nhất trên validation theo công thức~\eqref{eq:threshold}, sau đó giữ nguyên khi đo trên test. Kết quả test được chốt ngày 24/12/2026; từ đó nhóm không chỉnh mô hình hay ngưỡng nữa. Tập test đã được xem một lần khi chạy thử, trước khi tinh chỉnh.
 
-Độ lệch chuẩn giữa các seed chỉ cho biết dao động khi huấn luyện, không phản ánh việc có ít người trong tập đánh giá. Vì vậy nhóm dùng thêm bootstrap theo người (Thuật toán~\ref{alg:boot}): lấy ngẫu nhiên có hoàn lại 222 người của validation, tính lại hiệu AUC, lặp 2.000 lần. Nếu khoảng 95\% của hiệu chứa 0 thì chưa đủ cơ sở nói hai mô hình khác nhau.
-
-\section{Tóm tắt chương}
-Bảng~\ref{tab:control} tóm tắt các rủi ro khi làm thực nghiệm và cách nhóm kiểm soát.
-
-\begin{table}[H]
-\centering
-\caption{Các rủi ro trong thực nghiệm và cách kiểm soát}
-\label{tab:control}
-\small
-\begin{tabularx}{\textwidth}{|p{4.6cm}|X|}
-\hline
-\textbf{Rủi ro} & \textbf{Cách kiểm soát} \\ \hline
-Một người nằm ở cả train và test & Chia theo set; thí nghiệm riêng để đo mức ảnh hưởng (Mục~\ref{sec:leak}) \\ \hline
-Thống kê chuẩn hóa lộ thông tin của tập đánh giá & Trung bình và độ lệch chuẩn chỉ tính trên train \\ \hline
-Chọn mô hình theo điểm test & Chọn cấu hình và ngưỡng trên validation, chốt kết quả test từ ngày 24/12/2026 \\ \hline
-Dữ liệu lệch lớp & Tăng trọng số lớp băng qua; dùng AUC, precision, recall và F1 thay vì chỉ accuracy \\ \hline
-Kết quả do may mắn khi khởi tạo & Chạy 3 seed, ghi trung bình và độ lệch chuẩn \\ \hline
-Ít người trong validation & Bootstrap theo người, ghi khoảng 95\% \\ \hline
-\end{tabularx}
-\end{table}
+Độ lệch chuẩn giữa các seed không phản ánh việc có ít người trong tập đánh giá, nên nhóm dùng thêm bootstrap theo 222 người của validation (Thuật toán~\ref{alg:boot}).
