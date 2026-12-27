@@ -64,27 +64,35 @@ Giữa slide 5 và 6 là phần của Thảo (LR, dữ liệu), Kiên (RF, lọc
 
 ## 3. Slide chung của nhóm
 
-[Slide_nhom.pptx](../slide/Slide_nhom.pptx) có 12 slide theo yêu cầu của thầy (khoảng 10 đến 12 trang), thêm một trang cảm ơn. Lời nói nằm trong phần ghi chú, mỗi người sửa lại phần mình. Ý nghĩa từng trang và câu thầy có thể hỏi: [6_Giai_thich_slide.md](6_Giai_thich_slide.md).
+[Slide_nhom.pptx](../slide/Slide_nhom.pptx) có 12 slide theo yêu cầu của thầy (khoảng 10 đến 12 trang), thêm một trang cảm ơn. Hải trình bày cả bài, khoảng 11–12 phút kể cả chạy thử web. Lời nói nằm trong phần ghi chú; chữ trong ngoặc vuông là việc cần làm, không đọc lên. Ý nghĩa từng trang và câu thầy có thể hỏi: [6_Giai_thich_slide.md](6_Giai_thich_slide.md).
 
-| Slide | Nội dung | Người nói |
+| Slide | Nội dung | Thời gian |
 |---|---|---|
-| 1 | Dự đoán người đi bộ sắp băng qua đường | Hải |
-| 2 | Từ video đến mức rủi ro của từng người | Hiếu |
-| 3 | Chia dữ liệu theo set để không rò rỉ | Thảo |
-| 4 | Tốc độ xe là tín hiệu mạnh nhất của Logistic Regression | Thảo |
-| 5 | Lá quá nhỏ làm Random Forest học thuộc train | Kiên |
-| 6 | GRU nhớ xa hơn nhờ hai cổng | Hải |
-| 7 | Dừng sớm trước khi mô hình học thuộc train | Hải |
-| 8 | Ba mô hình khá sát nhau, chưa đủ để xếp hạng | Hiếu (kết quả), Kiên (bootstrap) |
-| 9 | YOLO yếu với người bị che và người ở xa | Hiếu |
-| 10 | Random Forest thứ hai lọc bớt cảnh báo thừa | Kiên |
-| 11 | Demo: đưa video vào, xem mức rủi ro từng người | Thảo |
-| 12 | Chạy được, nhưng còn dựa vào chuyển động của xe | Hải |
-| 13 | Cảm ơn, link và mã QR mở web | Hải |
+| 1 | Dự đoán người đi bộ sắp băng qua đường | 30 giây |
+| 2 | Từ video đến mức rủi ro của từng người | 50 giây |
+| 3 | Chia dữ liệu theo set để không rò rỉ | 50 giây |
+| 4 | Tốc độ xe là tín hiệu mạnh nhất của Logistic Regression | 50 giây |
+| 5 | Lá quá nhỏ làm Random Forest học thuộc train | 45 giây |
+| 6 | GRU nhớ xa hơn nhờ hai cổng | 60 giây |
+| 7 | Dừng sớm trước khi mô hình học thuộc train | 60 giây |
+| 8 | Ba mô hình khá sát nhau, chưa đủ để xếp hạng | 65 giây |
+| 9 | YOLO yếu với người bị che và người ở xa | 45 giây |
+| 10 | Random Forest thứ hai lọc bớt cảnh báo thừa | 70 giây |
+| 11 | Demo: đưa video vào, xem mức rủi ro từng người | 100 giây |
+| 12 | Chạy được, nhưng còn dựa vào chuyển động của xe | 50 giây |
+| 13 | Cảm ơn, link và mã QR mở web | 15 giây |
+
+**Khi thiếu giờ**, bớt theo thứ tự này, đừng nói nhanh hơn:
+
+1. Trang 11: không mở trang "So sánh mô hình", chỉ chạy video và chỉ vào biểu đồ.
+2. Trang 6: chỉ giải thích cổng z và đầu vào 16 frame × 8 số.
+3. Trang 9: chỉ nói hai nhóm yếu và số 22%.
+
+Không bỏ trang 3, 8 và 12: cách chia dữ liệu, kết quả và hạn chế là phần thầy dễ hỏi nhất.
 
 **Slide phụ lục.** [Slide_phu_luc.pptx](../slide/Slide_phu_luc.pptx) giữ 6 slide đã bớt. Không trình bày, chỉ mở khi thầy hỏi sâu:
 
-| Slide | Nội dung | Người nói |
+| Slide | Nội dung | Người phụ trách |
 |---|---|---|
 | 1 | Ở ngưỡng 0,5, không cân bằng lớp thì sót 2/3 | Thảo |
 | 2 | Random Forest dựa vào chuyển động hơn là vị trí | Kiên |
