@@ -406,27 +406,12 @@ Khi xe chạy, người đứng yên cũng trôi ngang trên ảnh. Khi xe dừn
 
 Ngoài chuyển động của xe, GRU bỏ sót người đang đứng nhiều hơn người đang đi (48\% so với 18\%). Che khuất không phải nguyên nhân chính: nhóm bị che có tỷ lệ bỏ sót thấp hơn nhóm không bị che (16\% so với 36\%), nhóm chưa rõ lý do.
 
-\subsection{Nguyên nhân của các ca sai}
-Nhóm xem 20 người mà GRU sai với xác suất tự tin nhất, gồm 10 ca báo nhầm và 10 ca bỏ sót, rồi chia theo nguyên nhân (Bảng~\ref{tab:causes}).
-
-\begin{table}[H]
-\centering
-\caption{Nguyên nhân của 20 ca sai tự tin nhất (GRU, validation, chỉ dùng box)}
-\label{tab:causes}
-\small
-\begin{tabularx}{\textwidth}{|l|c|X|X|}
-\hline
-\textbf{Lỗi} & \textbf{Số ca} & \textbf{Nguyên nhân} & \textbf{Thông tin còn thiếu} \\ \hline
-Báo nhầm & 9 & Xe dừng hoặc chạy chậm (0--12 km/h), box gần như đứng yên nên giống người đang chờ sang & Hướng nhìn, tư thế, trạng thái đèn \\ \hline
-Báo nhầm & 1 & Người và xe cùng chuyển động, vị trí trên ảnh không đổi & Tốc độ xe \\ \hline
-Bỏ sót & 5 & Người còn đứng ở lề, xe chạy 18--30 km/h nên box trôi nhanh & Chuyển động của người sau khi trừ chuyển động của xe; hướng nhìn \\ \hline
-Bỏ sót & 4 & Người ở rất gần hoặc đang đi, chuyển động của xe lấn át & Chuyển động của người sau khi trừ chuyển động của xe \\ \hline
-Bỏ sót & 1 & Người ở xa, box chỉ cao 56 px & Ảnh rõ hơn hoặc quan sát lâu hơn \\ \hline
-\end{tabularx}
-\end{table}
-
-Trong 20 ca, 19 ca liên quan đến chuyển động của xe hoặc việc xe dừng. Cột cuối là hướng khắc phục nhóm đề xuất, chưa thử nghiệm riêng.
-
+\subsection{Năm ca sai điển hình}
+Nhóm xem 20 người mà GRU sai với xác suất tự tin nhất, gồm 10 ca báo nhầm và 10 ca bỏ sót:
+\begin{itemize}
+\item \textbf{Báo nhầm:} chín ca có xe dừng hoặc chạy chậm nên box gần như đứng yên; một ca có người và xe cùng chuyển động nên vị trí trên ảnh không đổi.
+\item \textbf{Bỏ sót:} năm ca có người còn đứng ở lề trong khi xe chạy 18--30 km/h; bốn ca có người ở rất gần hoặc đang đi, bị chuyển động của xe lấn át; một ca có người ở xa nên box quá nhỏ.
+\end{itemize}
 Bảng~\ref{tab:cases} chọn năm ca đại diện, kèm xác suất của Random Forest cho cùng chuỗi.
 
 \begin{table}[!htb]

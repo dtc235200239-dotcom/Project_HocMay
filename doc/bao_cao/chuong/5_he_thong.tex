@@ -114,7 +114,7 @@ Người ở gần chịu ảnh hưởng ít hơn, nhưng khi mưa to thì vẫn
 \label{sec:risk}
 % Người phụ trách: Hiếu (luật rủi ro), Kiên (bộ lọc cảnh báo thừa)
 \subsection{Luật rủi ro}
-Mức rủi ro là luật do nhóm đặt ra, không phải mô hình học máy. Đây chỉ là ước lượng, không có nhãn va chạm thật để kiểm chứng. Người đáng chú ý là người sắp băng qua (xác suất từ 0,573; nếu ở 15\% sát mép ảnh mỗi bên thì phải đang đi vào phía giữa) hoặc đang ở giữa đường xe đi (tâm box trong khoảng 30--70\% chiều rộng ảnh). Phải xét cả vị trí vì GRU chỉ học đoạn trước lúc băng qua: khi người đã ở giữa đường, xác suất thường tụt xuống. Mức rủi ro theo Bảng~\ref{tab:risk}, với TTC tính theo công thức~\eqref{eq:ttc}.
+Mức rủi ro là luật do nhóm đặt ra, không phải mô hình học máy. Người đáng chú ý là người sắp băng qua (xác suất từ 0,573; nếu ở sát mép ảnh thì phải đang đi vào phía giữa) hoặc đang ở giữa đường xe đi (tâm box trong khoảng 30--70\% chiều rộng ảnh). Phải xét cả vị trí vì GRU chỉ học đoạn trước lúc băng qua: khi người đã ở giữa đường, xác suất thường tụt xuống. Mức rủi ro theo Bảng~\ref{tab:risk}, với TTC tính theo công thức~\eqref{eq:ttc}.
 
 \begin{table}[H]
 \centering
@@ -234,30 +234,6 @@ Phần lớn lỗi là báo thừa với người đứng trên vỉa hè hoặc
 Người được đếm theo ID nên một người có thể được tính hơn một lần khi ID bị nhảy. Người bị bỏ sót ở trên được tính là một lần cảnh báo sai.
 
 Các bộ dữ liệu không có nhãn va chạm, nên nhóm không tính được độ chính xác của mức rủi ro.
-
-\subsection{Kiểm tra trên các clip minh họa}
-Nhóm đối chiếu mức rủi ro của bốn clip mẫu trên web với nhãn băng qua của JAAD (Bảng~\ref{tab:demo}). Box của hệ thống được ghép với box người gán theo IoU từ 0,5. Một người được tính là có cảnh báo nếu có lúc đạt từ TRUNG BÌNH trở lên. Trong chín người không băng qua, tám người được JAAD xếp là người ngoài cuộc (nhãn \texttt{ped}), không có nhãn băng qua riêng; nhóm coi họ là không băng qua.
-
-\begin{table}[H]
-\centering
-\caption{Cảnh báo trên bốn clip minh họa, so với nhãn JAAD}
-\label{tab:demo}
-\small
-\begin{tabular}{|l|c|c|c|}
-\hline
- & \multicolumn{2}{c|}{\textbf{Người băng qua}} & \textbf{Người không băng qua} \\ \cline{2-4}
-\textbf{Clip} & \textbf{Có cảnh báo} & \textbf{Trước khi băng qua} & \textbf{Bị cảnh báo} \\ \hline
-0044: một người & 1/1 & 1 & -- \\ \hline
-0140: đứng ở lề rồi qua & 1/1 & 1 & 0/2 \\ \hline
-0112: vài người, ngã tư & 2/2 & 1 & 2/2 \\ \hline
-0331: vỉa hè đông & 5/5 & 0 & 4/5 \\ \hline
-\textbf{Tổng} & \textbf{9/9} & \textbf{3} & \textbf{6/9} \\ \hline
-\end{tabular}
-\end{table}
-
-Cả chín người băng qua đều được cảnh báo, nhưng chỉ ba người được báo trước khi băng qua, sớm từ 1,6 đến 2,7 giây. Ba người khác đã ở giữa đường ngay từ đầu clip nên không thể báo trước. Ba người còn lại đều ở clip 0331 và chỉ được báo sau khi đã bước xuống đường, chậm từ 0,1 đến 1,7 giây. Hai trong ba người này chỉ bắt đầu có dự đoán khi đã đang băng qua; người thứ ba có dự đoán từ trước nhưng ở mức THẤP. Clip này đông, nhiều người bị che một phần, và ByteTrack có lúc đổi ID giữa chừng.
-
-Hệ thống báo thừa 6/9 người không băng qua và cả sáu người đều có lúc lên mức CAO, chủ yếu ở cảnh đông. Nhóm giữ nguyên các ngưỡng, vì siết chặt hơn sẽ bỏ sót nhiều hơn. Bốn clip quá ít để tính tỷ lệ chung, và cả bốn không thuộc tập test của JAAD (ba clip còn nằm trong phần dùng để huấn luyện bộ lọc), nên bảng này chỉ minh họa cách hệ thống hoạt động.
 
 \section{Giao diện web và triển khai}
 % Người phụ trách: Thảo
