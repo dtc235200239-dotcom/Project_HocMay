@@ -56,7 +56,7 @@ def read_standing(path):
 def build():
     paths = [p for s in SPLITS["train"] for p in sorted((PIE_DIR / "annotations" / s).glob("*_annt.xml"))]
     if not paths:
-        raise FileNotFoundError("Chưa giải nén annotation PIE (xem doc/Huong_dan_chay.md)")
+        raise FileNotFoundError("Chưa giải nén annotation PIE (xem doc/nhom/Huong_dan_chay.md)")
     with ProcessPoolExecutor(4) as pool:
         rows = [r for video in pool.map(read_standing, paths) for r in video]
     np.savez_compressed(STANDING, boxes=np.array([b for b, _ in rows], np.float32),

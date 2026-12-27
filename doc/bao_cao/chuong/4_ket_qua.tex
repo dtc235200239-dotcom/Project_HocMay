@@ -1,6 +1,8 @@
 \Chuong{KẾT QUẢ VÀ PHÂN TÍCH}
 
-\section{So sánh ba mô hình trên tập test}
+\section{So sánh ba mô hình}
+% Người phụ trách: Hải (so sánh), Hiếu (ma trận nhầm lẫn)
+\subsection{Kết quả trên tập test}
 Tập test có 3.816 chuỗi của 636 người. Bảng~\ref{tab:test} ghi trung bình\pms độ lệch chuẩn của 3 seed; Logistic Regression cho cùng kết quả với mọi seed nên chỉ có một số.
 
 \begin{table}[H]
@@ -37,12 +39,60 @@ GRU & Box + tốc độ & 0,884\pms 0,019 & 0,925\pms 0,001 & 0,798\pms 0,018 & 
 
 \begin{figure}[!htb]
 \centering
+\includegraphics[width=0.92\textwidth]{hinh/test_bars.png}
+\caption{AUC và F1 trên tập test (vạch đen: độ lệch chuẩn giữa 3 seed)}
+\label{fig:testbars}
+\end{figure}
+
+Hình~\ref{fig:testbars} cho thấy thêm tốc độ xe có tác dụng khác nhau với từng mô hình: Logistic Regression tăng rõ, GRU tăng nhẹ, Random Forest lại giảm. Hình~\ref{fig:confusion} cho biết mỗi mô hình sai theo kiểu nào.
+
+\begin{figure}[!htb]
+\centering
 \includegraphics[width=0.85\textwidth]{hinh/confusion_test.png}
 \caption{Ma trận nhầm lẫn trên tập test, seed 0}
 \label{fig:confusion}
 \end{figure}
 
-\textbf{So với các bài báo.} Bảng~\ref{tab:papers} đặt kết quả của nhóm cạnh một số phương pháp đã công bố trên PIE. Số của các phương pháp này lấy từ bảng tổng hợp của Landry và Akhloufi~\cite{landry2026trajfusionnetplus}. Nhóm dùng cùng cách tạo mẫu với chuẩn đánh giá của Kotseruba và cộng sự~\cite{kotseruba2021benchmark}: quan sát 16 frame, dự đoán trước 30 đến 60 frame, 4.770 chuỗi để train.
+\subsection{Kết quả trên validation và so với test}
+Mọi lựa chọn của nhóm dựa trên validation, nên Bảng~\ref{tab:val} ghi lại kết quả ở tập này. Nếu luôn đoán ``không băng qua'' thì accuracy đã là 0,797, cao hơn cả Logistic Regression chỉ dùng box (0,796). Vì vậy, accuracy không phải là chỉ số tốt để so sánh ở đây.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả trên validation PIE (3 seed), ngưỡng chọn theo F1}
+\label{tab:val}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|l|c|c|c|c|c|}
+\hline
+\textbf{Mô hình} & \textbf{Đầu vào} & \textbf{Accuracy} & \textbf{AUC} & \textbf{F1} & \textbf{Precision} & \textbf{Recall} \\ \hline
+Luôn đoán ``không'' & -- & 0,797 & 0,500 & 0 & -- & 0 \\ \hline
+LR & Box & 0,796 & 0,835 & 0,583 & 0,497 & 0,704 \\ \hline
+RF & Box & 0,852\pms 0,001 & \textbf{0,872}\pms 0,000 & \textbf{0,664}\pms 0,001 & 0,613\pms 0,003 & 0,725\pms 0,006 \\ \hline
+GRU & Box & 0,850\pms 0,002 & 0,866\pms 0,001 & 0,652\pms 0,013 & 0,616\pms 0,014 & 0,695\pms 0,045 \\ \hline
+LR & Box + tốc độ & 0,882 & \textbf{0,896} & \textbf{0,724} & 0,689 & 0,763 \\ \hline
+RF & Box + tốc độ & 0,870\pms 0,003 & 0,877\pms 0,000 & 0,689\pms 0,003 & 0,670\pms 0,012 & 0,709\pms 0,008 \\ \hline
+GRU & Box + tốc độ & 0,873\pms 0,012 & 0,889\pms 0,004 & 0,692\pms 0,006 & 0,688\pms 0,051 & 0,704\pms 0,050 \\ \hline
+\end{tabular}
+\end{table}
+
+So hai tập với nhau thấy hai điều:
+\begin{itemize}
+\item \textbf{Thứ tự AUC giữ nguyên.} Chỉ dùng box thì RF, GRU, LR; thêm tốc độ xe thì LR, GRU, RF. Cả hai thứ tự này giống nhau ở validation và test, nên việc chọn trên validation không dẫn đến lựa chọn trái ngược trên test.
+\item \textbf{Điểm test cao hơn validation} ở mọi mô hình, ví dụ AUC của GRU là 0,913 so với 0,866. Thông thường điểm validation cao hơn, vì cấu hình được chọn trên chính tập đó. Ở đây ngược lại, có thể do hai tập là hai nhóm video khác nhau và validation khó hơn. Riêng precision và F1 còn tăng vì test có tỷ lệ băng qua cao hơn (28,1\% so với 20,3\%).
+\end{itemize}
+
+Hình~\ref{fig:confusion-val} là ma trận nhầm lẫn trên validation. Với GRU, thêm tốc độ xe làm số báo nhầm giảm từ 114 xuống 68 chuỗi, còn số bỏ sót gần như không đổi (83 và 88). Với Logistic Regression, cả hai loại lỗi cùng giảm: báo nhầm từ 192 xuống 93, bỏ sót từ 80 xuống 64.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\textwidth]{hinh/confusion_val.png}
+\caption{Ma trận nhầm lẫn trên validation, seed 0}
+\label{fig:confusion-val}
+\end{figure}
+
+\subsection{So với các bài báo}\label{sec:papers}
+% Người phụ trách: Hải
+Bảng~\ref{tab:papers} đặt kết quả của nhóm cạnh một số phương pháp đã công bố trên PIE. Số của các phương pháp này lấy từ bảng tổng hợp của Landry và Akhloufi~\cite{landry2026trajfusionnetplus}. Nhóm dùng cùng cách tạo mẫu với chuẩn đánh giá của Kotseruba và cộng sự~\cite{kotseruba2021benchmark}: quan sát 16 frame, dự đoán trước 30 đến 60 frame, 4.770 chuỗi để train.
 
 \begin{table}[H]
 \centering
@@ -94,15 +144,126 @@ RF: thêm tốc độ & 0,004 & $-$0,018 đến 0,026 & Không \\ \hline
 \end{tabular}
 \end{table}
 
+Hình~\ref{fig:bootstrap} vẽ lại bảng trên. Các khoảng đều rộng so với chính mức chênh, cho thấy giới hạn chính là số người trong validation.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\textwidth]{hinh/bootstrap_val.png}
+\caption{Hiệu AUC và khoảng 95\% theo bootstrap}
+\label{fig:bootstrap}
+\end{figure}
+
 Khoảng chứa 0 không có nghĩa là hai mô hình bằng nhau, mà chỉ là chưa đủ bằng chứng để nói chúng khác nhau. Chẳng hạn, hiệu RF $-$ LR khi chỉ dùng box nằm sát ranh giới, nên với nhiều người hơn thì kết luận có thể thay đổi.
 
 Cấu hình được chọn trên chính validation nên các AUC này hơi lạc quan. Nhóm cũng xét chín phép so sánh cùng lúc, nên một phép có thể khác nhau do tình cờ. Vì vậy, nhóm chỉ khẳng định rằng tốc độ xe giúp Logistic Regression.
 
-\section{Phân tích từng mô hình}
+\section{Chọn ngưỡng và độ khớp của xác suất}\label{sec:calib}
+% Người phụ trách: Hiếu
+\subsection{Ngưỡng quyết định đổi kết quả thế nào?}
+Mô hình chỉ trả về xác suất. Muốn có câu trả lời ``có'' hoặc ``không'' thì phải chọn ngưỡng, và cùng một mô hình có thể cho kết quả rất khác nhau (Bảng~\ref{tab:threshold}, Hình~\ref{fig:threshold}).
+
+\begin{table}[H]
+\centering
+\caption{Kết quả trên validation khi đổi ngưỡng (chỉ dùng box, seed 0; in đậm: ngưỡng được chọn)}
+\label{tab:threshold}
+\small
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Mô hình} & \textbf{Ngưỡng} & \textbf{Báo đúng} & \textbf{Báo nhầm} & \textbf{Bỏ sót} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\ \hline
+\multirow{4}{*}{LR} & 0,3 & 266 & 755 & 4 & 0,261 & 0,985 & 0,412 \\ \cline{2-8}
+ & 0,5 & 220 & 302 & 50 & 0,421 & 0,815 & 0,556 \\ \cline{2-8}
+ & \textbf{0,561} & 190 & 192 & 80 & 0,497 & 0,704 & \textbf{0,583} \\ \cline{2-8}
+ & 0,7 & 111 & 57 & 159 & 0,661 & 0,411 & 0,507 \\ \hline
+\multirow{4}{*}{RF} & 0,3 & 238 & 400 & 32 & 0,373 & 0,881 & 0,524 \\ \cline{2-8}
+ & 0,5 & 210 & 177 & 60 & 0,543 & 0,778 & 0,639 \\ \cline{2-8}
+ & \textbf{0,573} & 198 & 127 & 72 & 0,609 & 0,733 & \textbf{0,666} \\ \cline{2-8}
+ & 0,7 & 142 & 83 & 128 & 0,631 & 0,526 & 0,574 \\ \hline
+\multirow{4}{*}{GRU} & 0,3 & 222 & 295 & 48 & 0,429 & 0,822 & 0,564 \\ \cline{2-8}
+ & 0,5 & 197 & 138 & 73 & 0,588 & 0,730 & 0,651 \\ \cline{2-8}
+ & \textbf{0,573} & 187 & 114 & 83 & 0,621 & 0,693 & \textbf{0,655} \\ \cline{2-8}
+ & 0,7 & 168 & 90 & 102 & 0,651 & 0,622 & 0,636 \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.98\textwidth]{hinh/threshold_val.png}
+\caption{Precision, recall và F1 theo ngưỡng (validation, chỉ dùng box; đường đứt: ngưỡng được chọn)}
+\label{fig:threshold}
+\end{figure}
+
+Với GRU, hạ ngưỡng từ 0,573 xuống 0,3 tìm thêm được 35 chuỗi băng qua nhưng tăng thêm 181 lần báo nhầm, tức là cứ thêm một lần tìm đúng thì thêm khoảng 5 lần báo nhầm. Đường F1 của GRU khá phẳng từ 0,5 đến 0,7, nên ngưỡng lệch một chút không ảnh hưởng nhiều. Với Logistic Regression, F1 giảm nhanh sau 0,6, vì điểm của hai lớp dồn vào vùng giữa.
+
+Hình~\ref{fig:scores} cho thấy lý do. Random Forest và GRU đẩy phần lớn chuỗi về hai đầu, còn Logistic Regression để hai lớp chồng lên nhau nhiều ở khoảng 0,4 đến 0,7. Ở cả ba mô hình vẫn có một nhóm chuỗi băng qua nằm hẳn bên trái ngưỡng, là các ca bỏ sót mà đổi ngưỡng cũng không cứu được nếu không chấp nhận báo nhầm nhiều.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.98\textwidth]{hinh/score_val.png}
+\caption{Phân bố xác suất dự đoán theo nhãn thật (validation, chỉ dùng box; đường đứt: ngưỡng)}
+\label{fig:scores}
+\end{figure}
+
+\subsection{Xác suất có đáng tin không?}
+Hình~\ref{fig:pr} bên trái là đường precision--recall. AP của ba mô hình là 0,562, 0,643 và 0,627, so với mức đoán bừa 0,203. Random Forest và GRU hơn Logistic Regression rõ nhất ở vùng recall từ 0,5 đến 0,8, cũng là vùng hệ thống hoạt động.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.98\textwidth]{hinh/pr_calibration_val.png}
+\caption{Đường precision--recall (trái) và tỷ lệ băng qua thật theo xác suất dự đoán (phải), validation, chỉ dùng box}
+\label{fig:pr}
+\end{figure}
+
+Bên phải, nếu xác suất đáng tin thì các điểm phải nằm trên đường chéo. Cả ba mô hình đều nằm \emph{dưới} đường chéo, tức là nói quá: khi GRU cho xác suất khoảng 0,8 thì chỉ khoảng 60\% số chuỗi thật sự là băng qua. Bảng~\ref{tab:brier} đo mức lệch này.
+
+\begin{table}[H]
+\centering
+\caption{Độ khớp của xác suất trên validation (chỉ dùng box, seed 0)}
+\label{tab:brier}
+\small
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+ & \textbf{Luôn đoán 0,203} & \textbf{LR} & \textbf{RF} & \textbf{GRU} \\ \hline
+Xác suất trung bình (thật: 0,203) & 0,203 & 0,450 & 0,361 & 0,326 \\ \hline
+Điểm Brier (nhỏ hơn là tốt hơn) & 0,162 & 0,186 & 0,139 & \textbf{0,130} \\ \hline
+\end{tabular}
+\end{table}
+
+Nguyên nhân dễ thấy nhất là việc tăng trọng số cho lớp băng qua (Mục~\ref{sec:imbalance}), khiến cả ba mô hình nghiêng về phía báo ``có''. Logistic Regression bị nặng nhất, điểm Brier còn kém hơn việc luôn đoán tỷ lệ chung, dù AUC của nó là 0,835. Điều này cho thấy xếp hạng tốt và xác suất đúng là hai việc khác nhau.
+
+Hệ quả cho hệ thống minh họa: con số xác suất trên giao diện chỉ nên hiểu là \emph{điểm} để so với ngưỡng, không phải khả năng thật. Muốn dùng như xác suất thì cần thêm bước hiệu chỉnh, nhóm chưa làm bước này.
+
+\section{Phân tích từng mô hình}\label{sec:tung-mo-hinh}
 
 \subsection{Logistic Regression}
 % Người phụ trách: Thảo
-Với đầu vào box, điều chuẩn mạnh ($C = 0{,}003$) nâng AUC validation từ 0,827 lên 0,835 so với $C = 1$. Các frame liền nhau gần như trùng nhau, nên điều chuẩn mạnh giúp mô hình không bám vào khác biệt ngẫu nhiên giữa chúng.
+Với đầu vào box, điều chuẩn mạnh ($C = 0{,}003$) nâng AUC validation từ 0,827 lên 0,835 so với $C = 1$. Các frame liền nhau gần như trùng nhau, nên điều chuẩn mạnh giúp mô hình không bám vào khác biệt ngẫu nhiên giữa chúng (Hình~\ref{fig:tune-lr}).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\textwidth]{hinh/tune_lr.png}
+\caption{AUC của Logistic Regression theo $C$ (đường đứt: giá trị được chọn)}
+\label{fig:tune-lr}
+\end{figure}
+
+Hình bên trái có dạng của Hình~\ref{fig:bias-var}: khi $C = 10^{-5}$ thì mô hình bị ép quá mạnh nên kém ở cả hai tập; khi $C$ lớn thì AUC train vẫn tăng còn AUC validation giảm dần. AUC validation ở giá trị được chọn cao hơn AUC train (0,835 so với 0,812), nên khoảng cách giữa hai đường không chỉ phản ánh overfitting mà còn do hai tập khó dễ khác nhau. Khi có tốc độ xe, mô hình cần ít điều chuẩn hơn ($C = 1$).
+
+\textbf{Ý nghĩa của hệ số.} Bảng~\ref{tab:lr-coef} cộng hệ số của 16 frame cho từng đặc trưng, sau khi đã chuẩn hóa.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hệ số của Logistic Regression theo đặc trưng (dương: nghiêng về băng qua)}
+\label{tab:lr-coef}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Đầu vào} & $c_x$ & $c_y$ & $w$ & $h$ & $d_{cx}$ & $d_{cy}$ & $d_w$ & $d_h$ & \textbf{Tốc độ} \\ \hline
+Box & $-$0,08 & $-$0,36 & 0,44 & 0,07 & 0,04 & 0,22 & $-$0,08 & \textbf{$-$1,31} & -- \\ \hline
+Box + tốc độ & $-$0,04 & $-$0,45 & 0,14 & $-$1,06 & 0,25 & 0,25 & 0,08 & $-$0,91 & \textbf{$-$2,24} \\ \hline
+\end{tabular}
+\end{table}
+
+Khi chỉ dùng box, dấu hiệu mạnh nhất là thay đổi chiều cao ($-1{,}31$): box lớn nhanh nghĩa là xe đang lao tới, và khi đó ít người bước xuống. Thay đổi theo chiều ngang $d_{cx}$ có tổng hệ số gần 0 dù đây là đặc trưng quan trọng nhất của Random Forest. Lý do là dấu của $d_{cx}$ cho biết trôi sang trái hay sang phải, còn điều có ích là trôi \emph{nhiều hay ít}. Mô hình tuyến tính không biểu diễn được quan hệ ``cả hai đầu đều ít khả năng, ở giữa nhiều khả năng'', còn cây thì tách được bằng hai câu hỏi. Để kiểm tra, nhóm thêm 16 cột $|d_{cx}|$ cho mô hình này và chọn lại $C$: AUC validation tăng từ 0,835 lên 0,842, vẫn dưới mức 0,872 của Random Forest. Vậy đây chỉ là một phần lý do. Thử nghiệm này không dùng trong kết quả chính.
 
 Với box và tốc độ xe, tốc độ xe có tổng hệ số lớn nhất về độ lớn ($-2{,}24$), tiếp theo là chiều cao box ($-1{,}06$) và thay đổi chiều cao ($-0{,}91$). Xe càng nhanh thì điểm ``băng qua'' càng giảm. Đây là tương quan, không phải nguyên nhân: có thể tài xế đã thấy người đi bộ nên giảm tốc trước.
 
@@ -126,7 +287,16 @@ Không cân bằng & 0,826 & \textbf{0,677} & 0,333 & 0,447 & 0,579 \\ \hline
 
 \subsection{Random Forest}
 % Người phụ trách: Kiên
-\textbf{Tinh chỉnh.} Nhóm thử 36 cấu hình: 100, 300 hoặc 500 cây; độ sâu tối đa 6 hoặc không giới hạn; mỗi lá ít nhất 1, 5, 20, 50, 100 hoặc 200 mẫu. Khi chỉ dùng box, số mẫu mỗi lá ảnh hưởng mạnh nhất: AUC validation thay đổi từ 0,838 đến 0,872. Từ 100 lên 500 cây, AUC đổi nhiều nhất khoảng 0,005. Bảng~\ref{tab:leaf} cho thấy overfitting rõ khi lá quá nhỏ, và mô hình bắt đầu quá đơn giản khi lá quá lớn.
+\textbf{Tinh chỉnh.} Nhóm thử 36 cấu hình: 100, 300 hoặc 500 cây; độ sâu tối đa 6 hoặc không giới hạn; mỗi lá ít nhất 1, 5, 20, 50, 100 hoặc 200 mẫu. Khi chỉ dùng box, số mẫu mỗi lá ảnh hưởng mạnh nhất: AUC validation thay đổi từ 0,838 đến 0,872. Từ 100 lên 500 cây, AUC đổi nhiều nhất khoảng 0,005. Bảng~\ref{tab:leaf} và Hình~\ref{fig:tune-rf} cho thấy overfitting rõ khi lá quá nhỏ, và mô hình bắt đầu quá đơn giản khi lá quá lớn.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.95\textwidth]{hinh/tune_rf.png}
+\caption{AUC của Random Forest theo số mẫu mỗi lá và độ sâu (500 cây)}
+\label{fig:tune-rf}
+\end{figure}
+
+Khoảng cách giữa hai đường train và validation hẹp dần từ trái sang phải: từ 0,162 ở lá 1 mẫu xuống 0,056 ở lá 100 mẫu khi chỉ dùng box. Giới hạn độ sâu 6 cũng làm giảm khoảng cách khi lá nhỏ, nhưng gần như không còn tác dụng khi lá đã từ 100 mẫu, vì lúc đó cây vốn đã nông.
 
 \begin{table}[H]
 \centering
@@ -187,7 +357,7 @@ Lá 100 mẫu & 0,830 & 0,865 & 0,871 & 0,872 \\ \hline
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.78\textwidth]{hinh/rf_importance_box.png}
+\includegraphics[width=0.92\textwidth]{hinh/rf_importance_box.png}
 \caption{Độ quan trọng của đặc trưng trong Random Forest, chỉ dùng box}
 \label{fig:importance}
 \end{figure}
@@ -200,7 +370,7 @@ Trên test, AUC còn giảm từ 0,930 xuống 0,902. Một lý do có thể là
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.78\textwidth]{hinh/rf_importance_box_speed.png}
+\includegraphics[width=0.92\textwidth]{hinh/rf_importance_box_speed.png}
 \caption{Độ quan trọng của đặc trưng trong Random Forest, box và tốc độ xe}
 \label{fig:importance-speed}
 \end{figure}
@@ -216,7 +386,14 @@ Mô hình dùng trong hệ thống có 128 nút ẩn, một tầng, khoảng 53.
 \label{fig:curve}
 \end{figure}
 
-Trong 24 cấu hình, AUC validation tốt nhất là 0,866, trong khi cấu hình ban đầu đã đạt 0,867. Tinh chỉnh không giúp thêm, nên giới hạn nhiều khả năng nằm ở dữ liệu đầu vào hơn là ở tham số.
+\textbf{Tinh chỉnh.} Trong 24 cấu hình, AUC validation tốt nhất là 0,866, trong khi cấu hình ban đầu đã đạt 0,867. Hình~\ref{fig:tune-gru} cho thấy mọi cấu hình chỉ dùng box đều nằm trong khoảng hẹp từ 0,853 đến 0,866, và thanh dao động giữa các seed chồng lên nhau. Xu hướng rõ nhất là tốc độ học 0,002 nhỉnh hơn 0,0005; thêm tầng thứ hai hay thêm nút không giúp gì. Tinh chỉnh không cải thiện, nên giới hạn nhiều khả năng nằm ở dữ liệu đầu vào hơn là ở tham số.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.98\textwidth]{hinh/tune_gru.png}
+\caption{AUC validation của 24 cấu hình GRU (trung bình và độ lệch chuẩn của 3 seed)}
+\label{fig:tune-gru}
+\end{figure}
 
 \textbf{Thử bỏ dropout.} Để tách tác dụng của dropout và dừng sớm, nhóm huấn luyện cấu hình ban đầu đủ 20 epoch, không dừng sớm, với ba mức dropout và 3 seed (Bảng~\ref{tab:dropout}, Hình~\ref{fig:dropout}).
 
@@ -282,10 +459,69 @@ Thêm tốc độ xe, AUC của GRU trên test tăng từ 0,913 lên 0,925 và F
 
 Tuy vậy, hiệu AUC trên validation là 0,023 với khoảng 95\% từ 0,001 đến 0,043, tức là vừa qua ranh giới, và precision dao động khá nhiều giữa các seed (độ lệch chuẩn 0,066 trên test). Hệ thống minh họa vẫn dùng bản chỉ có box, vì video người dùng tải lên không có tốc độ xe.
 
+\section{Ảnh hưởng của dữ liệu đến kết quả}
+\subsection{Có thêm người thì mô hình tốt hơn không?}
+% Người phụ trách: Hải
+Nhóm huấn luyện lại Logistic Regression và Random Forest với số người tăng dần, mỗi mức chọn ngẫu nhiên 5 lần (Hình~\ref{fig:people}).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.7\textwidth]{hinh/people_curve.png}
+\caption{AUC validation theo số người trong tập train (chỉ dùng box; vùng mờ: độ lệch chuẩn của 5 lần)}
+\label{fig:people}
+\end{figure}
+
+Logistic Regression gần như không tăng nữa từ khoảng 160 người (0,832, so với 0,835 khi dùng cả 795 người). Mô hình đơn giản nên học hết những gì nó biểu diễn được từ ít dữ liệu. Random Forest vẫn tăng nhưng chậm dần: 0,816 với 80 người, 0,862 với 318 người và 0,872 với 795 người. Vậy thêm người cùng loại dữ liệu có thể giúp thêm một chút, nhưng khó tạo bước nhảy. Điều này khớp với việc tinh chỉnh GRU không cải thiện: muốn tăng rõ rệt cần thêm \emph{loại} thông tin mới. Nhóm không chạy GRU trong thí nghiệm này vì tốn thời gian huấn luyện.
+
+\subsection{Nếu chia dữ liệu sai thì sao?}\label{sec:leak}
+% Người phụ trách: Thảo
+Mỗi người trong PIE có sáu chuỗi gần giống nhau. Nhóm gộp train và validation (6.102 chuỗi của 1.017 người, không dùng test) rồi làm kiểm định chéo 5 phần theo hai cách: chia ngẫu nhiên theo chuỗi, và chia theo người. Mô hình và dữ liệu giống nhau, chỉ khác cách chia, ngưỡng là 0,5 (Bảng~\ref{tab:leak}).
+
+\begin{table}[H]
+\centering
+\caption{Điểm số khi chia theo chuỗi và khi chia theo người (chỉ dùng box)}
+\label{tab:leak}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+ & \multicolumn{3}{c|}{\textbf{Accuracy}} & \multicolumn{2}{c|}{\textbf{AUC}} & \multicolumn{2}{c|}{\textbf{F1}} \\ \cline{2-8}
+\textbf{Mô hình} & \textbf{Chuỗi} & \textbf{Người} & \textbf{Chênh} & \textbf{Chuỗi} & \textbf{Người} & \textbf{Chuỗi} & \textbf{Người} \\ \hline
+1 láng giềng gần nhất & 0,918 & 0,854 & \textbf{0,064} & 0,880 & 0,781 & 0,826 & 0,677 \\ \hline
+RF, lá 1 mẫu & 0,931 & 0,880 & \textbf{0,051} & 0,970 & 0,913 & 0,859 & 0,748 \\ \hline
+RF, lá 100 mẫu & 0,838 & 0,834 & 0,004 & 0,904 & 0,885 & 0,715 & 0,705 \\ \hline
+Logistic Regression & 0,757 & 0,753 & 0,004 & 0,815 & 0,807 & 0,608 & 0,600 \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.78\textwidth]{hinh/data_leakage.png}
+\caption{Accuracy của bốn mô hình với hai cách chia dữ liệu}
+\label{fig:leak}
+\end{figure}
+
+Mô hình càng dễ học thuộc thì càng được lợi khi chia sai. Mô hình một láng giềng chỉ chép nhãn của chuỗi giống nhất trong train, nên accuracy tăng giả hơn 6 điểm phần trăm. Random Forest lá 1 mẫu tăng khoảng 5 điểm và đạt 0,931, trông rất cao nhưng không phải thực lực với người mới. Ngược lại, hai cấu hình nhóm chọn (lá 100 mẫu và Logistic Regression) chỉ tăng 0,4 điểm, nhỏ hơn dao động giữa các phần (độ lệch chuẩn từ 1,4 đến 2,8 điểm khi chia theo người).
+
+Hai phép kiểm tra xác nhận nguyên nhân là do trùng người:
+\begin{itemize}
+\item Với 40,3\% số chuỗi, chuỗi giống nó nhất trong cả bộ dữ liệu là của chính người đó. Nếu chọn bừa thì tỷ lệ này chỉ là 0,1\%.
+\item Khi mỗi người chỉ giữ lại một chuỗi, mức tăng giả của Random Forest lá 1 mẫu biến mất: accuracy là 0,861 khi chia ngẫu nhiên và 0,865 khi chia theo người.
+\end{itemize}
+
+Vì vậy, khi so sánh với kết quả khác trên cùng bộ dữ liệu, cần xem cách chia tập trước khi so điểm. Các số ở mục này không thay cho kết quả chính ở Bảng~\ref{tab:test}, vì dùng cách chia khác.
+
 \section{Phân tích ca sai}
 % Người phụ trách: Kiên
 \subsection{Lỗi tập trung ở đâu?}
-Nhóm phân tích GRU chỉ dùng box, vì đây là mô hình của hệ thống minh họa, rồi đối chiếu với Random Forest đã tinh chỉnh. Trên 1.332 chuỗi validation, GRU bỏ sót 31\% số chuỗi băng qua (83/270) và báo nhầm 11\% số chuỗi không băng qua (114/1.062). Lỗi không rải đều mà tập trung theo chuyển động của xe (Bảng~\ref{tab:errors}).
+Nhóm phân tích GRU chỉ dùng box, vì đây là mô hình của hệ thống minh họa, rồi đối chiếu với Random Forest đã tinh chỉnh. Trên 1.332 chuỗi validation, GRU bỏ sót 31\% số chuỗi băng qua (83/270) và báo nhầm 11\% số chuỗi không băng qua (114/1.062). Lỗi không rải đều mà tập trung theo chuyển động của xe (Hình~\ref{fig:errors}, Bảng~\ref{tab:errors}).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.95\textwidth]{hinh/error_groups.png}
+\caption{Tỷ lệ bỏ sót và báo nhầm của GRU theo từng nhóm chuỗi (validation, chỉ dùng box)}
+\label{fig:errors}
+\end{figure}
 
 \begin{table}[H]
 \centering
@@ -354,36 +590,44 @@ GRU học trên PIE kém đi rõ rệt khi chuyển sang JAAD, dù vẫn dùng b
 
 \begin{table}[H]
 \centering
-\caption{AUC của GRU khi huấn luyện và đo trên các bộ dữ liệu khác nhau}
+\caption{GRU khi huấn luyện và đo trên các bộ dữ liệu khác nhau (chỉ dùng box, 5 seed)}
 \label{tab:jaad}
-\begin{tabular}{|l|c|c|}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|c|c|c|c|c|}
 \hline
-\textbf{Huấn luyện trên} & \textbf{Đo trên JAAD test} & \textbf{Đo trên PIE validation} \\ \hline
-PIE & 0,672\pms 0,019 & \textbf{0,867}\pms 0,003 \\ \hline
-PIE + JAAD & 0,710\pms 0,018 & 0,861\pms 0,006 \\ \hline
-JAAD & \textbf{0,745}\pms 0,019 & 0,796\pms 0,009 \\ \hline
+ & \multicolumn{3}{c|}{\textbf{Đo trên JAAD test}} & \multicolumn{3}{c|}{\textbf{Đo trên PIE validation}} \\ \cline{2-7}
+\textbf{Huấn luyện trên} & \textbf{AUC} & \textbf{Bỏ sót} & \textbf{Báo nhầm} & \textbf{AUC} & \textbf{Bỏ sót} & \textbf{Báo nhầm} \\ \hline
+PIE & 0,672\pms 0,019 & 13\% & 59\% & \textbf{0,867}\pms 0,003 & 31\% & 11\% \\ \hline
+PIE + JAAD & 0,710\pms 0,018 & 10\% & 63\% & 0,861\pms 0,006 & 30\% & 12\% \\ \hline
+JAAD & \textbf{0,745}\pms 0,019 & 3\% & 74\% & 0,796\pms 0,009 & 1\% & 90\% \\ \hline
 \end{tabular}
 \end{table}
 
-Mô hình học ở đâu thì hợp với nơi đó nhất. Lý do có thể là mẹo dựa vào độ trôi của box không còn đúng bằng ở JAAD, nơi góc quay và tốc độ xe khác. Khi lấy trung bình xác suất của 5 seed, thêm JAAD làm AUC trên JAAD tăng 0,026, nhưng khoảng 95\% từ $-$0,040 đến 0,098 vẫn chứa 0, nên chưa thể kết luận là có ích.
+Kiểu lỗi cũng đổi theo dữ liệu: trên JAAD, mô hình học từ PIE ít bỏ sót nhưng báo nhầm tới 59\%, và ngưỡng chọn trên một bộ dữ liệu không còn phù hợp với bộ kia. Mô hình học ở đâu thì hợp với nơi đó nhất. Lý do có thể là mẹo dựa vào độ trôi của box không còn đúng bằng ở JAAD, nơi góc quay và tốc độ xe khác. Khi lấy trung bình xác suất của 5 seed, thêm JAAD làm AUC trên JAAD tăng 0,026, nhưng khoảng 95\% từ $-$0,040 đến 0,098 vẫn chứa 0, nên chưa thể kết luận là có ích.
 
 \subsection{Học tiếp bằng video Việt Nam}
-Nhóm cho GRU học tiếp bằng video Việt Nam rồi đo trên các video không dùng để học, gồm 18 người sắp băng qua và 29 người không băng qua. Mỗi lần giữ lại một video để đo, học trên các video còn lại, chạy 3 seed.
+Nhóm cho GRU học tiếp bằng video Việt Nam rồi đo trên các video không dùng để học, gồm 18 người sắp băng qua và 29 người không băng qua. Nhóm thử hai cách chia: giữ lại từng video để đo, hoặc chia các video thành 5 phần. Mỗi cách chạy 3 seed. Nhóm cũng thử thay bằng dữ liệu người đứng bên đường ở Canada lấy từ PIE, vì loại dữ liệu này có sẵn nhiều hơn.
 
 \begin{table}[H]
 \centering
 \caption{GRU trước và sau khi học tiếp bằng video Việt Nam}
 \label{tab:vn}
 \small
-\begin{tabular}{|l|c|c|}
+\begin{tabularx}{\textwidth}{|X|c|c|}
 \hline
-\textbf{Mô hình} & \textbf{Đoán đúng người sắp qua} & \textbf{Báo nhầm người không qua} \\ \hline
+\textbf{Dữ liệu học} & \textbf{Đoán đúng (sắp qua)} & \textbf{Báo nhầm (không qua)} \\ \hline
 Chỉ học PIE & 12/18 & 28/29 \\ \hline
-Học tiếp video Việt Nam & 13--14/18 & 9--11/29 \\ \hline
-\end{tabular}
+Thêm Việt Nam, giữ lại từng video & 13--14/18 & \textbf{9--11/29} \\ \hline
+Thêm Việt Nam, chia 5 phần & 11/18 & \textbf{10/29} \\ \hline
+Thêm người đứng ở Canada, chia 5 phần & 14--15/18 & 28/29 \\ \hline
+Thêm Việt Nam và Canada, chia 5 phần & 11--13/18 & 14--18/29 \\ \hline
+\end{tabularx}
 \end{table}
 
-Video Việt Nam có ích, chủ yếu nhờ bớt báo nhầm. Tuy vậy, có trường hợp bản học tiếp cho xác suất gần 0 với một người đứng ở lề đường cao tốc rồi bước ra. Bỏ sót nguy hiểm hơn báo thừa và mẫu còn nhỏ, nên hệ thống vẫn dùng bản học trên PIE.
+Video Việt Nam có ích, chủ yếu nhờ bớt báo nhầm. Dữ liệu Canada không thay thế được: box của người đứng yên trong PIE lớn lên nhanh hơn nhiều so với ở Việt Nam, nên mô hình học thêm từ đó vẫn báo nhầm 28/29 người. Đổi lại, accuracy trên PIE validation giảm từ 85,2\% xuống 82,7--84,7\%, tức là mô hình quên bớt một phần những gì đã học.
+
+Tuy vậy, có trường hợp bản học tiếp cho xác suất gần 0 với một người đứng ở lề đường cao tốc rồi bước ra. Bỏ sót nguy hiểm hơn báo thừa và mẫu còn nhỏ, nên hệ thống vẫn dùng bản học trên PIE.
 
 \section{Lý do lựa chọn mô hình}\label{sec:chon}
 \subsection{Vì sao so sánh ba mô hình này?}
@@ -421,3 +665,12 @@ Dễ giải thích & \textbf{Dễ} & Trung bình & Khó \\ \hline
 \end{itemize}
 
 \textbf{Điểm phải đánh đổi.} GRU khó giải thích hơn và dao động nhiều hơn giữa các seed. Trên test, Random Forest cũng có AUC cao hơn (0,930 so với 0,913), nên nếu chỉ xét điểm số trên PIE thì Random Forest hợp lý không kém. Nhóm không đổi mô hình sau khi xem test, vì như vậy là dùng tập test để chọn.
+
+\section{Tóm tắt chương}
+\begin{itemize}
+\item Khi chỉ dùng box, Random Forest có AUC cao nhất trên cả validation và test; khi thêm tốc độ xe thì là Logistic Regression. Tuy nhiên, bootstrap cho thấy dữ liệu chưa đủ để xếp hạng ba mô hình.
+\item Khi để quá phức tạp, cả ba mô hình đều giảm điểm trên validation: nhẹ ở Logistic Regression, rõ ở Random Forest và GRU. Cách kiểm soát lần lượt là $C$ nhỏ, lá lớn và dừng sớm.
+\item Ngưỡng ảnh hưởng mạnh đến kết quả, và xác suất đầu ra cao hơn tỷ lệ thật do cân bằng lớp.
+\item Chia dữ liệu sai làm accuracy tăng giả tới 5--6 điểm phần trăm với mô hình dễ học thuộc.
+\item Hai mô hình rất khác nhau sai ở cùng những chuỗi, chủ yếu do chuyển động của xe lẫn vào chuyển động của người. Giới hạn chính nằm ở thông tin đầu vào.
+\end{itemize}

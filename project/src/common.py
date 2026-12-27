@@ -77,7 +77,7 @@ def make_sequences(person):
 def build_cache():
     paths = sorted((PIE_DIR / "annotations").glob("set*/*_annt.xml"))
     if not paths:
-        raise FileNotFoundError(f"Chưa có annotation PIE trong {PIE_DIR} (xem doc/Huong_dan_chay.md)")
+        raise FileNotFoundError(f"Chưa có annotation PIE trong {PIE_DIR} (xem doc/nhom/Huong_dan_chay.md)")
     with ProcessPoolExecutor(4) as pool:
         people = [p for video in pool.map(read_video, paths) for p in video]
 

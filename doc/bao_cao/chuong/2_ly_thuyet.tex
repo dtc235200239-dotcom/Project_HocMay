@@ -1,55 +1,240 @@
 \Chuong{CƠ SỞ LÝ THUYẾT}
 
 \section{Bài toán và các nghiên cứu liên quan}
-Đầu vào là chuỗi box của một người trong 16 frame liên tiếp, khoảng 0,5 giây. Đầu ra là xác suất người đó băng qua trước xe trong một đến hai giây tới. Đây là bài toán phân loại nhị phân: nhãn 1 là băng qua, nhãn 0 là không.
+% Người phụ trách: Hải
+\subsection{Phát biểu bài toán}
+Đầu vào là chuỗi box của một người trong 16 frame liên tiếp, khoảng 0,5 giây. Đầu ra là xác suất người đó băng qua trước xe trong một đến hai giây tới. Viết dưới dạng công thức, mô hình là một hàm
+\begin{equation}
+f_\theta : \mathbb{R}^{T\times d} \rightarrow [0,1], \qquad \hat{p} = f_\theta(\mathbf{x}_1, \mathbf{x}_2, \dots, \mathbf{x}_T),
+\end{equation}
+với $T = 16$ là số frame, $d$ là số đặc trưng của mỗi frame (8 hoặc 9) và $\theta$ là các tham số cần học. So $\hat{p}$ với một ngưỡng thì được câu trả lời: nhãn 1 là băng qua, nhãn 0 là không. Đây là bài toán phân loại nhị phân có giám sát trên chuỗi thời gian.
 
-Rasouli và cộng sự công bố bộ dữ liệu JAAD~\cite{rasouli2017jaad} để nghiên cứu hành vi của người đi bộ ở chỗ qua đường, sau đó là PIE~\cite{rasouli2019pie} có thêm tốc độ xe ở từng frame. Kotseruba và cộng sự~\cite{kotseruba2021benchmark} đề xuất cách đánh giá chung cho bài toán: quan sát 16 frame, dự đoán trước một đến hai giây. Nhóm dùng cùng cách cắt chuỗi này và cách chia tập mặc định của tác giả PIE, nhưng tự viết chương trình và chỉ dùng box với tốc độ xe, nên không so sánh trực tiếp điểm số với các nghiên cứu trên.
+Bài toán có ba điểm khó. Thứ nhất, dữ liệu lệch lớp: chỉ khoảng 20--28\% số chuỗi là băng qua. Thứ hai, các chuỗi của cùng một người rất giống nhau, nên chia dữ liệu không cẩn thận sẽ cho điểm số cao giả. Thứ ba, camera gắn trên xe đang chạy, nên vị trí của người trên ảnh thay đổi do cả người lẫn xe.
+
+\subsection{Các hướng nghiên cứu}
+Rasouli và cộng sự công bố bộ dữ liệu JAAD~\cite{rasouli2017jaad} để nghiên cứu hành vi của người đi bộ ở chỗ qua đường, sau đó là PIE~\cite{rasouli2019pie} có thêm tốc độ xe ở từng frame. Kotseruba và cộng sự~\cite{kotseruba2021benchmark} đề xuất cách đánh giá chung cho bài toán: quan sát 16 frame, dự đoán trước một đến hai giây. Các phương pháp sau đó khác nhau chủ yếu ở đầu vào và cách xử lý chuỗi (Bảng~\ref{tab:related}).
+
+\begin{table}[H]
+\centering
+\caption{Các hướng tiếp cận bài toán dự đoán băng qua đường}
+\label{tab:related}
+\small
+\begin{tabularx}{\textwidth}{|p{3.3cm}|p{3.5cm}|X|X|}
+\hline
+\textbf{Hướng} & \textbf{Ví dụ} & \textbf{Điểm mạnh} & \textbf{Hạn chế} \\ \hline
+Mạng hồi quy trên nhiều nguồn & SF-GRU, PCPA~\cite{kotseruba2021benchmark} & Kết hợp ảnh, tư thế, box và tốc độ xe theo thời gian & Cần thêm mô hình trích tư thế và đặc trưng ảnh \\ \hline
+Đồ thị khớp xương & Pedestrian Graph+ & Thấy được dáng đi, hướng người & Phụ thuộc chất lượng tư thế, khó với người ở xa \\ \hline
+Transformer & IntFormer~\cite{lorenzo2021intformer}, TrajFusionNet+~\cite{landry2026trajfusionnetplus} & Liên hệ trực tiếp các thời điểm xa nhau & Mô hình phức tạp hơn, dễ overfitting khi dữ liệu ít \\ \hline
+Một ảnh duy nhất & EfficientPIE~\cite{qu2024efficientpie} & Nhanh, không phải chờ đủ chuỗi & Không thấy chuyển động \\ \hline
+Chỉ dùng box và tốc độ & Hướng của nhóm & Gọn, huấn luyện được trên máy yếu, dễ phân tích & Không biết tư thế, hướng nhìn, đèn giao thông \\ \hline
+\end{tabularx}
+\end{table}
+
+Nhóm dùng cùng cách cắt chuỗi và cách chia tập mặc định của tác giả PIE, nhưng tự viết chương trình và chỉ dùng box với tốc độ xe. Đầu vào gọn giúp nhóm so sánh ba họ mô hình trên cùng một dữ liệu và tìm được nguyên nhân khi mô hình đoán sai. Phần đối chiếu điểm số với các bài báo nằm ở Mục~\ref{sec:papers}.
+
+\section{Kiến thức nền về học máy}
+% Người phụ trách: Hải
+\subsection{Học có giám sát và hàm mất mát}
+Trong học có giám sát~\cite{tran2026giaotrinh}, tập dữ liệu gồm $N$ cặp $(\mathbf{x}_i, y_i)$, với $\mathbf{x}_i$ là đầu vào và $y_i$ là nhãn đúng. Huấn luyện là tìm tham số $\theta$ sao cho mất mát trung bình nhỏ nhất:
+\begin{equation}
+\theta^{*} = \arg\min_{\theta}\; \frac{1}{N}\sum_{i=1}^{N} L\big(y_i, f_\theta(\mathbf{x}_i)\big) + \lambda\,\Omega(\theta).
+\label{eq:erm}
+\end{equation}
+Số hạng đầu đo mức sai trên dữ liệu, số hạng sau là khoản phạt để mô hình không quá phức tạp, với $\lambda \ge 0$ là độ mạnh của khoản phạt. Trong ba mô hình của đề tài, Logistic Regression và GRU giảm trực tiếp một hàm mất mát như trên. Random Forest thì xây từng cây bằng cách chọn câu hỏi tốt nhất ở mỗi nút.
+
+Cần phân biệt \textbf{tham số} và \textbf{siêu tham số}. Tham số được học từ tập train, ví dụ hệ số của Logistic Regression hay trọng số của GRU. Siêu tham số do người làm đặt trước khi học, ví dụ $C$, số cây hay số nút ẩn, và được chọn bằng tập validation.
+
+\subsection{Ba tập dữ liệu và rò rỉ dữ liệu}
+\begin{itemize}
+\item \textbf{Train:} dùng để học tham số.
+\item \textbf{Validation:} dùng để chọn siêu tham số, chọn ngưỡng và quyết định lúc dừng học.
+\item \textbf{Test:} chỉ dùng để báo cáo kết quả cuối cùng.
+\end{itemize}
+
+\textbf{Rò rỉ dữ liệu} là khi thông tin của tập đánh giá lọt vào quá trình huấn luyện~\cite{kaufman2012leakage}. Khi đó điểm số cao hơn thực lực, và chỉ lộ ra khi mô hình gặp dữ liệu mới. Với đề tài này có ba đường rò rỉ dễ gặp: cùng một người nằm ở cả hai tập; chuẩn hóa bằng trung bình tính trên toàn bộ dữ liệu; chọn cấu hình theo điểm test. Mục~\ref{sec:leak} đo mức tăng giả do đường thứ nhất.
+
+Khi dữ liệu ít, có thể dùng \textbf{kiểm định chéo}: chia dữ liệu thành $k$ phần, lần lượt giữ một phần để đo và học trên các phần còn lại. Nếu các mẫu thuộc về từng nhóm, ví dụ nhiều chuỗi của một người, thì phải chia nguyên cả nhóm. Nhóm dùng cách này cho phần học tiếp bằng video Việt Nam: mỗi lần giữ lại nguyên một video.
+
+\subsection{Overfitting, underfitting và đánh đổi độ chệch -- phương sai}
+Overfitting xảy ra khi mô hình học quá sát tập train, gồm cả nhiễu, nên điểm train cao mà điểm trên dữ liệu mới thấp. Underfitting thì ngược lại: mô hình quá đơn giản nên kém ở cả hai. Với bài toán hồi quy dùng sai số bình phương, sai số kỳ vọng trên dữ liệu mới tách được thành ba phần~\cite{hastie2009elements}:
+\begin{equation}
+\mathbb{E}\big[(y - \hat f(\mathbf{x}))^2\big] = \underbrace{\big(\mathbb{E}[\hat f(\mathbf{x})] - f(\mathbf{x})\big)^2}_{\text{độ chệch}^2} + \underbrace{\mathrm{Var}\big[\hat f(\mathbf{x})\big]}_{\text{phương sai}} + \underbrace{\sigma_\varepsilon^2}_{\text{nhiễu}}.
+\end{equation}
+Độ chệch lớn là mô hình quá đơn giản. Phương sai lớn là mô hình thay đổi nhiều khi đổi tập train. Với phân loại, công thức không còn đúng nguyên vẹn nhưng ý nghĩa vẫn vậy. Khi tăng độ phức tạp, sai số train luôn giảm, còn sai số validation giảm rồi tăng lại (Hình~\ref{fig:bias-var}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.05cm, y=1cm, font=\small]
+\draw[-{Stealth}] (0,0) -- (9.4,0) node[below left] {Độ phức tạp của mô hình};
+\draw[-{Stealth}] (0,0) -- (0,4.3) node[right] {Sai số};
+\draw[blue!75!black, thick, domain=0.35:8.6, samples=80] plot (\x, {3.6*exp(-0.42*\x)+0.18});
+\draw[orange!85!black, thick, domain=0.35:8.6, samples=80] plot (\x, {3.4*exp(-0.5*\x)+0.75+0.036*\x*\x});
+\draw[dashed, gray] (4.0,0) -- (4.0,3.7) node[above, black] {Mức nên chọn};
+\node[blue!75!black] [right] at (8.65,0.3) {Train};
+\node[orange!85!black] [right] at (8.65,3.4) {Validation};
+\node at (2.35,3.3) {Underfitting}; \node at (6.4,1.25) {Overfitting};
+\end{tikzpicture}
+\caption{Sai số train và validation khi mô hình phức tạp dần (hình minh họa)}
+\label{fig:bias-var}
+\end{figure}
+
+Trong thực nghiệm của nhóm, trục ngang này lần lượt là $C$ của Logistic Regression, số mẫu mỗi lá của Random Forest (lá càng nhỏ thì cây càng phức tạp) và số epoch của GRU. Mục~\ref{sec:tung-mo-hinh} vẽ lại đường này bằng số liệu thật. Ba hướng khắc phục overfitting là đơn giản hóa mô hình, thêm dữ liệu và điều chuẩn~\cite{tran2026giaotrinh}.
 
 \section{Logistic Regression}
 % Người phụ trách: Thảo
+\subsection{Mô hình}
 Logistic Regression cộng các đặc trưng theo trọng số rồi dùng hàm sigmoid đổi điểm số thành xác suất:
 \begin{equation}
 p = \sigma(\mathbf{w}^{\top}\mathbf{x} + b), \qquad \sigma(s) = \frac{1}{1 + e^{-s}}.
+\label{eq:lr}
 \end{equation}
-Hệ số dương nghĩa là đặc trưng tăng thì xác suất tăng, hệ số âm thì ngược lại. Mô hình được huấn luyện bằng cách giảm hàm mất mát BCE:
+Từ công thức trên suy ra
 \begin{equation}
-L = -\big[\,y\log p + (1-y)\log(1-p)\,\big].
+\ln\frac{p}{1-p} = \mathbf{w}^{\top}\mathbf{x} + b,
+\end{equation}
+tức là logarit của tỷ số giữa khả năng băng qua và không băng qua là hàm tuyến tính của đầu vào. Khi các đặc trưng khác giữ nguyên, tăng $x_j$ thêm một đơn vị làm tỷ số này nhân với $e^{w_j}$. Hệ số dương nghĩa là đặc trưng tăng thì xác suất tăng, hệ số âm thì ngược lại. Ví dụ, với $w_j = -0{,}7$ thì tỷ số còn khoảng một nửa, vì $e^{-0{,}7} \approx 0{,}50$.
+
+Với ngưỡng 0,5, ranh giới giữa hai lớp là siêu phẳng $\mathbf{w}^{\top}\mathbf{x} + b = 0$. Vì vậy, mô hình không tự học được quy tắc kết hợp nhiều điều kiện, ví dụ ``xe chậm \emph{và} người ở gần''. Nhóm dùng nó làm mốc để biết mô hình phức tạp hơn có thật sự có ích hay không.
+
+\subsection{Hàm mất mát và cách học}
+Coi nhãn $y$ tuân theo phân phối Bernoulli với xác suất $p$. Xác suất quan sát được đúng nhãn là $p^{y}(1-p)^{1-y}$. Tìm tham số làm tích các xác suất này lớn nhất trên toàn bộ dữ liệu tương đương với làm nhỏ nhất tổng của
+\begin{equation}
+L = -\big[\,y\log p + (1-y)\log(1-p)\,\big],
 \label{eq:bce}
 \end{equation}
-Đoán càng sai mà càng tự tin thì mất mát càng lớn. Với một người thực sự băng qua, đoán 0,9 có mất mát 0,105, còn đoán 0,1 có mất mát 2,303.
+gọi là entropy chéo nhị phân (BCE). Đoán càng sai mà càng tự tin thì mất mát càng lớn (Hình~\ref{fig:sigmoid}). Với một người thực sự băng qua, đoán 0,9 có mất mát 0,105, còn đoán 0,1 có mất mát 2,303.
 
-\textbf{Điều chuẩn L2} cộng thêm khoản phạt tỷ lệ với tổng bình phương hệ số để giảm overfitting. Trong thư viện scikit-learn~\cite{pedregosa2011sklearn}, tham số $C$ ngược chiều với độ mạnh của điều chuẩn: $C$ nhỏ là điều chuẩn mạnh.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{hinh/sigmoid_bce.png}
+\caption{Hàm sigmoid và hàm mất mát BCE}
+\label{fig:sigmoid}
+\end{figure}
 
-Mô hình này tuyến tính, nên không tự học được quy tắc kết hợp nhiều điều kiện. Nhóm dùng nó làm mốc để biết mô hình phức tạp hơn có thật sự có ích hay không.
+Vì $\sigma'(s) = \sigma(s)\,(1-\sigma(s))$, đạo hàm của mất mát theo tham số rút gọn thành
+\begin{equation}
+\frac{\partial L}{\partial \mathbf{w}} = (p - y)\,\mathbf{x}, \qquad \frac{\partial L}{\partial b} = p - y.
+\label{eq:lr-grad}
+\end{equation}
+Mỗi bước cập nhật kéo hệ số đi ngược hướng này, với mức kéo tỷ lệ với sai số $p - y$. Ví dụ, một chuỗi băng qua ($y = 1$) có điểm $s = 0{,}4$ thì $p = 0{,}599$ và sai số là $-0{,}401$. Với đặc trưng $x_j = 2$ và tốc độ học 0,1, hệ số $w_j$ tăng thêm $0{,}1 \times 0{,}401 \times 2 \approx 0{,}08$, làm điểm của chuỗi này tăng ở lần sau. Hàm mất mát là hàm lồi nên không có cực tiểu địa phương xấu, do đó kết quả không phụ thuộc vào seed.
+
+\subsection{Điều chuẩn L1 và L2}
+Điều chuẩn cộng thêm khoản phạt theo độ lớn của hệ số, là số hạng $\Omega$ trong công thức~\eqref{eq:erm}:
+\begin{itemize}
+\item \textbf{L2} (Ridge~\cite{hoerl1970ridge}): $\Omega = \lVert\mathbf{w}\rVert_2^2 = \sum_j w_j^2$. Mọi hệ số bị kéo nhỏ lại nhưng hiếm khi bằng đúng 0. Khi hai đặc trưng gần trùng nhau, L2 chia đều trọng số cho cả hai.
+\item \textbf{L1} (Lasso~\cite{tibshirani1996lasso}): $\Omega = \lVert\mathbf{w}\rVert_1 = \sum_j |w_j|$. Nhiều hệ số về đúng 0, nên L1 đồng thời chọn đặc trưng.
+\end{itemize}
+Thư viện scikit-learn~\cite{pedregosa2011sklearn} viết bài toán với L2 dưới dạng
+\begin{equation}
+\min_{\mathbf{w}, b}\; \frac{1}{2}\lVert\mathbf{w}\rVert_2^2 + C\sum_{i=1}^{N} s_i\,L(y_i, p_i),
+\end{equation}
+trong đó $s_i$ là trọng số của mẫu. Tham số $C$ ngược chiều với độ mạnh của điều chuẩn: $C$ nhỏ là điều chuẩn mạnh.
+
+\subsection{Chuẩn hóa và đa cộng tuyến}
+Các đặc trưng có thang đo khác nhau: vị trí box nằm trong khoảng 0 đến 1, còn tốc độ xe có thể đến vài chục km/h. Nếu để nguyên, khoản phạt L2 sẽ đối xử không công bằng giữa chúng. Vì vậy mỗi đặc trưng được chuẩn hóa về trung bình 0 và độ lệch chuẩn 1:
+\begin{equation}
+x'_j = \frac{x_j - \mu_j}{\sigma_j},
+\end{equation}
+với $\mu_j$, $\sigma_j$ chỉ tính trên tập train.
+
+Đầu vào của nhóm có 128 cột, trong đó cùng một đặc trưng ở hai frame liền nhau gần như bằng nhau. Hiện tượng này gọi là \textbf{đa cộng tuyến}. Khi đó, nhiều bộ hệ số khác nhau cho dự đoán gần như giống nhau, nên từng hệ số riêng lẻ không ổn định và khó đọc. Nhóm xử lý theo hai cách: dùng điều chuẩn L2 mạnh, và chỉ diễn giải \emph{tổng} hệ số của 16 frame thay vì từng frame.
+
+\subsection{Dữ liệu lệch lớp}
+\label{sec:imbalance}
+Khi một lớp đông hơn, mô hình giảm mất mát dễ nhất bằng cách nghiêng về lớp đó. Cách khắc phục là tăng trọng số cho lớp ít mẫu:
+\begin{equation}
+w_k = \frac{N}{K\,N_k},
+\label{eq:class-weight}
+\end{equation}
+với $N$ là tổng số mẫu, $K = 2$ là số lớp và $N_k$ là số mẫu của lớp $k$. Tập train có 4.770 chuỗi, gồm khoảng 1.193 chuỗi băng qua và 3.577 chuỗi không, nên trọng số là $4.770/(2\times 1.193) \approx 2{,}00$ và $4.770/(2\times 3.577) \approx 0{,}67$. Sai một chuỗi băng qua bị phạt nặng gấp khoảng 3 lần.
+
+Đổi lại, xác suất đầu ra bị đẩy lên cao hơn tỷ lệ thật. Vì vậy không nên đọc con số 0,6 là ``60\% khả năng băng qua'' và cũng không nên mặc định dùng ngưỡng 0,5. Mục~\ref{sec:calib} đo mức lệch này.
 
 \section{Random Forest}
 % Người phụ trách: Kiên
-\subsection{Cây quyết định và chỉ số Gini}
-Cây quyết định chia dữ liệu bằng các câu hỏi có/không, ví dụ ``tâm box dịch ngang ít hơn 1\% chiều rộng ảnh không?''. Ở mỗi nút, cây chọn câu hỏi làm hai nhánh thuần nhất, đo bằng chỉ số Gini:
+\subsection{Cây quyết định}
+Cây quyết định~\cite{breiman1984cart} chia dữ liệu bằng các câu hỏi có/không dạng ``đặc trưng $j$ có nhỏ hơn ngưỡng $t$ không?''. Mỗi chuỗi đi từ gốc xuống đến một lá, và xác suất dự đoán là tỷ lệ lớp băng qua trong lá đó. Hình~\ref{fig:tree} là một cây đơn giản dựa trên hai đặc trưng quan trọng nhất của bài toán.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  hoi/.style={draw, rounded corners=2pt, align=center, fill=blue!8, minimum height=0.95cm, minimum width=3.7cm},
+  la/.style={draw, align=center, fill=gray!12, minimum height=0.95cm, minimum width=2.7cm}, mt/.style={-{Stealth}, thick}]
+\node[hoi] (g) at (0,0) {Tâm box dịch ngang\\ít hơn 20 px?};
+\node[hoi] (t) at (-3.6,-1.9) {Box cao thêm\\nhanh?};
+\node[la] (p) at (3.6,-1.9) {Lá 3\\ít khả năng};
+\node[la] (a) at (-5.5,-3.8) {Lá 1\\chưa rõ};
+\node[la] (b) at (-1.7,-3.8) {Lá 2\\nhiều khả năng};
+\draw[mt] (g) -- node[left, xshift=-5pt] {Có} (t); \draw[mt] (g) -- node[right, xshift=5pt] {Không} (p);
+\draw[mt] (t) -- node[left, xshift=-3pt] {Có} (a); \draw[mt] (t) -- node[right, xshift=3pt] {Không} (b);
+\end{tikzpicture}
+\caption{Ví dụ một cây quyết định (minh họa, không phải cây thật trong mô hình)}
+\label{fig:tree}
+\end{figure}
+
+\subsection{Chọn câu hỏi bằng Gini hoặc Entropy}
+Ở mỗi nút, cây chọn câu hỏi làm hai nhánh thuần nhất. Có hai cách đo phổ biến:
 \begin{equation}
-\mathrm{Gini}(S) = 1 - \sum_{k} p_k^2,
+\mathrm{Gini}(S) = 1 - \sum_{k} p_k^2, \qquad \mathrm{Entropy}(S) = -\sum_{k} p_k\log_2 p_k,
 \end{equation}
-với $p_k$ là tỷ lệ lớp $k$ trong nút $S$. Nút chỉ có một lớp có Gini bằng 0; nút chia đều hai lớp có Gini bằng 0,5. Khi tách $S$ thành hai nhánh $S_1$ và $S_2$, cây chọn đặc trưng và ngưỡng làm Gini giảm nhiều nhất:
+với $p_k$ là tỷ lệ lớp $k$ trong nút $S$. Nút chỉ có một lớp thì cả hai bằng 0. Nút chia đều hai lớp có Gini bằng 0,5 và Entropy bằng 1. Khi tách $S$ thành hai nhánh $S_1$ và $S_2$, cây chọn đặc trưng và ngưỡng làm Gini giảm nhiều nhất:
 \begin{equation}
 \Delta = \mathrm{Gini}(S) - \frac{|S_1|}{|S|}\,\mathrm{Gini}(S_1) - \frac{|S_2|}{|S|}\,\mathrm{Gini}(S_2).
 \label{eq:gini-gain}
 \end{equation}
-Ví dụ, một nút có hai lớp bằng nhau được tách thành hai nhánh cùng cỡ, mỗi nhánh có tỷ lệ 90/10. Gini của mỗi nhánh là $1 - (0{,}9^2 + 0{,}1^2) = 0{,}18$, nên mức giảm là $0{,}5 - 0{,}18 = 0{,}32$. Khi lớp băng qua được tăng trọng số, $p_k$ và $|S|$ được tính theo tổng trọng số thay vì số chuỗi.
 
-Cây tiếp tục chia đến khi nút đã thuần hoặc gặp giới hạn về độ sâu, số mẫu mỗi lá. Xác suất dự đoán là tỷ lệ lớp băng qua trong lá mà chuỗi rơi vào. Nếu không có giới hạn, cây có thể tạo lá cho từng chuỗi, tức là học thuộc dữ liệu train.
+\textbf{Ví dụ.} Xét một nút có 100 chuỗi, 25 băng qua và 75 không, đúng tỷ lệ của tập train. Một câu hỏi tách nút thành hai nhánh như Bảng~\ref{tab:gini-example}. Trung bình có trọng số của Gini sau khi tách là $0{,}4\times 0{,}495 + 0{,}6\times 0{,}095 = 0{,}255$, nên mức giảm là $0{,}375 - 0{,}255 = 0{,}120$. Tính bằng Entropy thì mức giảm, còn gọi là Information Gain, là $0{,}811 - 0{,}569 = 0{,}242$.
+
+\begin{table}[H]
+\centering
+\caption{Ví dụ tính Gini và Entropy khi tách một nút}
+\label{tab:gini-example}
+\small
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Nút} & \textbf{Số chuỗi} & \textbf{Băng qua} & \textbf{Không} & \textbf{Gini} & \textbf{Entropy} \\ \hline
+Trước khi tách & 100 & 25 & 75 & 0,375 & 0,811 \\ \hline
+Nhánh ``Có'' & 40 & 22 & 18 & 0,495 & 0,993 \\ \hline
+Nhánh ``Không'' & 60 & 3 & 57 & 0,095 & 0,286 \\ \hline
+\end{tabular}
+\end{table}
+
+Hai cách đo thường cho cây gần giống nhau. Nhóm dùng Gini, là mặc định của scikit-learn và không phải tính logarit. Khi lớp băng qua được tăng trọng số, $p_k$ và $|S|$ được tính theo tổng trọng số thay vì số chuỗi.
+
+Cây tiếp tục chia đến khi nút đã thuần hoặc gặp giới hạn về độ sâu, số mẫu mỗi lá. Nếu không có giới hạn, cây có thể tạo lá cho từng chuỗi, tức là học thuộc dữ liệu train. Một cây đơn lẻ vì vậy có độ chệch thấp nhưng phương sai cao: đổi vài mẫu là cây có thể khác hẳn.
 
 \subsection{Từ một cây đến rừng cây}
-Random Forest~\cite{breiman2001random} tạo nhiều cây khác nhau rồi lấy trung bình dự đoán, nhờ hai nguồn ngẫu nhiên:
+Random Forest~\cite{breiman2001random} tạo nhiều cây khác nhau rồi lấy trung bình dự đoán (Thuật toán~\ref{alg:rf}), nhờ hai nguồn ngẫu nhiên:
 \begin{itemize}
-\item \textbf{Bagging:} mỗi cây học trên một mẫu lấy ngẫu nhiên có hoàn lại từ tập train, cùng cỡ với tập train. Mỗi mẫu như vậy chứa khoảng 63\% số chuỗi khác nhau.
+\item \textbf{Bagging:} mỗi cây học trên một mẫu lấy ngẫu nhiên có hoàn lại từ tập train, cùng cỡ với tập train. Xác suất một chuỗi không được chọn lần nào là $(1 - 1/N)^N \approx e^{-1} \approx 0{,}37$, nên mỗi mẫu chứa khoảng 63\% số chuỗi khác nhau.
 \item \textbf{Chọn đặc trưng ngẫu nhiên:} mỗi nút chỉ xét khoảng $\sqrt{d}$ đặc trưng, tức 11 trong số 128 khi chỉ dùng box.
 \end{itemize}
+
+\begin{algorithm}[H]
+\caption{Huấn luyện và dự đoán bằng Random Forest}
+\label{alg:rf}
+\begin{algorithmic}[1]
+\Require Tập train $D$ gồm $N$ chuỗi, số cây $B$, số mẫu tối thiểu mỗi lá $m$
+\Ensure Xác suất băng qua của chuỗi mới $\mathbf{x}$
+\For{$b = 1$ đến $B$}
+  \State Lấy $D_b$ gồm $N$ chuỗi từ $D$, có hoàn lại
+  \State Trồng cây $T_b$ trên $D_b$; ở mỗi nút:
+  \State \hspace{1em} chọn ngẫu nhiên $\lfloor\sqrt{d}\rfloor$ đặc trưng
+  \State \hspace{1em} tìm đặc trưng và ngưỡng có $\Delta$ lớn nhất theo công thức~\eqref{eq:gini-gain}
+  \State \hspace{1em} dừng khi nút đã thuần hoặc không tách được thành hai nhánh có ít nhất $m$ mẫu
+\EndFor
+\State \Return $\hat p(\mathbf{x}) = \frac{1}{B}\sum_{b=1}^{B} T_b(\mathbf{x})$
+\end{algorithmic}
+\end{algorithm}
+
+Bản gốc của Breiman cho mỗi cây bỏ một phiếu và chọn lớp nhiều phiếu hơn. Thư viện scikit-learn lấy trung bình xác suất của các cây, nên có ngay xác suất để vẽ đường ROC và chọn ngưỡng.
+
 Nếu mỗi cây có phương sai $\sigma^2$ và hai cây bất kỳ có tương quan $\rho$, phương sai của trung bình $B$ cây là~\cite{hastie2009elements}
 \begin{equation}
 \mathrm{Var} = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2.
 \label{eq:rf-var}
 \end{equation}
-Tăng số cây làm số hạng thứ hai tiến về 0, nên thêm cây chủ yếu giúp kết quả ổn định hơn chứ không gây overfitting. Số hạng thứ nhất chỉ giảm khi các cây ít giống nhau, và đó là lý do cần hai nguồn ngẫu nhiên. Mức overfitting phụ thuộc chủ yếu vào độ phức tạp của từng cây, tức là độ sâu và số mẫu mỗi lá.
+Tăng số cây làm số hạng thứ hai tiến về 0, nên thêm cây chủ yếu giúp kết quả ổn định hơn chứ không gây overfitting. Số hạng thứ nhất chỉ giảm khi các cây ít giống nhau, và đó là lý do cần hai nguồn ngẫu nhiên. Ví dụ, với $\rho = 0{,}5$ và 100 cây, phương sai còn $0{,}5\sigma^2 + 0{,}005\sigma^2$: thêm cây nữa gần như không giảm được gì. Mức overfitting phụ thuộc chủ yếu vào độ phức tạp của từng cây, tức là độ sâu và số mẫu mỗi lá.
 
 \subsection{Độ quan trọng của đặc trưng}
 Nhóm đo theo hai cách:
@@ -63,14 +248,79 @@ với $\mathrm{AUC}_{j,r}$ là AUC sau lần xáo trộn thứ $r$. Nhóm xáo t
 \end{itemize}
 Cả hai cách đều cần đọc cẩn thận khi các đặc trưng liên quan đến nhau: xáo trộn một đặc trưng thì mô hình vẫn dùng được đặc trưng khác, nên giá trị gần 0 chưa chắc là vô dụng.
 
+\section{Mạng nơ-ron và cách huấn luyện}
+% Người phụ trách: Hải
+\subsection{Nơ-ron và mạng nhiều tầng}
+Một nơ-ron tính tổng có trọng số của đầu vào rồi cho qua hàm kích hoạt $\varphi$:
+\begin{equation}
+a = \varphi(\mathbf{w}^{\top}\mathbf{x} + b).
+\end{equation}
+Khi $\varphi$ là sigmoid thì nơ-ron này chính là Logistic Regression ở công thức~\eqref{eq:lr}. Mạng nhiều tầng (MLP) nối đầu ra của tầng trước vào đầu vào của tầng sau. Hàm kích hoạt phải phi tuyến: nếu bỏ đi, nhiều tầng ghép lại vẫn chỉ là một phép biến đổi tuyến tính. Bảng~\ref{tab:activation} là ba hàm thường gặp; GRU dùng hai hàm đầu.
+
+\begin{table}[H]
+\centering
+\caption{Các hàm kích hoạt thường dùng}
+\label{tab:activation}
+\small
+\begin{tabularx}{\textwidth}{|l|c|c|c|X|}
+\hline
+\textbf{Hàm} & \textbf{Công thức} & \textbf{Miền giá trị} & \textbf{Đạo hàm lớn nhất} & \textbf{Dùng ở đâu} \\ \hline
+Sigmoid & $1/(1+e^{-s})$ & $(0, 1)$ & 0,25 & Cổng của GRU, xác suất đầu ra \\ \hline
+Tanh & $(e^{s}-e^{-s})/(e^{s}+e^{-s})$ & $(-1, 1)$ & 1 & Trí nhớ đề xuất của GRU \\ \hline
+ReLU & $\max(0, s)$ & $[0, \infty)$ & 1 & Mạng tích chập kinh điển \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Lan truyền ngược và mini-batch}
+Huấn luyện mạng gồm hai lượt. Lượt xuôi tính đầu ra và mất mát. Lượt ngược dùng quy tắc đạo hàm hợp để tính đạo hàm của mất mát theo từng trọng số, đi từ tầng cuối về tầng đầu~\cite{rumelhart1986backprop}. Với mạng hai tầng $\mathbf{a}_1 = \varphi(W_1\mathbf{x})$ và $p = \sigma(\mathbf{w}_2^{\top}\mathbf{a}_1)$, ta có
+\begin{equation}
+\frac{\partial L}{\partial \mathbf{w}_2} = (p-y)\,\mathbf{a}_1, \qquad
+\frac{\partial L}{\partial W_1} = \big[(p-y)\,\mathbf{w}_2 \odot \varphi'(W_1\mathbf{x})\big]\,\mathbf{x}^{\top},
+\end{equation}
+với $\odot$ là phép nhân từng phần tử. Phần $(p-y)$ giống hệt công thức~\eqref{eq:lr-grad} của Logistic Regression. Tầng càng xa đầu ra thì đạo hàm càng phải nhân qua nhiều thừa số.
+
+Mỗi lần cập nhật chỉ dùng một nhóm nhỏ mẫu, gọi là mini-batch, thay vì toàn bộ dữ liệu. Nhóm dùng 64 chuỗi mỗi lần, nên một epoch, tức một lượt qua hết 4.770 chuỗi, có 75 lần cập nhật.
+
+\subsection{Thuật toán Adam}
+Cách đơn giản nhất là hạ gradient: $\theta \leftarrow \theta - \eta\,\mathbf{g}$, với $\eta$ là tốc độ học và $\mathbf{g}$ là gradient. Adam~\cite{kingma2015adam} cải tiến bằng cách nhớ trung bình trượt của gradient và của bình phương gradient:
+\begin{align}
+\mathbf{m}_t &= \beta_1\mathbf{m}_{t-1} + (1-\beta_1)\,\mathbf{g}_t, & \mathbf{v}_t &= \beta_2\mathbf{v}_{t-1} + (1-\beta_2)\,\mathbf{g}_t^2, \\
+\hat{\mathbf{m}}_t &= \frac{\mathbf{m}_t}{1-\beta_1^t}, \quad \hat{\mathbf{v}}_t = \frac{\mathbf{v}_t}{1-\beta_2^t}, & \theta_t &= \theta_{t-1} - \eta\,\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}.
+\end{align}
+Số hạng $\mathbf{m}$ giúp bước đi bớt dao động. Số hạng $\mathbf{v}$ cho mỗi tham số một bước riêng: tham số có gradient thường xuyên lớn thì đi bước nhỏ lại. Hai phép chia cho $1-\beta^t$ sửa lệch ở những bước đầu, khi trung bình trượt mới bắt đầu từ 0. Nhóm dùng giá trị mặc định $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$ và chỉ thử các tốc độ học $\eta$ khác nhau.
+
 \section{Mạng hồi quy và GRU}
 % Người phụ trách: Hải
-\subsection{Điểm yếu của RNN thường}
-Hai mô hình trên nhận 16 frame trải thành một hàng số và không biết số nào đến trước. Mạng hồi quy (RNN) đọc lần lượt từng frame và giữ một trạng thái ẩn $\mathbf{h}_t$, có thể coi là trí nhớ:
+\subsection{Mạng hồi quy và triệt tiêu gradient}
+Logistic Regression và Random Forest nhận 16 frame trải thành một hàng số và không biết số nào đến trước. Mạng hồi quy (RNN) đọc lần lượt từng frame và giữ một trạng thái ẩn $\mathbf{h}_t$, có thể coi là trí nhớ:
 \begin{equation}
 \mathbf{h}_t = \tanh(W\mathbf{x}_t + U\mathbf{h}_{t-1}).
 \end{equation}
-Khi huấn luyện, gradient truyền ngược từ frame cuối về frame đầu và bị nhân qua từng bước. Nếu mỗi bước nhân với 0,5 thì sau 16 bước chỉ còn khoảng 0,000015, nên các frame đầu gần như không ảnh hưởng đến việc học. Hiện tượng này gọi là triệt tiêu gradient~\cite{bengio1994learning}.
+Cùng một bộ trọng số $W$, $U$ được dùng ở mọi bước (Hình~\ref{fig:rnn}), nên số tham số không phụ thuộc vào độ dài chuỗi.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, o/.style={draw, rounded corners=2pt, minimum width=1.5cm, minimum height=0.9cm, fill=blue!10},
+  v/.style={draw, minimum width=1.5cm, minimum height=0.7cm, fill=gray!12}, mt/.style={-{Stealth}, thick}]
+\foreach \i/\n/\x in {1/1/0, 2/2/2.7, 3/15/6.6, 4/16/9.3} {
+  \node[o] (h\i) at (\x,0) {$\mathbf{h}_{\n}$};
+  \node[v] (x\i) at (\x,-1.5) {$\mathbf{x}_{\n}$};
+  \draw[mt] (x\i) -- node[right] {$W$} (h\i);
+}
+\node (d) at (4.65,0) {$\cdots$};
+\draw[mt] (-1.7,0) node[left] {$\mathbf{0}$} -- (h1);
+\draw[mt] (h1) -- node[above] {$U$} (h2); \draw[mt] (h2) -- (d); \draw[mt] (d) -- (h3); \draw[mt] (h3) -- node[above] {$U$} (h4);
+\node[v, fill=orange!18] (y) at (9.3,1.5) {$\hat p$}; \draw[mt] (h4) -- (y);
+\end{tikzpicture}
+\caption{Mạng hồi quy trải theo thời gian: trạng thái ở frame cuối được dùng để tính xác suất}
+\label{fig:rnn}
+\end{figure}
+
+Khi huấn luyện, gradient truyền ngược từ frame cuối về frame đầu. Theo quy tắc đạo hàm hợp,
+\begin{equation}
+\frac{\partial \mathbf{h}_T}{\partial \mathbf{h}_1} = \prod_{t=2}^{T} \frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}} = \prod_{t=2}^{T} \mathrm{diag}\big(\tanh'(\cdot)\big)\,U.
+\end{equation}
+Tích này có $T-1$ thừa số. Nếu mỗi thừa số thường nhỏ hơn 1 thì tích tiến nhanh về 0. Ví dụ, nếu mỗi bước nhân với 0,5 thì qua 15 bước chỉ còn khoảng 0,00003, nên các frame đầu gần như không ảnh hưởng đến việc học. Hiện tượng này gọi là triệt tiêu gradient~\cite{bengio1994learning}. Ngược lại, nếu các thừa số lớn hơn 1 thì gradient có thể tăng quá mức, gọi là bùng nổ gradient.
 
 \subsection{Hai cổng của GRU}
 GRU~\cite{cho2014learning} thêm hai cổng nhận giá trị từ 0 đến 1, do mô hình tự học. Báo cáo dùng quy ước của PyTorch~\cite{paszke2019pytorch}, lược bỏ hệ số bias:
@@ -78,34 +328,213 @@ GRU~\cite{cho2014learning} thêm hai cổng nhận giá trị từ 0 đến 1, d
 \mathbf{r}_t &= \sigma(W_r\mathbf{x}_t + U_r\mathbf{h}_{t-1}) && \text{(cổng đặt lại)} \\
 \mathbf{z}_t &= \sigma(W_z\mathbf{x}_t + U_z\mathbf{h}_{t-1}) && \text{(cổng cập nhật)} \\
 \mathbf{n}_t &= \tanh\big(W\mathbf{x}_t + \mathbf{r}_t \odot (U\mathbf{h}_{t-1})\big) && \text{(trí nhớ đề xuất)} \\
-\mathbf{h}_t &= (1-\mathbf{z}_t)\odot\mathbf{n}_t + \mathbf{z}_t\odot\mathbf{h}_{t-1} && \text{(trí nhớ mới)}
+\mathbf{h}_t &= (1-\mathbf{z}_t)\odot\mathbf{n}_t + \mathbf{z}_t\odot\mathbf{h}_{t-1} && \text{(trí nhớ mới)} \label{eq:gru-h}
 \end{align}
-trong đó $\odot$ là phép nhân từng phần tử. Cổng đặt lại quyết định dùng bao nhiêu trí nhớ cũ khi tạo đề xuất mới. Cổng cập nhật quyết định giữ bao nhiêu trí nhớ cũ.
+Cổng đặt lại quyết định dùng bao nhiêu trí nhớ cũ khi tạo đề xuất mới. Cổng cập nhật quyết định giữ bao nhiêu trí nhớ cũ (Hình~\ref{fig:gru}).
 
-Ví dụ, trí nhớ cũ là 0,8 và đề xuất mới là $-0{,}5$. Nếu $z = 0{,}9$ thì trí nhớ mới là $0{,}1\times(-0{,}5) + 0{,}9\times 0{,}8 = 0{,}67$, gần như giữ nguyên. Nếu $z = 0{,}1$ thì được $-0{,}37$, gần như thay mới. Khi $z$ gần 1, thông tin và gradient đi gần như thẳng qua nhiều bước, nên GRU giảm được triệt tiêu gradient, dù không xóa hẳn.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, c/.style={draw, rounded corners=2pt, align=center, minimum width=2.7cm, minimum height=1cm},
+  mt/.style={-{Stealth}, thick}]
+\node[c, fill=gray!12] (in) at (0,0) {$\mathbf{h}_{t-1}$ và $\mathbf{x}_t$};
+\node[c, fill=blue!10] (r) at (3.9,-1.7) {Cổng đặt lại\\$\mathbf{r}_t$};
+\node[c, fill=blue!10] (z) at (3.9,1.7) {Cổng cập nhật\\$\mathbf{z}_t$};
+\node[c, fill=orange!15] (n) at (7.8,-1.7) {Trí nhớ đề xuất\\$\mathbf{n}_t$};
+\node[c, fill=green!12, minimum width=3.3cm] (h) at (11.2,0) {Trí nhớ mới $\mathbf{h}_t$\\{\footnotesize trộn cũ và đề xuất}};
+\draw[mt] (in) |- (r); \draw[mt] (in) |- (z);
+\draw[mt] (in) -- node[above, pos=0.42] {phần giữ lại} (h);
+\draw[mt] (r) -- node[above] {lọc} (n); \draw[mt] (n) -| (h); \draw[mt] (z) -| node[above, pos=0.25] {tỷ lệ trộn} (h);
+\end{tikzpicture}
+\caption{Luồng thông tin trong một bước của GRU}
+\label{fig:gru}
+\end{figure}
 
-\subsection{Chống overfitting}
-Overfitting xảy ra khi mô hình học quá sát tập train, gồm cả nhiễu. Ba hướng khắc phục là đơn giản hóa mô hình, thêm dữ liệu và điều chuẩn~\cite{tran2026giaotrinh}. Với GRU, nhóm dùng ba cách:
-\begin{itemize}
-\item \textbf{Dừng sớm:} theo dõi AUC trên validation sau mỗi epoch; nếu 8 epoch liền không tăng thì dừng và lấy lại bản tốt nhất.
-\item \textbf{Dropout}~\cite{srivastava2014dropout}\textbf{:} khi huấn luyện, tắt ngẫu nhiên một phần số nút để mô hình không phụ thuộc vào vài nút. Khi dự đoán thì không tắt.
-\item \textbf{Điều chuẩn L2:} cộng vào hàm mất mát khoản phạt tỷ lệ với tổng bình phương trọng số, với hệ số $\lambda = 0{,}0001$.
-\end{itemize}
-Mục~\ref{sec:overfit} so sánh các cách này với những cách khác.
+Ví dụ, trí nhớ cũ là 0,8 và đề xuất mới là $-0{,}5$. Nếu $z = 0{,}9$ thì trí nhớ mới là $0{,}1\times(-0{,}5) + 0{,}9\times 0{,}8 = 0{,}67$, gần như giữ nguyên. Nếu $z = 0{,}1$ thì được $-0{,}37$, gần như thay mới. Khi $z$ gần 1, số hạng $\mathbf{z}_t\odot\mathbf{h}_{t-1}$ cho thông tin và gradient đi gần như thẳng qua nhiều bước, nên GRU giảm được triệt tiêu gradient, dù không xóa hẳn.
 
-\section{Phát hiện và theo dõi người đi bộ}
+Trạng thái ở frame cuối đi qua dropout và một tầng tuyến tính để ra xác suất: $\hat p = \sigma(\mathbf{w}^{\top}\mathbf{h}_{16} + b)$.
+
+\subsection{Số tham số và so sánh với LSTM}
+Với $d$ đặc trưng và $H$ nút ẩn, mỗi nhóm công thức trong ba nhóm (hai cổng và trí nhớ đề xuất) có ma trận $H\times d$, ma trận $H\times H$ và hai vector bias theo cách cài đặt của PyTorch. Cộng thêm tầng cuối, GRU một tầng có
+\begin{equation}
+3\,\big[H(d + H) + 2H\big] + (H + 1)
+\end{equation}
+tham số. Với $d = 8$ và $H = 128$, kết quả là $3\times(17.408 + 256) + 129 = 53.121$.
+
+LSTM~\cite{hochreiter1997lstm} giải quyết triệt tiêu gradient trước GRU, với ba cổng và thêm một ô nhớ riêng (Bảng~\ref{tab:lstm-gru}). Hai loại thường cho kết quả gần nhau, và nhóm chọn GRU vì ít tham số hơn trong khi tập train chỉ có 795 người. Nhóm chưa chạy LSTM trên bài toán này nên không kết luận loại nào tốt hơn.
+
+\begin{table}[H]
+\centering
+\caption{So sánh RNN thường, LSTM và GRU (một tầng, 8 đặc trưng, 128 nút ẩn)}
+\label{tab:lstm-gru}
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & \textbf{RNN thường} & \textbf{LSTM} & \textbf{GRU} \\ \hline
+Số cổng & 0 & 3 (quên, vào, ra) & 2 (đặt lại, cập nhật) \\ \hline
+Trạng thái giữ lại & $\mathbf{h}_t$ & $\mathbf{h}_t$ và ô nhớ $\mathbf{c}_t$ & $\mathbf{h}_t$ \\ \hline
+Số nhóm trọng số & 1 & 4 & 3 \\ \hline
+Số tham số, kể cả tầng cuối & 17.793 & 70.785 & 53.121 \\ \hline
+Triệt tiêu gradient & Nặng & Giảm nhiều & Giảm nhiều \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Chống overfitting cho mạng nơ-ron}
+Với GRU, nhóm dùng ba cách:
+
+\textbf{Dừng sớm.} Theo dõi AUC trên validation sau mỗi epoch; nếu 8 epoch liền không tăng thì dừng và lấy lại bản tốt nhất (Thuật toán~\ref{alg:early}).
+
+\begin{algorithm}[H]
+\caption{Huấn luyện GRU có dừng sớm}
+\label{alg:early}
+\begin{algorithmic}[1]
+\Require Tập train, tập validation, số epoch tối đa $E = 40$, độ kiên nhẫn $P = 8$
+\Ensure Trọng số tốt nhất $\theta^{*}$
+\State $\textit{tốt nhất} \gets 0$, $\textit{chờ} \gets 0$
+\For{$e = 1$ đến $E$}
+  \State Xáo trộn tập train, cập nhật $\theta$ bằng Adam trên từng mini-batch 64 chuỗi
+  \State $a \gets$ AUC trên validation
+  \If{$a > \textit{tốt nhất}$}
+    \State $\textit{tốt nhất} \gets a$, $\theta^{*} \gets \theta$, $\textit{chờ} \gets 0$
+  \Else
+    \State $\textit{chờ} \gets \textit{chờ} + 1$
+    \If{$\textit{chờ} = P$} \State \textbf{dừng} \EndIf
+  \EndIf
+\EndFor
+\State \Return $\theta^{*}$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Dropout}~\cite{srivastava2014dropout}. Khi huấn luyện, mỗi nút bị tắt ngẫu nhiên với xác suất $q$, các nút còn lại được nhân lên để giữ nguyên kỳ vọng:
+\begin{equation}
+\tilde{\mathbf{h}} = \frac{\mathbf{m}\odot\mathbf{h}}{1-q}, \qquad m_j \sim \mathrm{Bernoulli}(1-q).
+\end{equation}
+Mô hình vì vậy không phụ thuộc vào vài nút. Khi dự đoán thì không tắt nút nào. Cách này giống lấy trung bình nhiều mạng nhỏ khác nhau, tương tự ý tưởng của Random Forest.
+
+\textbf{Điều chuẩn L2.} Cộng vào gradient một phần tỷ lệ với trọng số, $\mathbf{g} \leftarrow \mathbf{g} + \lambda\theta$, với $\lambda = 0{,}0001$.
+
+Mục~\ref{sec:overfit} so sánh các cách này với L1, giảm số nút, lựa chọn đặc trưng và tăng dữ liệu.
+
+\section{Thị giác máy tính: phát hiện và theo dõi người đi bộ}
 % Người phụ trách: Hiếu
-YOLO~\cite{redmon2016yolo} là bộ phát hiện một giai đoạn: ảnh đi qua mạng tích chập một lần, tại nhiều vị trí mạng đồng thời dự đoán box, lớp và độ tin cậy. Độ chồng nhau của hai box $A$ và $B$ đo bằng
+\subsection{Mạng tích chập}
+Ảnh màu $1920\times 1080$ có hơn 6 triệu số. Nối tất cả vào một tầng thông thường thì quá nhiều tham số và mất quan hệ giữa các điểm ảnh gần nhau. Mạng tích chập (CNN)~\cite{lecun1998gradient} dùng một bộ lọc nhỏ $K$ trượt trên ảnh $I$:
+\begin{equation}
+(I * K)(i,j) = \sum_{m}\sum_{n} I(i+m,\,j+n)\,K(m,n).
+\end{equation}
+Ví dụ, bộ lọc $3\times 3$ dưới đây phát hiện cạnh dọc. Đặt lên vùng có hai cột sáng rồi một cột tối, kết quả là 30; đặt lên vùng sáng đều thì kết quả là 0:
+\begin{equation}
+K = \begin{bmatrix} 1 & 0 & -1\\ 1 & 0 & -1\\ 1 & 0 & -1 \end{bmatrix},\qquad
+\begin{bmatrix} 10 & 10 & 0\\ 10 & 10 & 0\\ 10 & 10 & 0 \end{bmatrix} \rightarrow 30, \qquad
+\begin{bmatrix} 10 & 10 & 10\\ 10 & 10 & 10\\ 10 & 10 & 10 \end{bmatrix} \rightarrow 0.
+\end{equation}
+Mạng tự học giá trị của bộ lọc thay vì đặt tay. Các tầng đầu học cạnh và góc, các tầng sau kết hợp thành bộ phận và vật thể. Một bộ lọc dùng chung cho cả ảnh nên ít tham số. Sau một số tầng, ảnh được thu nhỏ dần để mỗi điểm bao quát vùng rộng hơn. Đây cũng là lý do người ở xa khó phát hiện: box chỉ cao vài chục pixel thì sau khi thu nhỏ gần như không còn chi tiết.
+
+\subsection{YOLO}
+Bộ phát hiện hai giai đoạn như Faster R-CNN~\cite{ren2015faster} đề xuất các vùng có thể chứa vật trước, rồi mới phân loại từng vùng. YOLO~\cite{redmon2016yolo} là bộ phát hiện một giai đoạn: ảnh đi qua mạng tích chập một lần, tại nhiều vị trí mạng đồng thời dự đoán box, lớp và độ tin cậy. Cách này thường nhanh hơn, phù hợp với video.
+
+Mạng gồm ba phần: phần thân trích đặc trưng của ảnh, phần cổ trộn đặc trưng ở nhiều độ phân giải để thấy được cả vật lớn lẫn vật nhỏ, và phần đầu đưa ra dự đoán. Nhóm dùng YOLO11s~\cite{ultralytics}, bản cỡ nhỏ, đã huấn luyện trên bộ COCO~\cite{lin2014coco} với 80 lớp vật thể, và không huấn luyện lại.
+
+\subsection{IoU và NMS}
+Độ chồng nhau của hai box $A$ và $B$ đo bằng tỷ số giữa diện tích phần giao và phần hợp (Hình~\ref{fig:iou}):
 \begin{equation}
 \mathrm{IoU} = \frac{|A\cap B|}{|A\cup B|}.
 \end{equation}
-Khi một người có nhiều box chồng nhau, NMS giữ box có độ tin cậy cao nhất và xóa các box có IoU cao với nó.
 
-YOLO xử lý từng frame riêng nên không biết ai là ai. ByteTrack~\cite{zhang2022bytetrack} dùng bộ lọc Kalman đoán vị trí tiếp theo của mỗi người rồi ghép với box mới theo IoU. Thuật toán ghép hai lần: lần đầu với box có độ tin cậy cao, lần sau với box có độ tin cậy thấp. Người bị che một phần thường có độ tin cậy thấp, nên lần ghép thứ hai giúp giữ được ID của họ.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.021cm, y=0.0155cm, font=\small]
+\fill[orange!30] (50,0) rectangle (100,200);
+\draw[blue!70!black, very thick] (0,0) rectangle (100,200);
+\draw[orange!85!black, very thick] (50,0) rectangle (150,200);
+\node[blue!70!black] at (24,100) {A}; \node[orange!85!black] at (127,100) {B}; \node at (75,100) {Giao};
+\node[anchor=west, align=left] at (205,100) {Mỗi box $100\times 200$, lệch nhau 50 px\\[2pt] Giao: $50\times 200 = 10.000$\\[2pt] Hợp: $20.000 + 20.000 - 10.000 = 30.000$\\[2pt] $\mathrm{IoU} = 10.000/30.000 \approx 0{,}33$};
+\end{tikzpicture}
+\caption{Ví dụ tính IoU của hai box}
+\label{fig:iou}
+\end{figure}
+
+Một người thường bị phát hiện bằng nhiều box chồng nhau. NMS (Thuật toán~\ref{alg:nms}) chỉ giữ lại box tốt nhất. Hệ quả là hai người đứng sát nhau có thể bị xóa mất một box.
+
+\begin{algorithm}[H]
+\caption{Loại bỏ box trùng (NMS)}
+\label{alg:nms}
+\begin{algorithmic}[1]
+\Require Danh sách box $\mathcal{B}$ kèm độ tin cậy, ngưỡng chồng nhau $\tau$
+\Ensure Danh sách box được giữ $\mathcal{K}$
+\State $\mathcal{K} \gets \emptyset$
+\While{$\mathcal{B} \neq \emptyset$}
+  \State $b \gets$ box có độ tin cậy cao nhất trong $\mathcal{B}$
+  \State Chuyển $b$ từ $\mathcal{B}$ sang $\mathcal{K}$
+  \State Xóa khỏi $\mathcal{B}$ mọi box có IoU với $b$ lớn hơn $\tau$
+\EndWhile
+\State \Return $\mathcal{K}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{ByteTrack và bộ lọc Kalman}
+YOLO xử lý từng frame riêng nên không biết ai là ai. ByteTrack~\cite{zhang2022bytetrack} gán cho mỗi người một ID và giữ ID đó qua các frame.
+
+Bước đầu là đoán vị trí mới của từng người bằng bộ lọc Kalman~\cite{kalman1960new}. Trạng thái $\mathbf{s}$ gồm tâm, tỷ lệ cạnh, chiều cao của box và vận tốc của chúng. Bộ lọc giả định vận tốc không đổi trong một frame và lặp lại hai bước:
+\begin{align}
+\text{Dự đoán:}\quad & \hat{\mathbf{s}} = F\mathbf{s}, & \hat P &= FPF^{\top} + Q, \\
+\text{Cập nhật:}\quad & \mathbf{s} = \hat{\mathbf{s}} + G\,(\mathbf{o} - H\hat{\mathbf{s}}), & G &= \hat P H^{\top}\big(H\hat P H^{\top} + R\big)^{-1}.
+\end{align}
+Ở đây $\mathbf{o}$ là box đo được, $P$ là độ không chắc chắn, $F$ và $H$ là ma trận chuyển trạng thái và ma trận đo, $Q$ và $R$ là nhiễu của chuyển động và của phép đo. Hệ số $G$ quyết định tin vào phép đo hay tin vào dự đoán: phép đo càng nhiễu thì $G$ càng nhỏ.
+
+Bước sau là ghép box mới với người cũ theo IoU, làm hai lần như Thuật toán~\ref{alg:byte}. Người bị che một phần thường có độ tin cậy thấp, nên lần ghép thứ hai giúp giữ được ID của họ. Box tin cậy thấp chỉ dùng để nối tiếp người đã có, không tạo ID mới, nên hạn chế được nhận nhầm.
+
+\begin{algorithm}[H]
+\caption{Một bước của ByteTrack}
+\label{alg:byte}
+\begin{algorithmic}[1]
+\Require Các track đang có $\mathcal{T}$, các box của frame mới
+\Ensure Các track đã cập nhật
+\State Chia box thành nhóm tin cậy cao $\mathcal{D}_c$ (từ 0,25) và nhóm thấp $\mathcal{D}_t$ (từ 0,1 đến 0,25)
+\State Dùng bộ lọc Kalman đoán vị trí mới của mỗi track
+\State Ghép $\mathcal{T}$ với $\mathcal{D}_c$ theo IoU
+\State Ghép các track còn lại với $\mathcal{D}_t$ theo IoU
+\State Cập nhật Kalman cho các track đã ghép
+\State Box trong $\mathcal{D}_c$ chưa ghép được: tạo ID mới
+\State Track không ghép được: giữ thêm tối đa 30 frame rồi xóa
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Chuyển động của cảnh nền}
+Khi xe chạy, cả cảnh vật trôi trên ảnh. Để biết người có thật sự đi hay không, cần trừ đi phần trôi của cảnh nền. Nhóm dùng phương pháp Lucas--Kanade~\cite{lucas1981iterative}. Phương pháp giả định độ sáng của một điểm không đổi khi nó dịch chuyển một đoạn nhỏ $(u, v)$, từ đó
+\begin{equation}
+I_x u + I_y v + I_t = 0,
+\end{equation}
+với $I_x$, $I_y$, $I_t$ là đạo hàm của độ sáng theo chiều ngang, chiều dọc và thời gian. Một phương trình không đủ tìm hai ẩn, nên phương pháp giả định các điểm trong một ô nhỏ dịch chuyển giống nhau và giải bằng bình phương tối thiểu. Cách làm này cần điểm có góc cạnh rõ và kém tin cậy ở vùng phẳng như mặt đường trống hoặc bầu trời.
 
 \section{Thời gian đến va chạm}
-% Người phụ trách: Kiên
-Vật cao $H$ ở khoảng cách $Z$ có chiều cao trên ảnh $h = fH/Z$, với $f$ là tiêu cự. Nếu khoảng cách giảm với tốc độ $v$ không đổi thì chiều cao tăng với tốc độ $hv/Z$, do đó~\cite{lee1976theory}
+\label{sec:ttc}
+% Người phụ trách: Hiếu
+Theo mô hình camera lỗ kim (Hình~\ref{fig:pinhole}), vật cao $H$ ở khoảng cách $Z$ có chiều cao trên ảnh
+\begin{equation}
+h = \frac{fH}{Z},
+\label{eq:pinhole}
+\end{equation}
+với $f$ là tiêu cự.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, mt/.style={{Stealth}-{Stealth}}]
+\draw[gray] (-1.6,0) -- (8.4,0);
+\draw[very thick, blue!70!black] (8,0) -- (8,2.4); \draw[very thick, orange!85!black] (-1.4,0) -- (-1.4,-0.42);
+\draw[dashed] (8,2.4) -- (-1.4,-0.42); \fill (0,0) circle (2pt) node[above left] {Camera};
+\node[right] at (8.05,1.2) {Người cao $H$}; \node[left] at (-1.45,-0.21) {Ảnh cao $h$};
+\draw[mt] (0,-0.75) -- node[below] {Khoảng cách $Z$} (8,-0.75); \draw[mt] (-1.4,-0.75) -- node[below] {$f$} (0,-0.75);
+\draw[-{Stealth}, very thick, green!50!black] (0.6,0.42) ++(0,0.75) -- node[above] {xe tiến với tốc độ $v$} ++(2.6,0);
+\end{tikzpicture}
+\caption{Quan hệ giữa khoảng cách và chiều cao trên ảnh}
+\label{fig:pinhole}
+\end{figure}
+
+Nếu khoảng cách giảm với tốc độ $v$ không đổi thì $\mathrm{d}Z/\mathrm{d}t = -v$. Lấy đạo hàm công thức~\eqref{eq:pinhole} theo thời gian:
+\begin{equation}
+\frac{\mathrm{d}h}{\mathrm{d}t} = \frac{fH}{Z^2}\,v = \frac{h}{Z}\,v,
+\end{equation}
+do đó~\cite{lee1976theory}
 \begin{equation}
 \mathrm{TTC} = \frac{Z}{v} \approx \frac{h}{\Delta h/\Delta t}, \qquad \Delta h > 0.
 \label{eq:ttc}
@@ -115,12 +544,104 @@ Tiêu cự và chiều cao thật tự triệt tiêu, nên không cần biết k
 Công thức sai khi người hoặc xe đổi tốc độ, khi box bị che hoặc bị cắt ở mép ảnh. TTC ngắn cũng chưa có nghĩa là sẽ va chạm: với người đứng ở lề, xe có thể đi ngang qua bên cạnh. Vì vậy, TTC phải được xét cùng xác suất băng qua và vị trí của người.
 
 \section{Các chỉ số đánh giá}
-Với TP, FP, FN lần lượt là số ca báo đúng, báo nhầm và bỏ sót:
-\begin{equation}
-\mathrm{Precision} = \frac{TP}{TP+FP}, \quad
-\mathrm{Recall} = \frac{TP}{TP+FN}, \quad
-F_1 = \frac{2\cdot\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}}.
-\end{equation}
-Accuracy chưa đủ khi dữ liệu lệch lớp: trên tập test của đề tài, luôn đoán ``không băng qua'' vẫn đúng 71,9\% nhưng không tìm được ai.
+\label{sec:metrics}
+\subsection{Ma trận nhầm lẫn}
+% Người phụ trách: Thảo
+So dự đoán với nhãn thật cho bốn trường hợp như Bảng~\ref{tab:cm-example}, trong đó số là của GRU trên validation, ngưỡng 0,573.
 
-Đường ROC vẽ tỷ lệ tìm được theo tỷ lệ báo nhầm khi thay đổi ngưỡng. AUC là diện tích dưới đường đó, bằng xác suất mô hình cho một người băng qua điểm cao hơn một người không băng qua, khi chọn ngẫu nhiên mỗi bên một người. AUC bằng 0,5 là đoán bừa, bằng 1 là hoàn hảo. Vì không phụ thuộc ngưỡng, AUC là chỉ số chính nhóm dùng để chọn cấu hình.
+\begin{table}[H]
+\centering
+\caption{Ma trận nhầm lẫn của GRU trên validation, dùng làm ví dụ}
+\label{tab:cm-example}
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & \textbf{Đoán băng qua} & \textbf{Đoán không} & \textbf{Tổng} \\ \hline
+\textbf{Thật: băng qua} & TP = 187 (báo đúng) & FN = 83 (bỏ sót) & 270 \\ \hline
+\textbf{Thật: không} & FP = 114 (báo nhầm) & TN = 948 (đúng) & 1.062 \\ \hline
+\end{tabular}
+\end{table}
+
+Từ bốn số này tính được các chỉ số:
+\begin{gather}
+\mathrm{Accuracy} = \frac{TP+TN}{TP+TN+FP+FN}, \qquad
+\mathrm{Precision} = \frac{TP}{TP+FP}, \\
+\mathrm{Recall} = \mathrm{TPR} = \frac{TP}{TP+FN}, \qquad
+\mathrm{FPR} = \frac{FP}{FP+TN}, \\
+F_1 = \frac{2\cdot\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}} = \frac{2\,TP}{2\,TP+FP+FN}.
+\end{gather}
+Với ví dụ trên: accuracy là $1.135/1.332 = 0{,}852$; precision là $187/301 = 0{,}621$; recall là $187/270 = 0{,}693$; $F_1$ là $374/571 = 0{,}655$. Đọc bằng lời: cứ 10 lần báo thì khoảng 6 lần đúng, và cứ 10 chuỗi băng qua thì tìm được khoảng 7.
+
+Accuracy chưa đủ khi dữ liệu lệch lớp. Trên tập test của đề tài, luôn đoán ``không băng qua'' vẫn đúng 71,9\% nhưng không tìm được ai. $F_1$ là trung bình điều hòa, nên chỉ cao khi cả precision và recall đều cao.
+
+\subsection{ROC, AUC và đường precision--recall}
+% Người phụ trách: Thảo
+Đường ROC~\cite{fawcett2006roc} vẽ TPR theo FPR khi ngưỡng đi từ 1 xuống 0. AUC là diện tích dưới đường đó, bằng xác suất mô hình cho một chuỗi băng qua điểm cao hơn một chuỗi không băng qua, khi chọn ngẫu nhiên mỗi bên một chuỗi:
+\begin{equation}
+\mathrm{AUC} = \frac{1}{N_1 N_0}\sum_{i:\,y_i=1}\;\sum_{j:\,y_j=0} \Big[\mathbf{1}(\hat p_i > \hat p_j) + \tfrac{1}{2}\,\mathbf{1}(\hat p_i = \hat p_j)\Big],
+\end{equation}
+với $N_1$, $N_0$ là số chuỗi băng qua và không băng qua, $\mathbf{1}(\cdot)$ bằng 1 khi điều kiện đúng và bằng 0 khi sai. Ví dụ, ba chuỗi băng qua có điểm 0,9; 0,6; 0,4 và bốn chuỗi không băng qua có điểm 0,7; 0,3; 0,2; 0,1. Trong 12 cặp, có $4 + 3 + 3 = 10$ cặp xếp đúng, nên AUC là $10/12 \approx 0{,}83$. AUC bằng 0,5 là đoán bừa, bằng 1 là hoàn hảo. Vì không phụ thuộc ngưỡng, AUC là chỉ số chính nhóm dùng để chọn cấu hình.
+
+Khi lớp băng qua ít, ROC có thể trông đẹp vì mẫu số của FPR rất lớn. Đường precision--recall nhạy hơn với báo nhầm. Diện tích dưới đường này, tính theo kiểu bậc thang, gọi là AP:
+\begin{equation}
+\mathrm{AP} = \sum_{n} (R_n - R_{n-1})\,P_n,
+\end{equation}
+với $P_n$, $R_n$ là precision và recall ở ngưỡng thứ $n$. Mức đoán bừa của AP bằng tỷ lệ lớp băng qua, là 0,203 trên validation, chứ không phải 0,5.
+
+\subsection{Chọn ngưỡng và độ khớp của xác suất}
+% Người phụ trách: Hiếu
+Hạ ngưỡng thì tìm được nhiều người băng qua hơn nhưng báo nhầm cũng nhiều hơn. Nhóm chọn ngưỡng có $F_1$ cao nhất trên validation:
+\begin{equation}
+\tau^{*} = \arg\max_{\tau} F_1(\tau).
+\label{eq:threshold}
+\end{equation}
+Nếu coi bỏ sót nguy hiểm hơn báo nhầm, có thể thay $F_1$ bằng $F_\beta$ với $\beta > 1$ để coi trọng recall hơn. Báo cáo chỉ dùng $F_1$ vì chưa có căn cứ để định lượng hai loại lỗi này.
+
+AUC chỉ xét thứ tự, không cho biết con số xác suất có đáng tin hay không. Điểm Brier đo điều đó:
+\begin{equation}
+\mathrm{Brier} = \frac{1}{N}\sum_{i=1}^{N} (\hat p_i - y_i)^2,
+\end{equation}
+càng nhỏ càng tốt. Luôn đoán đúng tỷ lệ chung 0,203 thì điểm Brier là $0{,}203\times 0{,}797 = 0{,}162$, dùng làm mốc so sánh.
+
+\subsection{Khoảng tin cậy bằng bootstrap}
+% Người phụ trách: Kiên
+Điểm số đo trên một tập hữu hạn nên có sai số ngẫu nhiên. Bootstrap~\cite{efron1993bootstrap} ước lượng sai số này bằng cách lấy mẫu lại từ chính dữ liệu đang có. Vì các chuỗi của cùng một người không độc lập, đơn vị lấy mẫu phải là \emph{người} (Thuật toán~\ref{alg:boot}).
+
+\begin{algorithm}[H]
+\caption{Khoảng 95\% của hiệu AUC bằng bootstrap theo người}
+\label{alg:boot}
+\begin{algorithmic}[1]
+\Require Xác suất của hai mô hình A, B trên validation; danh sách $M = 222$ người; số lần lặp $R = 2.000$
+\Ensure Khoảng 95\% của $\mathrm{AUC}_A - \mathrm{AUC}_B$
+\For{$r = 1$ đến $R$}
+  \State Lấy ngẫu nhiên $M$ người, có hoàn lại
+  \State Gộp mọi chuỗi của những người được lấy (ai được lấy hai lần thì tính hai lần)
+  \State $\delta_r \gets \mathrm{AUC}_A - \mathrm{AUC}_B$ trên các chuỗi đó
+\EndFor
+\State Sắp xếp $\delta_1, \dots, \delta_R$
+\State \Return phân vị 2,5\% và 97,5\%
+\end{algorithmic}
+\end{algorithm}
+
+Nếu khoảng này không chứa 0 thì có cơ sở nói hai mô hình khác nhau. Nếu chứa 0 thì chưa đủ bằng chứng, chứ không có nghĩa là hai mô hình bằng nhau.
+
+\section{Tóm tắt chương}
+Chương này trình bày ba mô hình theo độ phức tạp tăng dần, cùng các công cụ thị giác máy tính cung cấp đầu vào cho chúng. Bảng~\ref{tab:theory-sum} tóm tắt điểm khác nhau chính.
+
+\begin{table}[H]
+\centering
+\caption{So sánh ba mô hình về mặt lý thuyết}
+\label{tab:theory-sum}
+\small
+\begin{tabularx}{\textwidth}{|p{3.1cm}|X|X|X|}
+\hline
+ & \textbf{Logistic Regression} & \textbf{Random Forest} & \textbf{GRU} \\ \hline
+Dạng ranh giới & Tuyến tính & Bậc thang, phi tuyến & Phi tuyến \\ \hline
+Thứ tự thời gian & Không biết & Không biết & Biết \\ \hline
+Cách học & Giảm BCE, hàm lồi & Tách nút theo Gini & Giảm BCE bằng Adam \\ \hline
+Cần chuẩn hóa & Có & Không & Có \\ \hline
+Chống overfitting & L2 (tham số $C$) & Số mẫu mỗi lá, độ sâu, nhiều cây & Dừng sớm, dropout, L2 \\ \hline
+Yếu tố ngẫu nhiên & Không & Mẫu bootstrap, đặc trưng & Khởi tạo, thứ tự mẫu, dropout \\ \hline
+Cách giải thích & Đọc hệ số & Độ quan trọng của đặc trưng & Khó, phải phân tích ca sai \\ \hline
+\end{tabularx}
+\end{table}

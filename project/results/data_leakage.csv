@@ -1,0 +1,9 @@
+﻿Mô hình,Cách chia,Accuracy,AUC,F1,Accuracy lệch chuẩn
+1-NN,Ngẫu nhiên,0.918,0.880,0.826,0.004
+1-NN,Theo người,0.854,0.781,0.677,0.018
+"RF, lá 1 mẫu",Ngẫu nhiên,0.931,0.970,0.859,0.007
+"RF, lá 1 mẫu",Theo người,0.880,0.913,0.748,0.015
+"RF, lá 100 mẫu",Ngẫu nhiên,0.838,0.904,0.715,0.004
+"RF, lá 100 mẫu",Theo người,0.834,0.885,0.705,0.014
+Logistic Regression,Ngẫu nhiên,0.757,0.815,0.608,0.005
+Logistic Regression,Theo người,0.753,0.807,0.600,0.028

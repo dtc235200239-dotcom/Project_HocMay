@@ -21,11 +21,77 @@ Hệ thống nhận một video quay từ trước xe và xử lý qua sáu bư�
 \label{fig:pipeline}
 \end{figure}
 
+Các bước được tách thành từng file riêng, nhận và trả về dữ liệu rõ ràng (Bảng~\ref{tab:modules}), nên có thể thay một bước mà không phải sửa các bước khác.
+
+\begin{table}[H]
+\centering
+\caption{Các thành phần của hệ thống}
+\label{tab:modules}
+\small
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\textbf{File} & \textbf{Đầu vào} & \textbf{Đầu ra} \\ \hline
+\texttt{tracking.py} & Video & Box, ID và độ tin cậy ở từng frame \\ \hline
+\texttt{rider.py} & Box của người và của xe máy & ID nào đang đi xe máy \\ \hline
+\texttt{motion.py} & Hai ảnh cách nhau 0,1 giây & Mức dịch của cảnh nền, xe dừng hay chạy \\ \hline
+\texttt{predict.py} & 16 box của một người & Xác suất băng qua \\ \hline
+\texttt{risk.py} & Xác suất, 16 box & TTC và mức rủi ro \\ \hline
+\texttt{alert\_filter.py} & Mức rủi ro, chuyển động & Mức rủi ro sau khi bớt báo thừa \\ \hline
+\texttt{pipeline.py} & Video & Video đã vẽ và file JSON kết quả \\ \hline
+\texttt{app.py} & Video người dùng tải lên & Giao diện web \\ \hline
+\end{tabularx}
+\end{table}
+
 \section{Phát hiện và theo dõi}
 % Người phụ trách: Hiếu
-Nhóm dùng YOLO11s~\cite{ultralytics} đã huấn luyện trên bộ COCO~\cite{lin2014coco} và chỉ giữ lớp người. Trước khi đưa vào GRU, hệ thống bỏ track có độ tin cậy trung bình dưới 0,4, nội suy chỗ mất dấu ngắn hơn 1/3 giây và bỏ qua người đang đi xe máy. Để nhận ra người đi xe, hệ thống tìm xe máy nằm dưới nửa thân của người. Trên 15 video Việt Nam, cách này bỏ đúng 264/304 ID đi xe và không bỏ nhầm ai đang qua đường; các ngưỡng cũng được chọn trên chính 15 video này.
+\subsection{Từ box của YOLO đến chuỗi 16 frame}
+Nhóm dùng YOLO11s~\cite{ultralytics} đã huấn luyện trên bộ COCO~\cite{lin2014coco} và chỉ giữ lớp người. Ngưỡng tin cậy đặt thấp (0,1) có chủ ý, để ByteTrack còn box của người bị che một phần.
 
-Bảng~\ref{tab:yolo} so box của YOLO với nhãn JAAD trên 35 clip chọn đều.
+Kết quả theo dõi không dùng thẳng được cho GRU. Có chỗ mất dấu vài frame, có chỗ ID nhảy sang người khác, và video có thể không quay 30 frame mỗi giây như PIE. Thuật toán~\ref{alg:pipeline} mô tả cách xử lý.
+
+\begin{algorithm}[H]
+\caption{Tạo dự đoán cho một ID}
+\label{alg:pipeline}
+\begin{algorithmic}[1]
+\Require Các box của một ID, tốc độ khung hình của video, chuyển động nền
+\Ensure Xác suất, TTC và mức rủi ro ở từng frame
+\If{độ tin cậy trung bình dưới 0,4 \textbf{hoặc} người đang đi xe máy} \State bỏ qua ID này \EndIf
+\State Tách thành các đoạn ở chỗ mất dấu quá 1/3 giây hoặc IoU trước và sau dưới 0,3
+\State Nội suy tuyến tính các box bị thiếu trong từng đoạn
+\For{mỗi frame đã có đủ 0,5 giây lịch sử}
+  \State Lấy 16 box tại các thời điểm cách nhau 1/30 giây, nội suy nếu cần
+  \State Tính đặc trưng, chuẩn hóa bằng thống kê của tập train PIE
+  \State Dự đoán bằng GRU, lấy trung bình các xác suất trong 1/3 giây gần nhất
+  \State Tính TTC và mức rủi ro theo luật ở Mục~\ref{sec:risk}
+  \State Bớt báo thừa bằng bộ lọc; mức hiển thị là trung vị của 1/3 giây gần nhất
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+Việc lấy mẫu lại theo 1/30 giây quan trọng vì GRU học trên chuỗi dài 0,5 giây. Nếu đưa thẳng 16 frame của video 60 frame mỗi giây thì chuỗi chỉ dài 0,27 giây, người trông như đi chậm một nửa. Lấy trung bình xác suất và trung vị của mức giúp kết quả trên màn hình không nhấp nháy.
+
+\subsection{Bỏ qua người đi xe máy}
+YOLO nhận cả người đi xe máy là ``người''. Trên đường Việt Nam, nếu không lọc thì gần như mọi xe máy phía trước đều thành ``người đi bộ''. Cứ 0,1 giây, hệ thống tìm thêm xe máy trong ảnh rồi kiểm tra bốn điều kiện: box xe che ít nhất 20\% nửa thân dưới của người, tâm xe và tâm người gần thẳng hàng, đáy xe không cao hơn chân người quá 5\% chiều cao người, và hai box có cỡ tương xứng. ID thỏa điều kiện ở ít nhất 60\% số lần kiểm tra thì bị bỏ qua.
+
+\begin{table}[H]
+\centering
+\caption{Tác dụng của việc bỏ qua người đi xe máy trên 15 video Việt Nam}
+\label{tab:rider}
+\small
+\begin{tabular}{|l|c|c|}
+\hline
+ & \textbf{Chưa lọc} & \textbf{Có lọc} \\ \hline
+ID đi xe bị bỏ qua đúng & 0/304 & 264/304 (87\%) \\ \hline
+ID đi xe bị báo CAO & 83 & 9 \\ \hline
+Người qua đường bị bỏ nhầm & -- & 0/40 \\ \hline
+Người đi bộ bị bỏ nhầm & -- & 2/77 \\ \hline
+\end{tabular}
+\end{table}
+
+Phần còn sót chủ yếu là khi xe bị che hoặc ở quá xa. Các ngưỡng được chọn trên chính 15 video này nên kết quả có thể lạc quan.
+
+\subsection{Chất lượng phát hiện và theo dõi}
+Bảng~\ref{tab:yolo} so box của YOLO với nhãn JAAD trên 35 clip chọn đều (cứ 10 clip lấy 1), gồm 352 người và 43.366 box người gán.
 
 \begin{table}[H]
 \centering
@@ -41,11 +107,31 @@ Cao từ 120 px / 60--120 px / dưới 60 px & 82\% / 64\% / 27\% \\ \hline
 \end{tabular}
 \end{table}
 
-Điểm yếu là người bị che và người ở xa. Khi thay box người gán bằng box YOLO, 95\% số chuỗi vẫn cho cùng kết luận băng qua hay không. Thiệt hại lớn hơn là 22\% số chuỗi không có dự đoán vì YOLO không thấy người đủ lâu.
+Điểm yếu là người bị che và người ở xa. Về theo dõi, có 245 lần đổi ID, trung bình 0,7 lần mỗi người, tập trung ở các clip đông. Khoảng 8,8\% số box YOLO không khớp nhãn nào, nhưng một phần trong đó là người thật mà JAAD không gán.
+
+Khi thay box người gán bằng box YOLO, 95\% số chuỗi vẫn cho cùng kết luận băng qua hay không. Thiệt hại lớn hơn là 22\% số chuỗi không có dự đoán vì YOLO không thấy người đủ lâu.
+
+\subsection{Khi ảnh mờ, tối hoặc có mưa}
+Nhóm làm xấu 250 frame của JAAD bằng máy rồi đo lại tỷ lệ người YOLO tìm được (Bảng~\ref{tab:degraded}). ``Ở gần'' là box cao từ 7\% chiều rộng ảnh.
+
+\begin{table}[H]
+\centering
+\caption{Tỷ lệ người YOLO tìm được khi ảnh bị làm xấu}
+\label{tab:degraded}
+\small
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+ & \textbf{Ảnh gốc} & \textbf{Mờ nhẹ} & \textbf{Mờ nặng} & \textbf{Tối và nhiễu} & \textbf{Mưa to} \\ \hline
+Mọi người & 70\% & 61\% & 41\% & 55\% & 28\% \\ \hline
+Người ở gần & 87\% & 86\% & 75\% & 77\% & 54\% \\ \hline
+\end{tabular}
+\end{table}
+
+Người ở gần chịu ảnh hưởng ít hơn, nhưng khi mưa to thì vẫn mất gần một nửa. YOLO không thấy người thì các bước sau không thể cảnh báo gì. Đây là ảnh giả lập, nên chỉ cho biết xu hướng; nhóm chưa đo riêng trên video thật trong điều kiện này.
 
 \section{Mức rủi ro và bộ lọc cảnh báo thừa}
 \label{sec:risk}
-% Người phụ trách: Kiên
+% Người phụ trách: Hiếu (luật rủi ro), Kiên (bộ lọc cảnh báo thừa)
 \subsection{Luật rủi ro}
 Mức rủi ro là luật do nhóm đặt ra, không phải mô hình học máy. Người đáng chú ý là người sắp băng qua (xác suất từ 0,573; nếu ở sát mép ảnh thì phải đang đi vào phía giữa) hoặc đang ở giữa đường xe đi (tâm box trong khoảng 30--70\% chiều rộng ảnh). Phải xét cả vị trí vì GRU chỉ học đoạn trước lúc băng qua: khi người đã ở giữa đường, xác suất thường tụt xuống. Mức rủi ro theo Bảng~\ref{tab:risk}, với TTC tính theo công thức~\eqref{eq:ttc}.
 
@@ -64,8 +150,41 @@ THẤP & Các trường hợp còn lại \\ \hline
 
 ``Đủ gần'' là box cao từ 7\% chiều rộng ảnh. ``Đang dịch ngang'' là tâm box dịch ít nhất 10\% chiều cao box trong 16 frame.
 
+\textbf{Ví dụ.} Giả sử video rộng 1.920 px, một người có xác suất 0,40, tâm box ở 62\% chiều rộng ảnh, box cao 335 px và cao thêm 63 px mỗi giây, tâm box dịch 50 px trong 16 frame.
+\begin{enumerate}
+\item Xác suất dưới 0,573, nhưng 62\% nằm trong khoảng 30--70\%, nên người này đang ở phần đường xe đi tới: \emph{đáng chú ý}.
+\item $\mathrm{TTC} = 335/63 \approx 5{,}3$ giây, lớn hơn 3 giây nên chưa phải CAO.
+\item TTC không quá 6 giây nên là TRUNG BÌNH. Điều kiện còn lại cũng thỏa: $335/1.920 = 17\%$ và dịch ngang $50/335 = 15\%$.
+\end{enumerate}
+
+\textbf{Luật được sửa thế nào?} Bản đầu tiên báo thừa nhiều với người đứng yên. Nhóm sửa hai lần, đo trên 24.638 chuỗi của 320 clip JAAD và 15 video Việt Nam (Bảng~\ref{tab:rules}). Lần thứ hai yêu cầu người ở sát mép ảnh phải đang đi vào giữa, và ``đủ gần'' luôn kèm dịch ngang.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả của luật rủi ro qua các lần sửa}
+\label{tab:rules}
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & \textbf{Bản đầu} & \textbf{Sửa lần 1} & \textbf{Sửa lần 2} \\ \hline
+JAAD: đang băng qua giữa đường mà báo THẤP & 13\% & 13\% & 14\% \\ \hline
+JAAD: sắp băng qua mà báo THẤP & 25\% & 25\% & 40\% \\ \hline
+JAAD: không băng qua mà bị cảnh báo & -- & 60\% & \textbf{45\%} \\ \hline
+Việt Nam: người qua đường được cảnh báo & -- & 40/40 & 40/40 \\ \hline
+Việt Nam: người không qua bị cảnh báo & -- & 22/28 & \textbf{14/28} \\ \hline
+\end{tabular}
+\end{table}
+
+Cái giá là cảnh báo cho người sắp băng qua đến muộn và ngắt quãng hơn. Tính theo người thì ảnh hưởng ít hơn: tỷ lệ người không được cảnh báo lần nào trong 2 giây trước khi băng qua tăng từ 10\% lên 13\%. Nhóm cũng thử siết ngưỡng chặt hơn (TTC 4,5 giây, đủ gần từ 10\%, giữa đường 35--65\%), nhưng tỷ lệ bỏ sót người đang ở giữa đường tăng từ 13\% lên 33\% nên không dùng.
+
 \subsection{Bộ lọc cảnh báo thừa}
 Luật này báo thừa với người đứng ở lề, người ở xa và khi xe gần như dừng. Đây cũng là điểm yếu của mô hình dự đoán đã thấy ở phần phân tích ca sai: chuyển động của người lẫn với chuyển động của xe. Video không có tốc độ xe, nên nhóm đo chuyển động của cảnh nền (nhà, cây, vạch kẻ) để biết xe đang dừng hay chạy và người có đi thật hay chỉ trôi trên ảnh.
+
+\textbf{Đo chuyển động nền.} Cứ 0,1 giây, hệ thống thu nhỏ ảnh còn rộng 640 px, chọn tối đa 400 điểm có góc cạnh rõ và dò xem chúng dịch đến đâu bằng phương pháp Lucas--Kanade. Mỗi điểm được dò xuôi rồi dò ngược; nếu không về gần chỗ cũ (lệch quá 1 px) thì bỏ. Từ các điểm còn lại, hệ thống tính hai giá trị:
+\begin{itemize}
+\item \textbf{Xe dừng hay chạy:} xét các điểm ở 35\% phía trên của ảnh, nơi ít xe và người qua lại. Nếu chúng gần như đứng yên thì xe đang dừng. Cách này đúng 91,6\% trên các clip test của JAAD.
+\item \textbf{Người có đi thật không:} lấy quãng dịch ngang của box trừ đi quãng dịch của nền ngay cạnh người đó. Khi dùng để phân biệt người đi bộ với người đứng yên, AUC tăng từ 0,54 lên 0,78.
+\end{itemize}
 
 Từ đó, nhóm huấn luyện một Random Forest thứ hai để xem lại từng cảnh báo, gồm 200 cây, độ sâu tối đa 7, mỗi lá ít nhất 30 mẫu. Mô hình học trên 188 clip train của JAAD, mỗi người có tổng trọng số như nhau dù xuất hiện lâu hay ngắn. Đầu vào là 10 đặc trưng: xác suất của GRU, vị trí, độ lớn, TTC, dịch ngang trước và sau khi trừ chuyển động của cảnh nền, tốc độ của nền và xe đang dừng hay chạy.
 
@@ -82,9 +201,15 @@ Bộ lọc chỉ hạ mức, không nâng mức, theo bốn bước:
 \begin{enumerate}
 \item Random Forest cho xác suất dưới 0,2: bỏ cảnh báo.
 \item Xe đang dừng và người đứng yên: bỏ cảnh báo.
-\item Người lệch quá 7 m sang bên mà không đi vào: bỏ cảnh báo. Khoảng cách được ước lượng bằng cách coi mỗi người cao 1,65 m.
+\item Người lệch quá 7 m sang bên mà không đi vào: bỏ cảnh báo. Cách ước lượng khoảng cách nêu ở dưới.
 \item Người đứng yên ở hai bên hoặc ở rất xa: mức CAO hạ xuống TRUNG BÌNH.
 \end{enumerate}
+
+\textbf{Ước lượng khoảng cách.} Coi mỗi người cao 1,65 m thì chiều cao box cho biết một mét dài bao nhiêu trên ảnh. Gọi $h$ là chiều cao box và $x$ là vị trí tâm box, đều chia cho chiều rộng ảnh, ta có
+\begin{equation}
+Z = \frac{0{,}57\times 1{,}65}{h}, \qquad X = |x - 0{,}5|\cdot\frac{1{,}65}{h},
+\end{equation}
+với $Z$ là khoảng cách phía trước, $X$ là độ lệch sang bên, tính bằng mét, và 0,57 là tiêu cự chia cho chiều rộng ảnh, đo từ PIE. Với ví dụ ở trên, $h = 0{,}174$ và $x = 0{,}62$ nên người đó cách khoảng 5,4 m và lệch 1,1 m. Độ lệch sang bên không phụ thuộc tiêu cự nên đáng tin hơn; khoảng cách phía trước chỉ gần đúng khi đổi camera. Trên video Việt Nam, người qua đường lệch 1,9 m, còn người bị báo thừa lệch 5,5 m (trung vị), nên độ lệch này có ích cho việc lọc.
 
 \begin{table}[H]
 \centering
@@ -129,16 +254,72 @@ Người được đếm theo ID nên một người có thể được tính h�
 
 Các bộ dữ liệu không có nhãn va chạm, nên nhóm không tính được độ chính xác của mức rủi ro.
 
-\section{Giao diện web}
+\section{Giao diện web và triển khai}
 % Người phụ trách: Thảo
-Giao diện viết bằng Streamlit. Người dùng tải video lên hoặc chọn clip mẫu, sau đó xem video đã vẽ khung, bảng kết quả từng người và biểu đồ xác suất theo thời gian (Hình~\ref{fig:web}). Ứng dụng cũng có thể chạy bằng Docker.
+\subsection{Giao diện}
+Giao diện viết bằng Streamlit, gồm hai trang. Trang ``Dự đoán \& cảnh báo'' cho phép tải video lên hoặc chọn video mẫu. Kết quả gồm số người theo từng mức nguy cơ, video đã vẽ khung, danh sách cảnh báo và bảng chi tiết từng người (Hình~\ref{fig:web}).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=0.75\textwidth]{hinh/web_ket_qua.png}
-\caption{Giao diện web với clip 0044 của bộ dữ liệu JAAD}
+\includegraphics[width=0.64\textwidth]{hinh/web_ket_qua.png}
+\caption{Trang dự đoán và cảnh báo với clip 0044 của bộ dữ liệu JAAD}
 \label{fig:web}
 \end{figure}
 
+Bên dưới là diễn biến theo thời gian của người được chọn: xác suất băng qua kèm ngưỡng 0,57 và TTC kèm hai ngưỡng 3 giây, 6 giây (Hình~\ref{fig:web-time}). Ở clip này, xác suất giảm vào cuối đoạn, khi người đã đi qua gần hết phía trước xe.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\textwidth]{hinh/web_dien_bien.png}
+\caption{Xác suất băng qua và TTC theo thời gian của người ID 2 trong clip 0044}
+\label{fig:web-time}
+\end{figure}
+
+Trang ``So sánh mô hình'' hiển thị kết quả của ba mô hình trên tập validation hoặc test, với hai kiểu đầu vào (Hình~\ref{fig:web-compare}). Các số trên trang được đọc từ file kết quả đã lưu, không tính lại.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.75\textwidth]{hinh/web_so_sanh.png}
+\caption{Trang so sánh ba mô hình trên giao diện web}
+\label{fig:web-compare}
+\end{figure}
+
+Phần xử lý và phần hiển thị nối với nhau qua một file JSON, nên hai phần được làm song song. Các trường chính như sau:
+
+\begin{Verbatim}[fontsize=\small, frame=single]
+{"fps": 29.97, "width": 1920, "height": 1080, "n_frames": 210,
+ "records": [{"frame": 26, "id": 2,
+              "box": [1266.8, 624.1, 1293.4, 688.8],
+              "prob": 0.991, "ttc": 4.79, "risk": "TRUNG BÌNH"}]}
+\end{Verbatim}
+
+Dòng đầu tiên thường không phải frame 0, vì phải có đủ 0,5 giây lịch sử mới dự đoán được. Trường \texttt{ttc} để trống khi người không tiến lại gần.
+
+Bảng~\ref{tab:webtest} là các tình huống đã kiểm tra trên giao diện.
+
+\begin{table}[H]
+\centering
+\caption{Các tình huống đã kiểm tra trên giao diện web}
+\label{tab:webtest}
+\small
+\begin{tabularx}{\textwidth}{|p{6cm}|X|}
+\hline
+\textbf{Tình huống} & \textbf{Kết quả} \\ \hline
+Xem video mẫu, đổi video, đổi người & Không lỗi \\ \hline
+Tải clip lên và xử lý & Chạy được trên máy có GPU và trong Docker \\ \hline
+File hỏng & Báo ``Không đọc được video'' \\ \hline
+Video quá dài & Báo quá giới hạn, yêu cầu cắt ngắn \\ \hline
+Video quay dọc & Cảnh báo kết quả kém tin cậy \\ \hline
+Video không có người & Báo ``Không tìm thấy người đi bộ'' \\ \hline
+Màn hình 1366 px và phóng to 150\% & Không vỡ bố cục \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Triển khai}
+Ứng dụng được đóng gói bằng Docker cùng đủ thư viện và trọng số mô hình, nên chạy giống nhau trên mọi máy và không cần mạng khi xử lý. Ảnh Docker dùng bản PyTorch chỉ có CPU để nhẹ hơn. GitHub Actions tự tạo ảnh này, sau đó nhóm triển khai thử trên Azure Container Apps. Trên máy chủ không có GPU, xử lý một video chậm hơn nhiều so với máy có GPU, nên bản hiện tại chỉ phù hợp để minh họa, chưa chạy được theo thời gian thực.
+
 \section{Môi trường thực hiện}
 Nhóm dùng Python 3.11, PyTorch 2.7.1, scikit-learn 1.9.1, Ultralytics 8.4 và Streamlit 1.69. Các mô hình được huấn luyện trên máy cá nhân và chạy lại trên Google Colab với GPU T4 để đối chiếu. Mã nguồn, notebook và bảng kết quả được lưu tại \url{https://github.com/dtc235200239-dotcom/Project_HocMay}.
+
+\section{Tóm tắt chương}
+Hệ thống chạy trọn vẹn từ video đến giao diện web. Mô hình học máy chỉ là một trong sáu bước, và kết quả cuối phụ thuộc vào cả chuỗi: YOLO không thấy người hoặc ID bị đứt thì GRU không có gì để dự đoán. Hai lần dùng học máy có vai trò khác nhau: GRU dự đoán trước khi người băng qua, còn Random Forest thứ hai loại bớt cảnh báo thừa. Khoảng cách giữa 85\% trên video đã dùng khi xây dựng và 66\% trên video giữ riêng cho thấy cần luôn đánh giá trên dữ liệu chưa từng dùng.

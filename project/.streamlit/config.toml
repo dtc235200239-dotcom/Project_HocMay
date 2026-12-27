@@ -1,66 +1,34 @@
 # Giao diện web: khóa nền sáng để lúc trình chiếu luôn dễ đọc, không phụ thuộc máy.
 
 [client]
-toolbarMode = "viewer"      # ẩn nút Deploy và menu dành cho người lập trình
+toolbarMode = "minimal"     # ẩn nút Deploy và menu dành cho người lập trình
 
 [browser]
 gatherUsageStats = false
 
 [theme]
 base = "light"
-primaryColor = "#1D4ED8"
-backgroundColor = "#F8FAFC"
+primaryColor = "#0F766E"
+backgroundColor = "#F1F5F9"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#0F172A"
-linkColor = "#1D4ED8"
-borderColor = "#CBD5E1"
-codeBackgroundColor = "#F1F5F9"
-codeTextColor = "#334155"
+linkColor = "#0F766E"
 
 # Bảng màu ngữ nghĩa đồng bộ với mức rủi ro CAO / TRUNG BÌNH / THẤP
-greenColor = "#059669"
-orangeColor = "#EA580C"
-yellowColor = "#D97706"
+greenColor = "#16A34A"
+orangeColor = "#D97706"
 redColor = "#DC2626"
-blueColor = "#1D4ED8"
-violetColor = "#7C3AED"
 grayColor = "#64748B"
 
 # Dùng font có sẵn của Streamlit: đủ dấu tiếng Việt và không cần mạng khi trình chiếu
 font = "sans-serif"
-baseFontSize = 14
-baseFontWeight = 400
-codeFontSize = "13px"
-headingFontSizes = ["26px", "20px", "17px", "15px", "14px", "12px"]
-headingFontWeights = [700, 600, 600, 600, 500, 500]
-metricValueFontSize = "1.65rem"
-metricValueFontWeight = 700
-linkUnderline = false
-
-# Bo góc và viền sắc nét theo phong cách SaaS Dashboard
-baseRadius = "10px"
-buttonRadius = "8px"
-showWidgetBorder = true
-showSidebarBorder = true
-
-# Biểu đồ và bảng dữ liệu
-chartCategoricalColors = ["#1D4ED8", "#059669", "#7C3AED", "#DC2626", "#D97706", "#0284C7", "#64748B"]
-dataframeBorderColor = "#E2E8F0"
-dataframeHeaderBackgroundColor = "#F1F5F9"
-dataframeHeaderTextColor = "#0F172A"
-
-# Khoảng cách lề trên/dưới thoáng và cân đối
-paddingTop = "1rem"
-paddingBottom = "2.5rem"
 
 [theme.sidebar]
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F8FAFC"
-codeBackgroundColor = "#F1F5F9"
-codeTextColor = "#334155"
-textColor = "#0F172A"
-borderColor = "#E2E8F0"
-primaryColor = "#1D4ED8"
-linkColor = "#1D4ED8"
-paddingTop = "1rem"
-paddingBottom = "1.5rem"
+backgroundColor = "#111827"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#E2E8F0"
+primaryColor = "#14B8A6"
+# Chữ của nhãn mức trong bảng hướng dẫn (nền trắng) phải đủ đậm
+greenTextColor = "#15803D"
+orangeTextColor = "#B45309"
+redTextColor = "#B91C1C"

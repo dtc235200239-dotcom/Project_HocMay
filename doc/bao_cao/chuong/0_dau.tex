@@ -16,21 +16,43 @@ Thái Nguyên, tháng 12 năm \NamBaoVe
 \chapter*{BẢNG PHÂN CÔNG CÔNG VIỆC}
 \addcontentsline{toc}{chapter}{BẢNG PHÂN CÔNG CÔNG VIỆC}
 
-\begin{center}
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{|p{3.4cm}|X|X|}
+\noindent\textbf{Đề tài:} Dự đoán ý định băng qua đường và nguy cơ va chạm giữa người đi bộ với phương tiện bằng thị giác máy tính.
+
+{\small\renewcommand{\arraystretch}{1.2}\setlength{\parindent}{0pt}
+\begin{longtable}{|>{\centering\arraybackslash}p{0.8cm}|>{\raggedright\arraybackslash}p{2.75cm}|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{8.15cm}|}
 \hline
-\textbf{Thành viên} & \textbf{Phần học máy} & \textbf{Phần hỗ trợ} \\
-\hline
-Hoàng Văn Hải (trưởng nhóm) & GRU: huấn luyện, tinh chỉnh, thử bỏ dropout; thử mô hình trên dữ liệu mới & Kiểm tra nhãn video Việt Nam; ghép báo cáo \\
-\hline
-Trần Văn Hiếu & Thí nghiệm đầu vào của GRU: box so với box và tốc độ xe & YOLO, ByteTrack, ghép hệ thống \\
-\hline
-Đỗ Trung Kiên & Random Forest: tinh chỉnh, độ quan trọng của đặc trưng; bộ lọc cảnh báo thừa; phân tích ca sai & TTC và mức rủi ro \\
-\hline
-Lê Trần Thu Thảo & Thống kê dữ liệu; Logistic Regression: tinh chỉnh, ý nghĩa của hệ số & Giao diện web \\
-\hline
-Cả nhóm & Đánh giá chung, so sánh ba mô hình & Slide \\
-\hline
-\end{tabularx}
-\end{center}
+\textbf{STT} & \textbf{Mã sinh viên} & \textbf{Họ và tên} & \textbf{Nhiệm vụ} \\ \hline
+\endhead
+1 & DTC235200239 & Hoàng Văn Hải (trưởng nhóm) &
+\begin{itemize}[leftmargin=1.1em, nosep, before=\vspace{-0.5\baselineskip}, after=\vspace{0.1\baselineskip}]
+\item Tìm hiểu cơ sở lý thuyết: bài toán dự đoán ý định băng qua đường, mạng nơ-ron hồi quy (RNN), GRU và hiện tượng overfitting.
+\item Thu thập và gán nhãn dữ liệu: thu thập video giao thông Việt Nam, gán nhãn người đi bộ băng qua hoặc không băng qua, kiểm tra lại nhãn.
+\item Xây dựng mô hình GRU từ chuỗi khung bao: huấn luyện, tinh chỉnh tham số; chống overfitting bằng Early Stopping, Dropout, L1, L2.
+\item Đánh giá mô hình: thử trên bộ dữ liệu JAAD và video Việt Nam; so sánh ba mô hình.
+\item Tổng hợp kết quả và hoàn thiện báo cáo chung.
+\end{itemize} \\ \hline
+2 & DTC235200924 & Trần Văn Hiếu &
+\begin{itemize}[leftmargin=1.1em, nosep, before=\vspace{-0.5\baselineskip}, after=\vspace{0.1\baselineskip}]
+\item Tìm hiểu cơ sở lý thuyết về thị giác máy tính: mạng nơ-ron tích chập (CNN), phát hiện đối tượng bằng YOLO, theo dõi đối tượng bằng ByteTrack; thời gian đến va chạm (TTC).
+\item Xây dựng pipeline phát hiện, theo dõi người đi bộ bằng YOLO11 và ByteTrack; kết nối mô hình dự đoán và đánh giá nguy cơ va chạm dựa trên xác suất băng qua, TTC, vị trí người đi bộ.
+\item Đánh giá độ chính xác của phát hiện, theo dõi và ảnh hưởng của sai số khung bao đến kết quả dự đoán.
+\item Xây dựng mô hình GRU có thêm tốc độ xe: huấn luyện, tinh chỉnh tham số, so sánh với GRU không có tốc độ xe.
+\item Đánh giá mô hình phân loại: chọn ngưỡng quyết định, phân tích ma trận nhầm lẫn, precision, recall và F1.
+\end{itemize} \\ \hline
+3 & DTC235200417 & Đỗ Trung Kiên &
+\begin{itemize}[leftmargin=1.1em, nosep, before=\vspace{-0.5\baselineskip}, after=\vspace{0.1\baselineskip}]
+\item Tìm hiểu cơ sở lý thuyết: cây quyết định, chỉ số Gini, Random Forest và phương pháp Bootstrap.
+\item Xây dựng mô hình Random Forest: huấn luyện, tinh chỉnh tham số, đánh giá overfitting.
+\item Phân tích độ quan trọng của đặc trưng và ảnh hưởng của các nhóm đặc trưng đến kết quả dự đoán.
+\item Xây dựng bộ lọc cảnh báo thừa bằng Random Forest dựa trên chuyển động của cảnh nền.
+\item Phân tích các trường hợp dự đoán sai và đánh giá độ tin cậy của chênh lệch giữa các mô hình bằng Bootstrap.
+\end{itemize} \\ \hline
+4 & DTC235200695 & Lê Trần Thu Thảo &
+\begin{itemize}[leftmargin=1.1em, nosep, before=\vspace{-0.5\baselineskip}, after=\vspace{0.1\baselineskip}]
+\item Tìm hiểu cơ sở lý thuyết: Logistic Regression, hàm mất mát, điều chuẩn và các chỉ số đánh giá mô hình phân loại.
+\item Thu thập và chuẩn bị dữ liệu: tìm hiểu bộ dữ liệu PIE và nhãn có sẵn; thống kê, chia tập train, validation, test và trích xuất đặc trưng.
+\item Xây dựng mô hình Logistic Regression: huấn luyện, tinh chỉnh hệ số điều chuẩn, phân tích hệ số, xử lý mất cân bằng lớp.
+\item Thí nghiệm rò rỉ dữ liệu: so sánh kết quả khi chia dữ liệu ngẫu nhiên và khi chia theo người.
+\item Thiết kế và xây dựng giao diện web hiển thị kết quả dự đoán, biểu đồ xác suất, cảnh báo nguy cơ va chạm; tích hợp với pipeline, kiểm thử và hoàn thiện sản phẩm demo.
+\end{itemize} \\ \hline
+\end{longtable}}
