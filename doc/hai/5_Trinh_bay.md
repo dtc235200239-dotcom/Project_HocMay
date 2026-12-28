@@ -75,12 +75,30 @@ Giữa slide 5 và 6 là phần của Thảo (LR, dữ liệu), Kiên (RF, lọc
 | 5 | Lá quá nhỏ làm Random Forest học thuộc train | 45 giây |
 | 6 | GRU nhớ xa hơn nhờ hai cổng | 60 giây |
 | 7 | Dừng sớm trước khi mô hình học thuộc train | 60 giây |
-| 8 | Ba mô hình khá sát nhau, chưa đủ để xếp hạng | 65 giây |
+| 8 | Ba mô hình khá sát nhau, chưa đủ để xếp hạng | 70 giây |
 | 9 | YOLO yếu với người bị che và người ở xa | 45 giây |
 | 10 | Random Forest thứ hai lọc bớt cảnh báo thừa | 70 giây |
 | 11 | Demo: đưa video vào, xem mức rủi ro từng người | 100 giây |
 | 12 | Chạy được, nhưng còn dựa vào chuyển động của xe | 50 giây |
 | 13 | Cảm ơn, link và mã QR mở web | 15 giây |
+
+**Lời nói trang 8** (giống ghi chú trong slide). Trang này dễ bị hỏi "sao không cao nhất mà vẫn chọn GRU", nên nói đủ bốn bước: ai cao nhất, web thiếu gì, chênh bao nhiêu, vì sao GRU.
+
+> Trên slide là AUC của ba mô hình trên tập test, gồm 636 người. Nhóm em dùng AUC vì dữ liệu lệch lớp: luôn đoán "không băng qua" thì accuracy đã là 72%, mà không tìm được ai.
+>
+> [Chỉ nhóm cột bên trái] Khi chỉ dùng khung bao, Random Forest cao nhất với 0,930.
+>
+> [Chỉ nhóm cột bên phải] Khi thêm tốc độ xe, Logistic Regression cao nhất với 0,931. GRU đứng thứ hai ở cả hai trường hợp.
+>
+> Vậy vì sao nhóm em lại chọn GRU? Web không có tốc độ xe nên nhóm em chỉ xét bản dùng khung bao. Trên validation, Random Forest chỉ hơn GRU 0,006.
+>
+> [Chỉ dòng bootstrap] Kiểm tra bằng bootstrap, cả 6 phép so sánh giữa các mô hình đều có khoảng 95% chứa 0, nên chưa đủ để kết luận mô hình nào tốt hơn.
+>
+> Vì vậy nhóm em chọn GRU, do nó đọc được thứ tự thời gian và học tiếp được khi có thêm dữ liệu.
+>
+> Các kết quả này đo trên khung bao do người gán. Trên web, khung bao do YOLO tìm, nên nhóm em phải đo cả YOLO.
+
+Nhớ nói "trên validation" khi đọc số 0,006. Số trên biểu đồ (0,930 và 0,913) đo trên test nên hiệu của chúng khác 0,006.
 
 **Khi thiếu giờ**, bớt theo thứ tự này, đừng nói nhanh hơn:
 
